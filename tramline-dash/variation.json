@@ -12,6 +12,7 @@
   "controls": "Swipe left or right to change lane, up to hop and down to duck. Arrow keys or WASD work too.",
   "cover": {"sky": "#FDE2E4", "ground": "#5E548E", "accent": "#F28482"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/tramline-dash",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],

@@ -12,6 +12,7 @@
   "controls": "Tap letters to spell a word, then tap Enter to try it. Mix shuffles the tiles.",
   "cover": {"sky": "#17202A", "ground": "#F2E9D8", "accent": "#E9A23B"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/letter-loom",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],

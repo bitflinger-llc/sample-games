@@ -12,6 +12,7 @@
   "controls": "Drag your striker with one finger. Tap with a second finger, or press space, to fire a slapshot.",
   "cover": {"sky": "#E0FBFC", "ground": "#98C1D9", "accent": "#EE6C4D"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/rinkside-slapshot",
   "parent": "rinkside",
   "entry": "layer.gd",
   "seal": [],

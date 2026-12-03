@@ -12,6 +12,7 @@
   "controls": "Tap a square to stitch it. The button at the bottom left switches to crossing out squares you know are empty.",
   "cover": {"sky": "#F4F1DE", "ground": "#3D405B", "accent": "#E07A5F"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/stitchgrid-critters",
   "parent": "stitchgrid",
   "entry": "layer.gd",
   "seal": [],

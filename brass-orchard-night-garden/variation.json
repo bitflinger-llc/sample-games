@@ -12,6 +12,7 @@
   "controls": "Hold the left or right half of the screen to raise that flipper. Tap to serve a ball. Arrow keys and space work too.",
   "cover": {"sky": "#1A1423", "ground": "#372549", "accent": "#EACDC2"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/brass-orchard-night-garden",
   "parent": "brass-orchard",
   "entry": "layer.gd",
   "seal": [],

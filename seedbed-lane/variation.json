@@ -12,6 +12,7 @@
   "controls": "Tap a seed, then tap a plot to plant, water or pick. Tap End day to sleep.",
   "cover": {"sky": "#BFE3D0", "ground": "#7A5A3C", "accent": "#F2B134"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/seedbed-lane",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],

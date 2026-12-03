@@ -12,6 +12,7 @@
   "controls": "Drag anywhere to walk, or use WASD. Walk into berries, mosslings, glints and the well.",
   "cover": {"sky": "#A8D5BA", "ground": "#4F7F5A", "accent": "#F6C453"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/mossling-hollow-snowfall",
   "parent": "mossling-hollow",
   "entry": "layer.gd",
   "seal": [],

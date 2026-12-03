@@ -12,6 +12,7 @@
   "controls": "Drag anywhere to creep. Stay out of the lamplight; dark patches hide you. WASD or the arrow keys work too.",
   "cover": {"sky": "#101419", "ground": "#232B33", "accent": "#F2C14E"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/hushwick",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*", "slots.hud"],

@@ -12,6 +12,7 @@
   "controls": "Tap, or press any key, on the beat to hop the blocks.",
   "cover": {"sky": "#120B2E", "ground": "#2B1B6B", "accent": "#FF4FD8"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/pulse-lane",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],

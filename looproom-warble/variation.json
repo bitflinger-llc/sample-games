@@ -12,6 +12,7 @@
   "controls": "Tap a square to turn a note on or off. Slower, Faster and Clear are along the bottom. Keys: minus, plus and C.",
   "cover": {"sky": "#1B1B3A", "ground": "#693668", "accent": "#F4D35E"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/looproom-warble",
   "parent": "looproom",
   "entry": "layer.gd",
   "seal": [],

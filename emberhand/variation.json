@@ -12,6 +12,7 @@
   "controls": "Tap a card to play it while you have sparks left. Tap End turn when you are done. Tap a card to take it as a reward.",
   "cover": {"sky": "#2B2D42", "ground": "#8D99AE", "accent": "#EF233C"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/emberhand",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],

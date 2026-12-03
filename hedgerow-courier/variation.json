@@ -12,6 +12,7 @@
   "controls": "Walk the maze with the stick, pick up every parcel and keep away from the gardeners.",
   "cover": {"sky": "#E9DFC6", "ground": "#3E7A4A", "accent": "#D9623B"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/hedgerow-courier",
   "parent": "starter-world",
   "entry": "layer.gd",
   "seal": [],

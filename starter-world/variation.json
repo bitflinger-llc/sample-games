@@ -12,6 +12,7 @@
   "controls": "Use the stick on the left to run and tap the right side to jump.",
   "cover": {"sky": "#2E3A6B", "ground": "#3F7D5C", "accent": "#FFD08A"},
   "creator": "Bitflinger",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/starter-world",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*", "zones", "items", "slots.*"],

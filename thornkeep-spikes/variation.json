@@ -12,6 +12,7 @@
   "controls": "Drag on the left to walk and tap the right to swing. WASD and space work too.",
   "cover": {"sky": "#1B2A1F", "ground": "#3D5A40", "accent": "#E9C46A"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/thornkeep-spikes",
   "parent": "thornkeep",
   "entry": "layer.gd",
   "seal": [],

@@ -12,6 +12,7 @@
   "controls": "Drag anywhere to walk. Walk into trees, rocks and bushes to gather. Tap a recipe at the bottom to craft it.",
   "cover": {"sky": "#264653", "ground": "#2A9D8F", "accent": "#E9C46A"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/coldharbour",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],

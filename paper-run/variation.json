@@ -12,6 +12,7 @@
   "controls": "Move with the stick, tap the right side to jump, and land on walkers to stomp them.",
   "cover": {"sky": "#F3EAD7", "ground": "#3F7D6B", "accent": "#E8503A"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/paper-run",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*", "zones", "items", "slots.*"],

@@ -12,6 +12,7 @@
   "controls": "Run with the stick, jump and glide, and walk up to the Keeper to talk.",
   "cover": {"sky": "#3B2E5A", "ground": "#6B5A44", "accent": "#FFB347"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/keepers-vault",
   "parent": "sky-islands-at-night",
   "entry": "layer.gd",
   "seal": [],

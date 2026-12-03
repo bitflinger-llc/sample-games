@@ -12,6 +12,7 @@
   "controls": "Tap anywhere, or press any key, to stop the sliding slab over the tower.",
   "cover": {"sky": "#20304A", "ground": "#E9D8A6", "accent": "#EE6C4D"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/slabwise-sparks",
   "parent": "slabwise",
   "entry": "layer.gd",
   "seal": [],

@@ -12,6 +12,7 @@
   "controls": "You run on your own. Steer with the stick and tap to hop the bars.",
   "cover": {"sky": "#0A0618", "ground": "#3B1E7A", "accent": "#39F0D0"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/prism-chute",
   "parent": "starter-world",
   "entry": "layer.gd",
   "seal": ["rules.runner.*"],

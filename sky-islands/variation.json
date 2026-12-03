@@ -12,6 +12,7 @@
   "controls": "Run with the stick, tap to jump, and hold jump while falling to glide.",
   "cover": {"sky": "#5B8FD9", "ground": "#7CC08A", "accent": "#F3F6FF"},
   "creator": "Ana",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/sky-islands",
   "parent": "starter-world",
   "entry": "layer.gd",
   "seal": ["rules.player.glide*"],

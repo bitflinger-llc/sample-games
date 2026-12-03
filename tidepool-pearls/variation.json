@@ -12,6 +12,7 @@
   "controls": "Swipe a shell toward a neighbour to swap them. A swap must line up three or more.",
   "cover": {"sky": "#0B3954", "ground": "#087E8B", "accent": "#FF5A5F"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/tidepool-pearls",
   "parent": "tidepool-trio",
   "entry": "layer.gd",
   "seal": [],

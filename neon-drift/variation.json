@@ -12,6 +12,7 @@
   "controls": "Steer with the stick, collect energy cells and tap to boost.",
   "cover": {"sky": "#07040F", "ground": "#1A0B2E", "accent": "#FF3DCB"},
   "creator": "Rio",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/neon-drift",
   "parent": "starter-world",
   "entry": "layer.gd",
   "seal": [],

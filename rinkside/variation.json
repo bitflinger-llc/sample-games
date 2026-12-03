@@ -12,6 +12,7 @@
   "controls": "Drag on your half, the left one, to move your striker and hit the puck. WASD or the arrow keys work too.",
   "cover": {"sky": "#E0FBFC", "ground": "#98C1D9", "accent": "#EE6C4D"},
   "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/rinkside",
   "parent": null,
   "entry": "layer.gd",
   "open": ["rules.*"],
