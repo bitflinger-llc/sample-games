@@ -1,0 +1,35 @@
+{
+  "name": "Four Abreast",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A board classic: drop counters in turn against a bot, and be first to line up four.",
+  "added": "a rack that counters fall down, a bot to play against, lines found across, down and aslant",
+  "genre": "board",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Tap a column to drop your counter in it. Keys 1 to 7 work too.",
+  "cover": {"sky": "#003049", "ground": "#1D4E89", "accent": "#FCBF49"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "slots.bot"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "rack.size": {"type": "Array", "about": "Columns across and rows down."},
+      "line.length": {"type": "int", "range": [3, 6], "about": "Counters in a row that win."},
+      "bot.care": {"type": "float", "range": [0, 1], "about": "How often the bot looks ahead before it plays. 0 plays anywhere, 1 never misses a win or a block."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `rack`, `hole`, `you`, `bot` and `ink`."}
+    },
+    "slots": {
+      "bot": "A function that returns the bot's brain: another function, handed the board, that answers with the column to play. The board has `open` (the columns not full), `across`, `down`, `cells` (0 empty, 1 you, 2 the bot, row by row from the top) and `would_win(column, side)`. Empty, Four Abreast uses its own bot, as careful as `bot.care` says."
+    },
+    "events": {
+      "world.ready": {"about": "The rack is empty.", "payload": {"rack": "Control"}},
+      "counter.dropped": {"about": "A counter landed.", "payload": {"by_you": "bool", "column": "int"}},
+      "game.ended": {"about": "Someone lined up, or the rack filled.", "payload": {"result": "String"}}
+    }
+  }
+}

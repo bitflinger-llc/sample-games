@@ -1,0 +1,35 @@
+{
+  "name": "Tidepool Trio",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A match-three: swap two shells to line up three, and let the tide bring more.",
+  "added": "a pool of shells to swap, lines that clear, falls that chain, a count of moves",
+  "genre": "puzzle",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Swipe a shell toward a neighbour to swap them. A swap must line up three or more.",
+  "cover": {"sky": "#0B3954", "ground": "#087E8B", "accent": "#FF5A5F"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "pool.size": {"type": "Array", "about": "Shells across and down."},
+      "shells": {"type": "Array", "about": "Hex colours, one for each kind of shell. Fewer kinds is easier."},
+      "moves": {"type": "int", "range": [1, 99], "about": "Swaps in a game."},
+      "goal": {"type": "int", "about": "Points to reach before the moves run out."},
+      "seed": {"type": "int", "about": "0 fills the pool differently every game. Any other number fills it the same way."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `pool` and `ink`."}
+    },
+    "events": {
+      "world.ready": {"about": "The pool is filled.", "payload": {"pool": "Control"}},
+      "match.found": {"about": "Shells are about to clear. `kinds` counts them by colour. Change `points` to change what this clear is worth, and set `note` to say why.", "payload": {"count": "int", "chain": "int", "kinds": "Dictionary", "points": "int", "note": "String"}},
+      "shells.cleared": {"about": "A line or more cleared.", "payload": {"count": "int", "chain": "int", "points": "int"}},
+      "game.ended": {"about": "The moves ran out.", "payload": {"points": "int", "reached": "bool"}}
+    }
+  }
+}

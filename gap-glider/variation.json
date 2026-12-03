@@ -1,0 +1,36 @@
+{
+  "name": "Gap Glider",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "One button. Tap to climb, let go to sink, thread the gaps for as long as you can.",
+  "added": "flying on one button, endless gates, a dusk skyline",
+  "genre": "arcade",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "tough",
+  "controls": "Tap anywhere to climb and let go to sink. Thread the gaps.",
+  "cover": {"sky": "#2B2D5C", "ground": "#F27C5A", "accent": "#FFE9A8"},
+  "creator": "Bitflinger Demos",
+  "parent": "paper-run",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "glider.pace": {"type": "float", "range": [50, 1000], "about": "How fast the plane flies forward, in pixels a second."},
+      "glider.flap": {"type": "float", "range": [50, 2000], "about": "How fast a tap lifts the plane."},
+      "glider.gap": {"type": "float", "range": [60, 600], "about": "How tall the gap in each gate is, in pixels."},
+      "glider.spacing": {"type": "float", "range": [120, 2000], "about": "How far apart the gates are, in pixels."}
+    },
+    "zones": {
+      "course": "Replaced: endless gates."
+    },
+    "slots": {
+      "hero": "Replaced: the paper plane.",
+      "backdrop": "Replaced: the dusk skyline."
+    },
+    "events": {
+      "collected": {"about": "The plane went through a gate.", "payload": {"item": "String"}}
+    }
+  }
+}

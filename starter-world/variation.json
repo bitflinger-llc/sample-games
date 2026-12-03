@@ -1,0 +1,47 @@
+{
+  "name": "Starter World",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A small open world to run, jump and collect in.",
+  "added": "the world, movement, camera",
+  "genre": "adventure",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Use the stick on the left to run and tap the right side to jump.",
+  "cover": {"sky": "#2E3A6B", "ground": "#3F7D5C", "accent": "#FFD08A"},
+  "creator": "Bitflinger",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "zones", "items", "slots.*"],
+  "seal": ["rules.world.gravity"],
+  "offers": {
+    "rules": {
+      "player.speed": {"type": "float", "range": [1, 30], "about": "How fast the character walks, in metres a second."},
+      "player.jump_height": {"type": "float", "range": [0, 12], "about": "How high a jump goes, in metres. 0 turns jumping off."},
+      "player.double_jump": {"type": "bool", "about": "Whether the character can jump again in the air."},
+      "world.gravity": {"type": "float", "about": "How hard things fall, in metres a second squared. Sealed: no game built on Starter World can change it."},
+      "world.fall_limit": {"type": "float", "about": "The height below which the character is put back at the start."},
+      "sky.time": {"type": "float", "range": [0, 24], "about": "The hour of the day, from 0 to 24. The sky and the light follow it."}
+    },
+    "zones": {
+      "meadow": "The island with its trees, lamps and ten coins. Register a zone named `meadow` to replace it, or any other name to build beside it."
+    },
+    "items": {
+      "coin": "A coin that joins the group `coin` and sends `collected` with `{\"item\": \"coin\"}` when touched. Register your own `coin` and every coin in the game is yours."
+    },
+    "slots": {
+      "player": "The character you play: a Node3D. Starter World gives it a lamp and a HUD."
+    },
+    "events": {
+      "start": {"about": "Sent by the runtime once every layer is loaded. Starter World builds the world."},
+      "world.ready": {"about": "The world is built.", "payload": {"world": "Node3D", "player": "Node3D"}},
+      "player.physics": {"about": "Every physics step, before the player moves. Change the player's velocity here.", "payload": {"player": "CharacterBody3D", "delta": "float", "jump_held": "bool"}},
+      "player.jumped": {"about": "The player jumped.", "payload": {"player": "CharacterBody3D", "count": "int"}},
+      "player.fell": {"about": "The player fell below `world.fall_limit` and was put back.", "payload": {"player": "CharacterBody3D"}},
+      "collected": {"about": "Something was picked up. Starter World counts coins.", "payload": {"item": "String"}},
+      "hud.message": {"about": "Send this to show a line of text for four seconds.", "payload": {"text": "String"}}
+    }
+  }
+}

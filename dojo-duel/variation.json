@@ -1,0 +1,36 @@
+{
+  "name": "Dojo Duel",
+  "version": "1.1.0",
+  "rating": "10+",
+  "summary": "A one-on-one sparring match: punch, kick, jump, first to empty the other's bar.",
+  "added": "two fighters, punches and kicks, health bars, a rival who fights back",
+  "genre": "fighting",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Move and jump with the stick and jump button, and press P to punch and K to kick.",
+  "cover": {"sky": "#3A1F1A", "ground": "#8A5A35", "accent": "#D9362B"},
+  "creator": "Bitflinger Demos",
+  "parent": "paper-run",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "fight.punch": {"type": "float", "range": [0, 100], "about": "Health a punch takes."},
+      "fight.kick": {"type": "float", "range": [0, 100], "about": "Health a kick takes."},
+      "fight.health": {"type": "float", "range": [1, 1000], "about": "Each fighter's health at the start of a round."}
+    },
+    "zones": {
+      "course": "Replaced: the dojo floor and its walls."
+    },
+    "slots": {
+      "hero": "Replaced: a fighter, Paper Run's hero with punches, kicks and health.",
+      "backdrop": "Replaced: the hall."
+    },
+    "events": {
+      "fight.hit": {"about": "A fighter was hit.", "payload": {"fighter": "CharacterBody2D", "health": "float"}},
+      "fight.ko": {"about": "A fighter was knocked down.", "payload": {"loser": "CharacterBody2D"}}
+    }
+  }
+}

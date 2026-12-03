@@ -1,0 +1,26 @@
+{
+  "name": "Pier Row Parade",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Pier Row with a brass band parade every third day that brings a crowd to your stalls.",
+  "added": "a parade",
+  "genre": "simulation",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Tap a stall in the tray, then an empty plot to build it. Tap a built stall to improve it. Tap Open to start the day.",
+  "cover": {"sky": "#8ECAE6", "ground": "#219EBC", "accent": "#FFB703"},
+  "creator": "Bitflinger Demos",
+  "parent": "pier-row",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "parade.every": {"type": "int", "range": [1, 30], "about": "A parade comes every this many days."},
+      "parade.crowd": {"type": "int", "range": [0, 200], "about": "How many visitors it brings."},
+      "parade.at": {"type": "float", "range": [0, 60], "about": "When it arrives, in seconds after the pier opens."},
+      "parade.words": {"type": "String", "about": "The line shown when the crowd arrives."}
+    }
+  }
+}

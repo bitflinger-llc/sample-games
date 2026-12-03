@@ -1,0 +1,27 @@
+{
+  "name": "Four Abreast Blocker",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Four in a row against a new bot that always blocks you first, and otherwise plays anywhere.",
+  "added": "a new bot",
+  "genre": "board",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Tap a column to drop your counter in it. Keys 1 to 7 work too.",
+  "cover": {"sky": "#003049", "ground": "#1D4E89", "accent": "#FCBF49"},
+  "creator": "Bitflinger Demos",
+  "parent": "four-abreast",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "blocker.wins_first": {"type": "bool", "about": "False: the bot blocks you before taking a win. True: it takes a win first."},
+      "blocker.slips": {"type": "float", "range": [0, 1], "about": "How often it forgets to block, from 0 (never) to 1 (always)."}
+    },
+    "slots": {
+      "bot": "Filled: the blocker. Fill it again with your own function to play a different bot."
+    }
+  }
+}

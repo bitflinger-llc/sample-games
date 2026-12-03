@@ -1,0 +1,19 @@
+{
+  "name": "Reedmere Giants",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Reedmere's lake, with every fish bigger, slower and worth twice the points.",
+  "added": "bigger fish, a longer outing",
+  "genre": "arcade",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Touch and hold to lower the line where you touch, let go to reel in. Keys: A and D row, space lowers.",
+  "cover": {"sky": "#F4A261", "ground": "#264653", "accent": "#E9C46A"},
+  "creator": "Bitflinger Demos",
+  "parent": "reedmere",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

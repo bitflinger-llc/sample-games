@@ -1,0 +1,33 @@
+{
+  "name": "Slabwise",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A one-tap stacking game: stop each sliding slab over the tower and keep what overlaps.",
+  "added": "a tower, sliding slabs, one tap",
+  "genre": "arcade",
+  "perspective": "isometric",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Tap anywhere, or press any key, to stop the sliding slab over the tower.",
+  "cover": {"sky": "#20304A", "ground": "#E9D8A6", "accent": "#EE6C4D"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "slab.size": {"type": "Array", "about": "Width, height and depth of the first slab, in metres."},
+      "slab.speed": {"type": "float", "range": [1, 30], "about": "How fast a slab slides at the start, in metres a second."},
+      "slab.quicken": {"type": "float", "range": [0, 2], "about": "Speed added after every slab placed."},
+      "slab.snap": {"type": "float", "range": [0, 1], "about": "A miss smaller than this many metres counts as perfect and trims nothing."},
+      "colours": {"type": "Array", "about": "Hex colours the slabs cycle through, bottom to top."}
+    },
+    "events": {
+      "world.ready": {"about": "The base is down and the first slab is sliding.", "payload": {"world": "Node3D"}},
+      "slab.placed": {"about": "A slab was stopped over the tower. `perfect` is true when it landed right on the one below. `slab` is the slab itself, now part of the tower, and `world` is the 3D world it sits in.", "payload": {"height": "int", "perfect": "bool", "slab": "MeshInstance3D", "world": "Node3D"}},
+      "tower.done": {"about": "A slab missed the tower entirely.", "payload": {"height": "int"}}
+    }
+  }
+}

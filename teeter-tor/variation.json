@@ -1,0 +1,36 @@
+{
+  "name": "Teeter Tor",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A wobbly physics platformer: a floppy climber, a crate to shove, loose planks to cross.",
+  "added": "a body that sways and topples, things that really push and fall, a short climb to a beacon",
+  "genre": "platformer",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag on the left to lean and walk, tap the right to hop. WASD and space work too. Shove the crate to climb.",
+  "cover": {"sky": "#F2E9DC", "ground": "#C8553D", "accent": "#28536B"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "hero.push": {"type": "float", "range": [1, 80], "about": "How hard the climber pushes along the ground."},
+      "hero.hop": {"type": "float", "range": [1, 12], "about": "How fast a hop leaves the ground, in metres a second."},
+      "hero.steady": {"type": "float", "range": [1, 80], "about": "How strongly the climber rights itself. Lower is wobblier."},
+      "hero.weight": {"type": "float", "range": [0.2, 3], "about": "How much gravity pulls on the climber. 1 is normal."},
+      "crate.mass": {"type": "float", "range": [0.1, 10], "about": "How heavy the crate is to shove."},
+      "plank.count": {"type": "int", "range": [1, 4], "about": "Loose planks across the gap."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `rock`, `hero`, `crate`, `plank` and `beacon`."}
+    },
+    "events": {
+      "world.ready": {"about": "The tor is built.", "payload": {"tor": "Node3D", "hero": "RigidBody3D"}},
+      "hero.fell": {"about": "The climber fell off and was set back.", "payload": {"falls": "int"}},
+      "ledge.reached": {"about": "The climber got up the ledge. Falls now set it back to here."},
+      "beacon.reached": {"about": "The climb is done.", "payload": {"seconds": "float", "falls": "int"}}
+    }
+  }
+}

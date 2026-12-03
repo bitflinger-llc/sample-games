@@ -1,0 +1,19 @@
+{
+  "name": "Coldharbour Flax",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Coldharbour with flax on the shore, and a basket made from it that doubles every berry you pick.",
+  "added": "flax, a basket",
+  "genre": "adventure",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to walk. Walk into trees, rocks and bushes to gather. Tap a recipe at the bottom to craft it.",
+  "cover": {"sky": "#264653", "ground": "#2A9D8F", "accent": "#E9C46A"},
+  "creator": "Bitflinger Demos",
+  "parent": "coldharbour",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

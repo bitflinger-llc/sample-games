@@ -1,0 +1,35 @@
+{
+  "name": "The Keeper's Vault",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "An adventure across the night islands: talk to the Keeper, find the key, open the vault.",
+  "added": "someone to talk to, an inventory, a key, a locked vault, an ending",
+  "genre": "adventure",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "15-30",
+  "difficulty": "moderate",
+  "controls": "Run with the stick, jump and glide, and walk up to the Keeper to talk.",
+  "cover": {"sky": "#3B2E5A", "ground": "#6B5A44", "accent": "#FFB347"},
+  "creator": "Bitflinger Demos",
+  "parent": "sky-islands-at-night",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "vault.key_at": {"type": "Vector3", "about": "Where the lost key lies."},
+      "keeper.lines": {"type": "Dictionary", "about": "What the Keeper says: `first` the first time you talk, `again` until you find the key, `key` once you have it, `open` once the door is open, `done` once you have the relic."}
+    },
+    "zones": {
+      "keepers-vault": "The Keeper, the key, the vault and its door."
+    },
+    "items": {
+      "key": "The vault key. Touching it puts it in the bag and sends `picked_up`.",
+      "relic": "The relic inside the vault. Touching it ends the story."
+    },
+    "events": {
+      "picked_up": {"about": "Something went into the bag.", "payload": {"item": "String"}},
+      "quest.done": {"about": "The relic was found.", "payload": {"quest": "String"}}
+    }
+  }
+}

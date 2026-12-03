@@ -1,0 +1,32 @@
+{
+  "name": "Hedgerow Courier",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A top-down maze: deliver every parcel and keep clear of the gardeners.",
+  "added": "an overhead camera, a hedge maze, parcels, patrolling gardeners",
+  "genre": "action",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Walk the maze with the stick, pick up every parcel and keep away from the gardeners.",
+  "cover": {"sky": "#E9DFC6", "ground": "#3E7A4A", "accent": "#D9623B"},
+  "creator": "Bitflinger Demos",
+  "parent": "starter-world",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "courier.maze": {"type": "Array", "about": "The maze, one row of text each. `#` is hedge, `.` path, `s` where you start (keep it at the second row and column), `p` a parcel, `g` a gardener who walks its row."}
+    },
+    "zones": {
+      "meadow": "Replaced: the hedge maze."
+    },
+    "items": {
+      "coin": "Replaced: a parcel. It still sends `collected` with `{\"item\": \"coin\"}`."
+    },
+    "slots": {
+      "player": "Replaced: the courier, seen from above."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Thornkeep",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A top-down action adventure: swing a blade, find keys, and fight through three rooms to the keep's treasure.",
+  "added": "a keep seen from above, a blade, hearts, keys and doors, creatures that chase",
+  "genre": "adventure",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Drag on the left to walk and tap the right to swing. WASD and space work too.",
+  "cover": {"sky": "#1B2A1F", "ground": "#3D5A40", "accent": "#E9C46A"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "map.rows": {"type": "Array", "about": "The keep, one string a row. # wall, . floor, @ start, e creature, B brute, k key, D locked door, h heart, $ treasure."},
+      "tiles": {"type": "Dictionary", "about": "Marks of your own for `map.rows`, each a one-letter key with `colour`, and any of `solid` (true blocks the way), `hurts` (hearts lost on stepping in) and `slows` (1 is full speed)."},
+      "hero.hearts": {"type": "int", "range": [1, 12], "about": "Hearts the hero starts with."},
+      "hero.speed": {"type": "float", "range": [60, 500], "about": "How fast the hero walks, in pixels a second."},
+      "blade.reach": {"type": "float", "range": [30, 160], "about": "How far the blade reaches, in pixels."},
+      "creature.hp": {"type": "int", "about": "Blows a creature takes."},
+      "creature.speed": {"type": "float", "about": "How fast a creature chases, in pixels a second."},
+      "brute.hp": {"type": "int", "about": "Blows the brute takes."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `floor`, `wall`, `hero`, `blade`, `creature`, `brute`, `door` and `gold`."}
+    },
+    "events": {
+      "world.ready": {"about": "The keep is on screen.", "payload": {"keep": "Control"}},
+      "blade.swung": {"about": "The hero swung the blade."},
+      "creature.felled": {"about": "A creature or the brute was beaten.", "payload": {"brute": "bool"}},
+      "hero.hurt": {"about": "The hero lost a heart.", "payload": {"hearts": "int"}},
+      "door.opened": {"about": "A key was used on a door."},
+      "treasure.found": {"about": "The hero reached the treasure."}
+    }
+  }
+}

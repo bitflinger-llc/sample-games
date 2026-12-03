@@ -1,0 +1,34 @@
+{
+  "name": "Boxborough",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A tiny town to grow: homes need farms, shops need people, parks keep everyone cheerful.",
+  "added": "a tilted board, four kinds of building, an economy that ticks, townsfolk",
+  "genre": "simulation",
+  "perspective": "isometric",
+  "players": "1",
+  "session": "15-30",
+  "difficulty": "gentle",
+  "controls": "Pick a building at the bottom, then tap the ground to place it.",
+  "cover": {"sky": "#E6E0D2", "ground": "#C9C2AE", "accent": "#C8553D"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "items"],
+  "seal": ["rules.board.*"],
+  "offers": {
+    "rules": {
+      "board.tiles": {"type": "int", "about": "Tiles along each side of the board. Sealed."},
+      "town.coins": {"type": "float", "about": "Coins the town starts with."},
+      "town.seed": {"type": "Array", "about": "What is already built when the game starts, each as `[id, x, y]`."},
+      "build.*": {"type": "Dictionary", "about": "One rule for each kind of building, such as `build.home`: its `label`, `cost`, and what it gives: `homes`, `food`, `jobs` or `joy`. Add `build.<id>` and an item named `<id>` to add a kind of building."}
+    },
+    "items": {
+      "*": "Every item is a kind of building: a function that returns a Node3D one tile wide, standing at its origin. Boxborough has `home`, `farm`, `shop` and `park`."
+    },
+    "events": {
+      "world.ready": {"about": "The board is on screen.", "payload": {"world": "Node3D"}},
+      "town.built": {"about": "Something was built.", "payload": {"id": "String", "tile": "Vector2i"}}
+    }
+  }
+}

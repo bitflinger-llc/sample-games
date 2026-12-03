@@ -1,0 +1,37 @@
+{
+  "name": "Tramline Dash",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A lane runner: three tracks, things to hop over, duck under and dodge, and it only gets faster.",
+  "added": "three lanes to swap between, a hop and a duck, barriers set out in rows, tokens to pick up, speed that climbs",
+  "genre": "arcade",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Swipe left or right to change lane, up to hop and down to duck. Arrow keys or WASD work too.",
+  "cover": {"sky": "#FDE2E4", "ground": "#5E548E", "accent": "#F28482"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "run.speed": {"type": "float", "range": [4, 60], "about": "Metres a second at the start."},
+      "run.quicken": {"type": "float", "range": [0, 5], "about": "Metres a second gained every second."},
+      "run.fastest": {"type": "float", "about": "The speed the run tops out at."},
+      "rows.gap": {"type": "float", "range": [6, 60], "about": "Metres between rows of barriers at the start. The gap grows with speed."},
+      "rows.kinds": {"type": "Array", "about": "What a lane in a row may hold: `low` (hop it), `high` (duck it), `full` (leave the lane), `token` and `clear`. Listing one more than once makes it commoner."},
+      "hop.height": {"type": "float", "range": [0.8, 4], "about": "How high a hop goes."},
+      "sky.hour": {"type": "float", "range": [0, 24], "about": "The hour the shared jewel sky shows when the run starts. 14 is the long amethyst dusk, 22 and later is night."},
+      "seed": {"type": "int", "about": "0 lays the track differently each run. Any other number lays it the same way."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `track`, `rail`, `runner`, `low`, `high`, `full` and `token`."}
+    },
+    "events": {
+      "world.ready": {"about": "The track is laid. The sky material and the two lights come with it, so a game built on this one can change the hour with `Jewel.set_sky_hour` and `Jewel.light`.", "payload": {"track": "Node3D", "environment": "Environment", "sky": "ShaderMaterial", "sun": "DirectionalLight3D", "fill": "DirectionalLight3D"}},
+      "token.taken": {"about": "The runner picked up a token.", "payload": {"tokens": "int"}},
+      "run.ended": {"about": "The runner hit something.", "payload": {"metres": "int", "tokens": "int"}}
+    }
+  }
+}

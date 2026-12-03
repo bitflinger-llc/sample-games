@@ -1,0 +1,24 @@
+{
+  "name": "Looproom Warble",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Looproom with two new sounds: a warble that wobbles in pitch, and a clap.",
+  "added": "two voices made from numbers, added to the voices rule",
+  "genre": "rhythm",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap a square to turn a note on or off. Slower, Faster and Clear are along the bottom. Keys: minus, plus and C.",
+  "cover": {"sky": "#1B1B3A", "ground": "#693668", "accent": "#F4D35E"},
+  "creator": "Bitflinger Demos",
+  "parent": "looproom",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "warble.speed": {"type": "float", "range": [0.5, 30], "about": "How many times a second the warble's pitch wobbles."},
+      "warble.depth": {"type": "float", "range": [0, 0.5], "about": "How far the pitch wobbles either way. 0.025 is about a fortieth."}
+    }
+  }
+}

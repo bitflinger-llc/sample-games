@@ -1,0 +1,37 @@
+{
+  "name": "Cinder Road",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A pocket role-playing game in four shades of amber: walk the road, fight by turns, face the Wyrm.",
+  "added": "a tile map, turn-based battles, levels, a boss, all drawn at 320 by 180",
+  "genre": "rpg",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "15-30",
+  "difficulty": "moderate",
+  "controls": "Walk with the arrow pad and press A to talk or fight. Battles are by turns.",
+  "cover": {"sky": "#2B1B0E", "ground": "#7A4A21", "accent": "#F6DFA4"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": ["rules.screen.*"],
+  "offers": {
+    "rules": {
+      "screen.size": {"type": "Vector2i", "about": "The size of the pixel screen. Sealed."},
+      "palette": {"type": "Array", "about": "The four hex colours everything is drawn in, darkest first."},
+      "map.rows": {"type": "Array", "about": "The map, one row of text each. `T` is a tree, `~` water, `.` path, `,` grass where monsters wait, `=` road, `@` where you start, `H` your house, `N` someone to talk to, `P` a flask, `C` the boss's cave."},
+      "hero.hp": {"type": "int", "about": "The hero's health."},
+      "hero.spirit": {"type": "int", "about": "The hero's spirit, spent on spells."},
+      "hero.attack": {"type": "int", "about": "How hard the hero hits."},
+      "encounters.grass": {"type": "Array", "about": "The enemies that can jump out of the grass, by id."},
+      "encounters.chance": {"type": "float", "range": [0, 1], "about": "The chance of a fight on each step in grass."},
+      "encounters.boss": {"type": "String", "about": "The enemy waiting in the cave, by id."},
+      "enemy.*": {"type": "Dictionary", "about": "One rule for each enemy, such as `enemy.mossling`: its `name`, `hp`, `attack`, `xp` and `shape` (`blob`, `bat` or `wyrm`)."}
+    },
+    "events": {
+      "world.ready": {"about": "The game is on screen.", "payload": {"game": "Node2D"}},
+      "quest.done": {"about": "The boss was beaten.", "payload": {"quest": "String"}}
+    }
+  }
+}

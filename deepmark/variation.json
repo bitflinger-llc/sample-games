@@ -1,0 +1,32 @@
+{
+  "name": "Deepmark",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A small metroidvania on Inkspire: one connected cave where each relic you find opens a way you could not go before.",
+  "added": "a cave to explore in any order, two relics that grant the dash and the climb, a beacon to light",
+  "genre": "platformer",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "15-30",
+  "difficulty": "moderate",
+  "controls": "Stick to run, A to jump. Find relics to earn the dash and the wall climb.",
+  "cover": {"sky": "#141821", "ground": "#394150", "accent": "#7CE0C3"},
+  "creator": "Bitflinger Demos",
+  "parent": "inkspire",
+  "entry": "layer.gd",
+  "loads": ["paper-run/kit.gd"],
+  "seal": [],
+  "offers": {
+    "items": {
+      "relic": "A relic that grants a power when touched. Set `power` on it to `dash` or `climb` before adding it. It sends `relic.found`.",
+      "beacon": "The goal. It lights when touched and sends `beacon.lit`."
+    },
+    "slots": {
+      "backdrop": "A dark cave wall."
+    },
+    "events": {
+      "relic.found": {"about": "A relic was picked up and its power switched on.", "payload": {"power": "String"}},
+      "beacon.lit": {"about": "The beacon was reached. The cave is finished."}
+    }
+  }
+}

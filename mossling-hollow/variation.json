@@ -1,0 +1,48 @@
+{
+  "name": "Mossling Hollow",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk.",
+  "added": "a herd that wanders and grows, berries to carry, glints to bank at the well, one day on the clock",
+  "genre": "simulation",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Drag anywhere to walk, or use WASD. Walk into berries, mosslings, glints and the well.",
+  "cover": {"sky": "#A8D5BA", "ground": "#4F7F5A", "accent": "#F6C453"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "items"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "day.seconds": {"type": "float", "range": [10, 900], "about": "How long the day lasts."},
+      "hollow.size": {"type": "float", "range": [8, 60], "about": "How far the hollow reaches from the well, in metres."},
+      "herd.start": {"type": "int", "range": [1, 20], "about": "Mosslings at dawn."},
+      "herd.most": {"type": "int", "range": [1, 60], "about": "The herd stops growing at this size."},
+      "herd.feeds_to_split": {"type": "int", "range": [1, 20], "about": "Berries a mossling eats before it splits in two."},
+      "herd.colours": {"type": "Array", "about": "Hex colours mosslings come in."},
+      "glint.seconds": {"type": "float", "range": [0.5, 30], "about": "How long after eating a mossling drops a glint."},
+      "bush.count": {"type": "int", "range": [1, 30], "about": "Berry bushes in the hollow."},
+      "bush.seconds": {"type": "float", "range": [1, 60], "about": "How long a bush takes to grow a new berry."},
+      "keeper.speed": {"type": "float", "range": [1, 20], "about": "How fast you walk."},
+      "keeper.carries": {"type": "int", "range": [1, 20], "about": "Berries you can carry at once."},
+      "seed": {"type": "int", "about": "The number the hollow is laid out from."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `grass`, `bush`, `berry`, `glint`, `well` and `keeper`."}
+    },
+    "items": {
+      "mossling": {"about": "One mossling, standing on the ground at its origin and facing +z. Its part named `Body` takes the mossling's colour."},
+      "bush": {"about": "A berry bush, standing at its origin. Its berry hangs 1.6 above the ground."},
+      "glint": {"about": "A glint a fed mossling drops. It spins where it lies."}
+    },
+    "events": {
+      "world.ready": {"about": "The hollow is built.", "payload": {"hollow": "Node3D"}},
+      "mossling.fed": {"about": "A mossling ate a berry.", "payload": {"herd": "int"}},
+      "mossling.split": {"about": "A well-fed mossling became two.", "payload": {"herd": "int"}},
+      "glints.banked": {"about": "You dropped glints in the well.", "payload": {"banked": "int"}},
+      "day.ended": {"about": "Dusk. The day is scored.", "payload": {"banked": "int", "herd": "int"}}
+    }
+  }
+}

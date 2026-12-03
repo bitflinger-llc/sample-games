@@ -1,0 +1,41 @@
+{
+  "name": "Lantern Ward",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A tower defence: light lanterns along the road so the gloom never reaches the gate.",
+  "added": "a road drawn from rows of text, lanterns to build and brighten, waves of gloom, a purse and a gate to guard",
+  "genre": "strategy",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap a lantern in the tray, then tap a stone to build it. Tap a lantern to brighten it. Tap Send to call a wave.",
+  "cover": {"sky": "#1B2233", "ground": "#2F3B52", "accent": "#FFC857"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "map": {"type": "Array", "about": "Rows of text. `S` is where gloom starts, `.` is road, `G` is the gate, `o` is a stone to build on, anything else is moor. The road must be one unbroken line."},
+      "lanterns": {"type": "Dictionary", "about": "Each lantern by name: `cost`, `reach` in squares, `harm`, seconds between `beats`, `slow` (0 to 1, how much it slows what it hits), `splash` in squares and a hex `colour`. With a `script` that extends `lantern.gd`, the lantern is made from that script."},
+      "waves": {"type": "Array", "about": "Each wave as `[count, health, speed, bounty]`. Speed is squares a second."},
+      "purse.start": {"type": "int", "about": "Coins you begin with."},
+      "gate.lives": {"type": "int", "range": [1, 99], "about": "Gloom the gate can take."},
+      "brighten.most": {"type": "int", "range": [1, 9], "about": "How many times a lantern can be brightened."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `moor`, `road`, `stone`, `gloom`, `gate`, `ink` and `button`."}
+    },
+    "scripts": {
+      "lantern.gd": "The base every lantern extends. Override `aim(ward)` to choose what to shine at, or `strike(ward, gloom)` to change what happens when it does. The ward offers `glooms()`, `place(gloom)`, `hurt(gloom, amount)`, `slow(gloom, by, seconds)` and `flash(from, to, colour, splash)`."
+    },
+    "events": {
+      "world.ready": {"about": "The ward is on screen.", "payload": {"ward": "Control"}},
+      "lantern.built": {"about": "A lantern was built or brightened.", "payload": {"lantern": "String", "level": "int"}},
+      "wave.sent": {"about": "A wave started down the road.", "payload": {"wave": "int"}},
+      "gloom.faded": {"about": "A gloom was put out.", "payload": {"bounty": "int"}},
+      "gate.reached": {"about": "A gloom got to the gate.", "payload": {"lives": "int"}},
+      "ward.ended": {"about": "Every wave is done, or the gate fell.", "payload": {"held": "bool", "lives": "int"}}
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Skylark Volley",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A shoot-'em-up: your kite fires on its own, so all you do is fly through what comes down.",
+  "added": "a kite that follows your finger, flights of raiders on a timetable, shots to weave through, charms that widen your fire",
+  "genre": "shooter",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to fly. The kite fires by itself. Arrow keys or WASD work too.",
+  "cover": {"sky": "#14213D", "ground": "#1F3A5F", "accent": "#FCA311"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "raiders": {"type": "Dictionary", "about": "Each raider by name: `health`, `speed` down the screen, `sway` side to side, seconds between its `shots` (0 for none), `points`, `size` and a hex `colour`."},
+      "flights": {"type": "Array", "about": "The timetable. Each flight is `[second, raider, how many, x from 0 to 1]`. The game is won when the last flight is gone."},
+      "kite.lives": {"type": "int", "range": [1, 9], "about": "Hits the kite can take."},
+      "kite.pace": {"type": "float", "range": [0.05, 2], "about": "Seconds between the kite's shots."},
+      "kite.harm": {"type": "int", "about": "What each of the kite's shots does."},
+      "charm.every": {"type": "int", "about": "A charm drops from every so many raiders. Each charm adds a line of fire, up to five."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `star`, `kite`, `shot`, `their_shot`, `charm` and `ink`."}
+    },
+    "events": {
+      "world.ready": {"about": "The sky is ready.", "payload": {"sky": "Control"}},
+      "raider.downed": {"about": "A raider was shot down.", "payload": {"raider": "String", "points": "int"}},
+      "charm.caught": {"about": "The kite caught a charm.", "payload": {"lines": "int"}},
+      "kite.hit": {"about": "The kite was hit.", "payload": {"lives": "int"}},
+      "clock.tick": {"about": "Once a second while the game runs. `send_flight` calls in raiders: a name from `raiders`, how many (up to 30) and where across the sky from 0 to 1. `note` shows a line of text for three seconds.", "payload": {"seconds": "int", "send_flight": "Callable", "note": "Callable"}},
+      "game.ended": {"about": "The timetable ran out, or the kite's lives did.", "payload": {"won": "bool", "points": "int"}}
+    }
+  }
+}

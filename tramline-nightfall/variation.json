@@ -1,0 +1,25 @@
+{
+  "name": "Tramline Nightfall",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Tramline Dash from sunset into the night: the sky darkens and the moon comes up as you run.",
+  "added": "nightfall",
+  "genre": "arcade",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Swipe left or right to change lane, up to hop and down to duck. Arrow keys or WASD work too.",
+  "cover": {"sky": "#FDE2E4", "ground": "#5E548E", "accent": "#F28482"},
+  "creator": "Bitflinger Demos",
+  "parent": "tramline-dash",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "nightfall.from": {"type": "float", "range": [0, 24], "about": "The hour the run starts."},
+      "nightfall.to": {"type": "float", "range": [0, 24], "about": "The hour the sky stops changing. Earlier than `nightfall.from` makes a sunrise."},
+      "nightfall.minutes": {"type": "float", "range": [0.1, 30], "about": "How long the sky takes to get there, in minutes."}
+    }
+  }
+}

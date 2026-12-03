@@ -1,0 +1,33 @@
+{
+  "name": "Tumbledown",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A physics puzzle: tap away the right props so the marble rolls, drops and settles in the cup.",
+  "added": "a marble with real weight, props to take away, ramps and loose planks, a cup to land in",
+  "genre": "puzzle",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap a pale block to take it away. Tap Again at the top right to reset the level.",
+  "cover": {"sky": "#22223B", "ground": "#4A4E69", "accent": "#F2CC8F"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "levels": {"type": "Array", "about": "Each level has `ball` and `cup` as `[x, y]` on a 1280 by 720 board, and `blocks` as `[x, y, wide, tall, turn, kind]`. Kind is `fixed`, `prop` (stays put until tapped away) or `loose` (falls and slides)."},
+      "marble.bounce": {"type": "float", "range": [0, 0.9], "about": "How springy the marble is."},
+      "marble.size": {"type": "float", "range": [8, 60], "about": "The marble's radius."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `fixed`, `prop`, `loose`, `marble`, `cup` and `ink`."}
+    },
+    "events": {
+      "world.ready": {"about": "The first level is set.", "payload": {"board": "Node2D"}},
+      "block.removed": {"about": "A block was tapped away.", "payload": {"taps": "int"}},
+      "marble.lost": {"about": "The marble fell off the board and the level was reset."},
+      "level.solved": {"about": "The marble settled in the cup.", "payload": {"level": "int", "taps": "int"}}
+    }
+  }
+}

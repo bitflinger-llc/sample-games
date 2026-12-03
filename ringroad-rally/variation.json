@@ -1,0 +1,34 @@
+{
+  "name": "Ringroad Rally",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A three-lap kart race at sunset against three rivals.",
+  "added": "a kart, a circuit, rival drivers, laps and a clock",
+  "genre": "racing",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Steer with the stick and race three laps against three rivals.",
+  "cover": {"sky": "#F28C4B", "ground": "#3A3D46", "accent": "#F4F1E6"},
+  "creator": "Bitflinger Demos",
+  "parent": "starter-world",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "kart.auto_throttle": {"type": "bool", "about": "True: the kart drives itself forward and you steer. False: push forward to go."},
+      "kart.grass_drag": {"type": "float", "range": [0, 1], "about": "How much of its speed a kart keeps on the grass."},
+      "rally.laps": {"type": "int", "range": [1, 20], "about": "Laps in a race."}
+    },
+    "zones": {
+      "meadow": "Replaced: the circuit."
+    },
+    "slots": {
+      "player": "Replaced: your kart."
+    },
+    "events": {
+      "race.finished": {"about": "You crossed the line after the last lap.", "payload": {"place": "int", "seconds": "float"}}
+    }
+  }
+}

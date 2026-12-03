@@ -1,0 +1,35 @@
+{
+  "name": "Looproom",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A music toy: tap squares on a grid to build a loop of notes and drums that plays round and round.",
+  "added": "a step grid, voices made in code with no sound files, tempo buttons, no score and no end",
+  "genre": "rhythm",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap a square to turn a note on or off. Slower, Faster and Clear are along the bottom. Keys: minus, plus and C.",
+  "cover": {"sky": "#1B1B3A", "ground": "#693668", "accent": "#F4D35E"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "steps": {"type": "int", "range": [4, 32], "about": "Squares in a row. Four of them make a beat."},
+      "bpm": {"type": "float", "range": [40, 220], "about": "Beats a minute to start at."},
+      "rows": {"type": "Array", "about": "Each row from the top: `name`, `voice` (a name in `voices`), `note` as a MIDI number for the tuned voices, and `colour`."},
+      "pattern": {"type": "Array", "about": "The loop to start with, a line of text for each row: `x` is on, anything else is off."},
+      "voices": {"type": "Dictionary", "about": "Each voice by name, as a function `(t: float, hertz: float) -> float`: the sound `t` seconds into a note of that pitch, from -1 to 1. Comes with `bell`, `pluck`, `kick` and `tick`."},
+      "volume": {"type": "float", "range": [0, 1], "about": "How loud."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `cell`, `beat`, `ink` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "The loop is playing.", "payload": {"desk": "Control"}},
+      "cell.toggled": {"about": "A square was tapped.", "payload": {"row": "int", "step": "int", "on": "bool"}},
+      "loop.turned": {"about": "The loop came round to its first step.", "payload": {"turns": "int", "notes": "int"}}
+    }
+  }
+}

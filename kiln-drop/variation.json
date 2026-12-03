@@ -1,0 +1,37 @@
+{
+  "name": "Kiln Drop",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A falling-block puzzle: turn and drop clay shapes to fill rows before the kiln fills up.",
+  "added": "a well, falling shapes, rows that clear, a score",
+  "genre": "puzzle",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap the left or right third to move, the middle to turn, and swipe down to drop. Arrow keys work too.",
+  "cover": {"sky": "#1F1612", "ground": "#5A3A2A", "accent": "#FFB86B"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": ["rules.well.size"],
+  "offers": {
+    "rules": {
+      "well.size": {"type": "Array", "about": "Columns and rows of the well."},
+      "shapes": {"type": "Array", "about": "The shapes that fall, each a list of [x, y] cells around [0, 0]."},
+      "colours": {"type": "Array", "about": "Hex colours a cell can have."},
+      "colour.per_cell": {"type": "bool", "about": "True gives every cell of a shape its own colour; false colours a shape by its place in `shapes`."},
+      "clear.mode": {"type": "String", "about": "`rows` clears full rows. `groups` clears touching cells of one colour and lets the rest fall."},
+      "clear.group": {"type": "int", "range": [2, 12], "about": "How many touching cells of one colour clear in `groups` mode."},
+      "fall.interval": {"type": "float", "range": [0.05, 3], "about": "Seconds between one-row falls at the start."},
+      "fall.quicken": {"type": "float", "range": [0.5, 1], "about": "The interval is multiplied by this after every clear."}
+    },
+    "events": {
+      "world.ready": {"about": "The well is on screen.", "payload": {"well": "Control"}},
+      "shape.locked": {"about": "A shape came to rest.", "payload": {"cells": "int"}},
+      "cells.cleared": {"about": "Cells were cleared.", "payload": {"count": "int", "score": "int"}},
+      "game.over": {"about": "A new shape had no room.", "payload": {"score": "int"}}
+    }
+  }
+}

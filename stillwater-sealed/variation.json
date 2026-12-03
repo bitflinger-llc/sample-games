@@ -1,0 +1,19 @@
+{
+  "name": "Stillwater Sealed",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Stillwater Study with five dial colours and a new answer, sealed so games built on it can't change it.",
+  "added": "a new code, five colours, a seal",
+  "genre": "puzzle",
+  "perspective": "first-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Swipe, or use the arrow keys, to look around. Touch things to use them.",
+  "cover": {"sky": "#2A2433", "ground": "#6B5B73", "accent": "#F2D0A4"},
+  "creator": "Bitflinger Demos",
+  "parent": "stillwater-study",
+  "entry": "layer.gd",
+  "seal": ["rules.lock.code", "rules.lock.colours"],
+  "offers": {}
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Quickwit in French",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Quickwit with every question, answer and word on screen in French.",
+  "added": "the whole game in French, from two rules",
+  "genre": "word",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap the answer you think is right before the bar runs out.",
+  "cover": {"sky": "#3A0CA3", "ground": "#4361EE", "accent": "#F72585"},
+  "creator": "Bitflinger Demos",
+  "parent": "quickwit",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

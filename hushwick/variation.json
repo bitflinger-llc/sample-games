@@ -1,0 +1,41 @@
+{
+  "name": "Hushwick",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A stealth game: slip past the wardens' lamplight, take the ledger and get out unseen.",
+  "added": "wardens on rounds with cones of lamplight, shadows to stand in, a ledger to lift, an alarm that fills while you are seen",
+  "genre": "action",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to creep. Stay out of the lamplight; dark patches hide you. WASD or the arrow keys work too.",
+  "cover": {"sky": "#101419", "ground": "#232B33", "accent": "#F2C14E"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "slots.hud"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "map": {"type": "Array", "about": "Rows of text. `#` is a wall, `~` is shadow, `P` is where you start, `L` is the ledger, `E` is the way out, anything else is floor."},
+      "wardens": {"type": "Array", "about": "Each warden's round as a list of squares `[x, y, x, y, ...]`, walked there and back."},
+      "warden.speed": {"type": "float", "about": "How fast a warden walks, in squares a second."},
+      "lamp.reach": {"type": "float", "range": [1, 12], "about": "How far lamplight reaches, in squares."},
+      "lamp.spread": {"type": "float", "range": [10, 170], "about": "How wide the cone of lamplight is, in degrees."},
+      "alarm.seconds": {"type": "float", "range": [0.1, 5], "about": "How long you can stand in lamplight before you are caught."},
+      "thief.speed": {"type": "float", "about": "How fast you creep, in squares a second."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `floor`, `wall`, `shadow`, `thief`, `warden`, `lamp`, `ledger`, `exit` and `ink`."}
+    },
+    "slots": {
+      "hud": "A Control laid over the house. Hushwick calls its `show_state(state)` every frame with `note`, `alarm` from 0 to 1, `has_ledger`, `tries`, `seconds` and `hidden`. Hushwick's own draws the note and an alarm bar."
+    },
+    "events": {
+      "world.ready": {"about": "The house is quiet.", "payload": {"house": "Control"}},
+      "thief.seen": {"about": "A warden's lamp found you.", "payload": {"alarm": "float"}},
+      "ledger.taken": {"about": "You have the ledger. Now get out."},
+      "thief.caught": {"about": "The alarm filled and the night started over.", "payload": {"tries": "int"}},
+      "thief.escaped": {"about": "You left with the ledger.", "payload": {"seconds": "float", "tries": "int"}}
+    }
+  }
+}

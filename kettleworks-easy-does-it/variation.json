@@ -1,0 +1,23 @@
+{
+  "name": "Kettleworks Easy Does It",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Kettleworks with gentler prices and a nearer goal, for a shorter, easier brew.",
+  "added": "gentler prices, a nearer goal",
+  "genre": "simulation",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Tap the kettle to brew a cup. Tap a machine on the right to buy it when you can afford it.",
+  "cover": {"sky": "#FFF1D0", "ground": "#DD1C1A", "accent": "#086788"},
+  "creator": "Bitflinger Demos",
+  "parent": "kettleworks",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "price.step": {"type": "float", "range": [0, 2], "about": "How much of its first price a machine goes up by for each one you own."}
+    }
+  }
+}

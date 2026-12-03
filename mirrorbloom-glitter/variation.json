@@ -1,0 +1,24 @@
+{
+  "name": "Mirrorbloom Glitter",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Mirrorbloom with a glitter brush that makes every stroke twinkle.",
+  "added": "a Glitter brush drawn through a shader of its own",
+  "genre": "simulation",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Drag to paint. Tap a colour, Mirrors, Brush, Undo or Clear along the bottom. Keys: 1 to 6, M, B, Z and C.",
+  "cover": {"sky": "#10002B", "ground": "#3C096C", "accent": "#FF9E00"},
+  "creator": "Bitflinger Demos",
+  "parent": "mirrorbloom",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "glitter.sparkle": {"type": "float", "range": [0, 1], "about": "How much of a glitter stroke sparkles."},
+      "glitter.speck": {"type": "float", "range": [1, 20], "about": "How big a speck of glitter is, in pixels."}
+    }
+  }
+}

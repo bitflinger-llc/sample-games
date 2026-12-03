@@ -1,0 +1,34 @@
+{
+  "name": "Splat Fair",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A first-person paint toss: every coin in the meadow is now a target to splat.",
+  "added": "a first-person view, thrown paint, targets, splats that stay",
+  "genre": "shooter",
+  "perspective": "first-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Walk with the stick, drag to look around, and tap to throw paint.",
+  "cover": {"sky": "#7EC8F2", "ground": "#F2C230", "accent": "#E8386D"},
+  "creator": "Bitflinger Demos",
+  "parent": "starter-world",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "paint.throw_speed": {"type": "float", "range": [4, 80], "about": "How fast a paint ball leaves your hand, in metres a second."},
+      "paint.colours": {"type": "Array", "about": "The paints you throw, in turn, as hex colours."},
+      "paint.most_splats": {"type": "int", "range": [1, 500], "about": "The most splats left on things at once. The oldest go first."}
+    },
+    "zones": {
+      "fairground": "The stalls, flags and targets."
+    },
+    "items": {
+      "coin": "Replaced: a target. Splatting it sends `collected`."
+    },
+    "slots": {
+      "player": "Replaced: the thrower, seen first-person."
+    }
+  }
+}

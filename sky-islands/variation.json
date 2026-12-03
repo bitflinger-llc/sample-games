@@ -1,0 +1,28 @@
+{
+  "name": "Sky Islands",
+  "version": "1.3.0",
+  "rating": "all",
+  "summary": "Floating islands above the meadow, and gliding between them.",
+  "added": "floating islands, gliding",
+  "genre": "platformer",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Run with the stick, tap to jump, and hold jump while falling to glide.",
+  "cover": {"sky": "#5B8FD9", "ground": "#7CC08A", "accent": "#F3F6FF"},
+  "creator": "Ana",
+  "parent": "starter-world",
+  "entry": "layer.gd",
+  "seal": ["rules.player.glide*"],
+  "offers": {
+    "rules": {
+      "player.glide": {"type": "bool", "about": "Whether holding jump while falling glides. Sealed."},
+      "player.glide_fall": {"type": "float", "about": "How fast a glide falls, in metres a second. Sealed."},
+      "islands": {"type": "Array", "about": "Each floating island as `[radius, middle of its top]`, in metres. Not sealed."}
+    },
+    "zones": {
+      "sky-islands": "The floating islands and their lamps."
+    }
+  }
+}

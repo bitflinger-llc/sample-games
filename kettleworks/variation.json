@@ -1,0 +1,35 @@
+{
+  "name": "Kettleworks",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "An idle clicker: tap to brew, buy machines that brew for you, and watch the numbers run away.",
+  "added": "a kettle to tap, machines that brew on their own, prices that climb, a goal to race to in one sitting",
+  "genre": "simulation",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Tap the kettle to brew a cup. Tap a machine on the right to buy it when you can afford it.",
+  "cover": {"sky": "#FFF1D0", "ground": "#DD1C1A", "accent": "#086788"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "machines": {"type": "Dictionary", "about": "Each machine by name, cheapest first: its first `cost` in cups and the cups it `brews` each second."},
+      "price.growth": {"type": "float", "range": [1, 2], "about": "Each machine of a kind costs this many times the one before."},
+      "price": {"type": "Callable", "about": "A function `(cost: float, owned: int) -> float` that says what the next machine costs, from its first `cost` and how many you own. Kettleworks' own grows by `price.growth` each time."},
+      "tap.cups": {"type": "float", "about": "Cups a tap brews."},
+      "tap.share": {"type": "float", "range": [0, 1], "about": "A tap also brews this share of what the machines brew in a second."},
+      "goal": {"type": "float", "about": "Cups to brew. Reaching it ends the sitting and shows your time. Nothing is saved."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `kettle`, `steam`, `card`, `ink` and `dim`."}
+    },
+    "events": {
+      "world.ready": {"about": "The kettle is on.", "payload": {"works": "Control"}},
+      "machine.bought": {"about": "A machine was bought.", "payload": {"machine": "String", "owned": "int"}},
+      "goal.reached": {"about": "The goal was brewed.", "payload": {"seconds": "float", "taps": "int"}}
+    }
+  }
+}

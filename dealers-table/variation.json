@@ -1,0 +1,37 @@
+{
+  "name": "Dealer's Table",
+  "version": "1.1.0",
+  "rating": "13+",
+  "summary": "A card classic: twenty-one against the dealer, eight hands, and the chips you end with are your score.",
+  "added": "a shuffled pack, a dealer who must draw to seventeen, chips to stake, a hand to hit, stand on or double",
+  "genre": "board",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap Hit for another card, Stand to stop, or Double to double your stake for one last card.",
+  "cover": {"sky": "#0B3D2E", "ground": "#14532D", "accent": "#FDE68A"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "slots.deck"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "hands": {"type": "int", "range": [1, 50], "about": "Hands in a sitting."},
+      "chips.start": {"type": "int", "about": "Chips to begin with. They are only a score."},
+      "stake": {"type": "int", "about": "Chips staked on each hand."},
+      "target": {"type": "int", "range": [11, 41], "about": "The total to get close to without passing."},
+      "dealer.stands": {"type": "int", "about": "The dealer draws until reaching this total."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `felt`, `card`, `red`, `black`, `ink` and `button`."}
+    },
+    "slots": {
+      "deck": "A function that returns the deck as an Array of card numbers from 0 to 51: the rank is the number modulo 13 (0 is the ace, 12 the king) and the suit the number divided by 13. It is called each time the pack runs out. Dealer's Table's own is one of each card."
+    },
+    "events": {
+      "world.ready": {"about": "The first hand is dealt.", "payload": {"table": "Control"}},
+      "hand.settled": {"about": "A hand was won, lost or tied.", "payload": {"result": "String", "chips": "int"}},
+      "sitting.ended": {"about": "The last hand was played.", "payload": {"chips": "int"}}
+    }
+  }
+}

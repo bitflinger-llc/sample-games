@@ -1,0 +1,42 @@
+{
+  "name": "Brass Orchard",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A pinball table: two flippers, three bumpers, and lanes to light for a bonus.",
+  "added": "a ball that rolls and rebounds, flippers that throw it, bumpers that kick, lights that pay when all are lit",
+  "genre": "arcade",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Hold the left or right half of the screen to raise that flipper. Tap to serve a ball. Arrow keys and space work too.",
+  "cover": {"sky": "#1A1423", "ground": "#372549", "accent": "#EACDC2"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "slots.skin"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "balls": {"type": "int", "range": [1, 9], "about": "Balls in a game."},
+      "table.tilt": {"type": "float", "range": [200, 2500], "about": "How hard the table pulls the ball down, in units a second squared. The table is 420 by 720."},
+      "flipper.speed": {"type": "float", "range": [5, 40], "about": "How fast a flipper swings, in radians a second."},
+      "bumpers": {"type": "Array", "about": "Each bumper as `[x, y, radius]`."},
+      "bumper.kick": {"type": "float", "about": "The speed a bumper throws the ball away at."},
+      "bumper.points": {"type": "int", "about": "Points for each bumper hit."},
+      "lights": {"type": "Array", "about": "Each lane light as `[x, y]`. Rolling over one lights it."},
+      "lights.bonus": {"type": "int", "about": "Points when every light is lit. They then go out."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `table`, `rail`, `ball`, `flipper`, `bumper`, `lit` and `ink`."}
+    },
+    "slots": {
+      "skin": "The table's art: a Node2D drawn on the 420 by 760 table, under the rails, bumpers, flippers and ball. Empty, the table is a plain shape."
+    },
+    "events": {
+      "world.ready": {"about": "The table is ready.", "payload": {"table": "Control"}},
+      "bumper.hit": {"about": "The ball struck a bumper.", "payload": {"points": "int"}},
+      "lights.completed": {"about": "Every lane light was lit.", "payload": {"points": "int"}},
+      "ball.drained": {"about": "A ball was lost between the flippers.", "payload": {"left": "int"}},
+      "game.ended": {"about": "The last ball drained.", "payload": {"points": "int"}}
+    }
+  }
+}

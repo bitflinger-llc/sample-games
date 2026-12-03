@@ -1,0 +1,19 @@
+{
+  "name": "Knotwork Daily",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Two new tangles every day, the same for every player, so friends can compare their moves.",
+  "added": "a daily seed",
+  "genre": "puzzle",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Drag the knots with a finger until no two threads cross.",
+  "cover": {"sky": "#10212B", "ground": "#1D3B4A", "accent": "#F2A65A"},
+  "creator": "Bitflinger Demos",
+  "parent": "knotwork",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

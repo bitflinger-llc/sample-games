@@ -1,0 +1,19 @@
+{
+  "name": "Stitchgrid Critters",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Stitchgrid with three more pictures to stitch: a fish, a cat and a snail.",
+  "added": "three pictures",
+  "genre": "puzzle",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap a square to stitch it. The button at the bottom left switches to crossing out squares you know are empty.",
+  "cover": {"sky": "#F4F1DE", "ground": "#3D405B", "accent": "#E07A5F"},
+  "creator": "Bitflinger Demos",
+  "parent": "stitchgrid",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

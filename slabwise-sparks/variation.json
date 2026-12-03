@@ -1,0 +1,26 @@
+{
+  "name": "Slabwise Sparks",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Slabwise with a squash on every landing, and a bounce and a burst of sparks for a perfect one.",
+  "added": "a bounce, sparks",
+  "genre": "arcade",
+  "perspective": "isometric",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Tap anywhere, or press any key, to stop the sliding slab over the tower.",
+  "cover": {"sky": "#20304A", "ground": "#E9D8A6", "accent": "#EE6C4D"},
+  "creator": "Bitflinger Demos",
+  "parent": "slabwise",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "spring.landing": {"type": "float", "range": [1, 2], "about": "How high a slab springs back after landing. 1 is no spring."},
+      "spring.perfect": {"type": "float", "range": [1, 2], "about": "How high it springs after a perfect landing."},
+      "sparks.count": {"type": "int", "range": [1, 400], "about": "Sparks from a perfect landing."},
+      "sparks.colour": {"type": "String", "about": "The sparks' hex colour."}
+    }
+  }
+}

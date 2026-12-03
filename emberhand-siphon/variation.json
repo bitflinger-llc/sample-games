@@ -1,0 +1,23 @@
+{
+  "name": "Emberhand Siphon",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Emberhand with a new kind of card: Siphon harms the foe and mends you by as much as got through.",
+  "added": "a Siphon card with an effect Emberhand doesn't know, done by the child",
+  "genre": "strategy",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap a card to play it while you have sparks left. Tap End turn when you are done. Tap a card to take it as a reward.",
+  "cover": {"sky": "#2B2D42", "ground": "#8D99AE", "accent": "#EF233C"},
+  "creator": "Bitflinger Demos",
+  "parent": "emberhand",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "siphon.share": {"type": "float", "range": [0, 3], "about": "How much of the harm that gets through comes back as health. 1 is all of it."}
+    }
+  }
+}

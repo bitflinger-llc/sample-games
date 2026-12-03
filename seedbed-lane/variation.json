@@ -1,0 +1,38 @@
+{
+  "name": "Seedbed Lane",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A farming sim in one sitting: plant, water and harvest through a short season.",
+  "added": "plots to plant, crops that grow overnight, a day's energy to spend, a market price",
+  "genre": "simulation",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Tap a seed, then tap a plot to plant, water or pick. Tap End day to sleep.",
+  "cover": {"sky": "#BFE3D0", "ground": "#7A5A3C", "accent": "#F2B134"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "field.size": {"type": "Array", "about": "Plots across and down."},
+      "season.days": {"type": "int", "range": [1, 60], "about": "Days in the season. The game ends after the last night."},
+      "day.energy": {"type": "int", "range": [1, 99], "about": "Jobs you can do in a day. Planting, watering and picking cost one each."},
+      "purse.start": {"type": "int", "about": "Coins you begin with."},
+      "rain.chance": {"type": "float", "range": [0, 1], "about": "Chance that a night's rain waters every plot for the next day."},
+      "seed": {"type": "int", "about": "The number the weather is made from."},
+      "crops": {"type": "Dictionary", "about": "Each crop by name: `cost` to plant, `days` of watered growth, what it `sells` for, and a hex `colour`."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `soil`, `wet`, `leaf`, `ink` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "The field is on screen.", "payload": {"field": "Control"}},
+      "crop.planted": {"about": "A seed went into a plot.", "payload": {"crop": "String", "plot": "Vector2i"}},
+      "crop.picked": {"about": "A ripe crop was sold.", "payload": {"crop": "String", "coins": "int"}},
+      "day.began": {"about": "A new morning.", "payload": {"day": "int", "rained": "bool"}},
+      "season.ended": {"about": "The last night passed.", "payload": {"coins": "int"}}
+    }
+  }
+}

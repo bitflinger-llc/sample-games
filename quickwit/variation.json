@@ -1,0 +1,33 @@
+{
+  "name": "Quickwit",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A quiz: eight questions against the clock, and a streak that makes each right answer worth more.",
+  "added": "questions with four answers, a clock on each, points for speed, a streak that multiplies",
+  "genre": "word",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap the answer you think is right before the bar runs out.",
+  "cover": {"sky": "#3A0CA3", "ground": "#4361EE", "accent": "#F72585"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "questions": {"type": "Array", "about": "Each question as `[what is asked, the right answer, wrong, wrong, wrong]`. The answers are shuffled when shown."},
+      "strings": {"type": "Dictionary", "about": "Every other word the game shows: `question`, `points`, `streak`, `result` and `again`. Each keeps its `%d` marks, which the game fills with numbers."},
+      "round.questions": {"type": "int", "range": [1, 50], "about": "Questions in a round, drawn at random."},
+      "answer.seconds": {"type": "float", "range": [2, 60], "about": "Seconds to answer each."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `card`, `ink`, `right`, `wrong` and `clock`."}
+    },
+    "events": {
+      "world.ready": {"about": "The first question is up.", "payload": {"quiz": "Control"}},
+      "question.answered": {"about": "An answer was given, or the clock ran out.", "payload": {"right": "bool", "streak": "int", "points": "int"}},
+      "round.ended": {"about": "The last question was answered.", "payload": {"points": "int", "right": "int"}}
+    }
+  }
+}

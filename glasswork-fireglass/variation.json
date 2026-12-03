@@ -1,0 +1,23 @@
+{
+  "name": "Glasswork Fireglass",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Glasswork with a fire boon: for six seconds your beads melt through every pane they touch.",
+  "added": "a fire boon that switches a rule on, then puts it back when the time is up",
+  "genre": "arcade",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to slide the bat. Tap to serve the bead. Arrow keys and space work too.",
+  "cover": {"sky": "#0F1020", "ground": "#2E3353", "accent": "#5BC0EB"},
+  "creator": "Bitflinger Demos",
+  "parent": "glasswork",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "fire.seconds": {"type": "float", "range": [0.5, 60], "about": "How long one fire boon burns."}
+    }
+  }
+}

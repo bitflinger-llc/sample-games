@@ -1,0 +1,33 @@
+{
+  "name": "Sky Islands at Night",
+  "version": "1.2.0",
+  "rating": "all",
+  "summary": "The same islands after dark, with lanterns to light.",
+  "added": "night, lanterns, a quest",
+  "genre": "platformer",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Run with the stick, jump and glide between islands, and touch lanterns to light them.",
+  "cover": {"sky": "#1B1F3B", "ground": "#3E6B5A", "accent": "#E9E4FF"},
+  "creator": "Cy",
+  "parent": "sky-islands",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "lanterns.places": {"type": "Array", "about": "Where each lantern stands, as Vector3. Light them all to finish the quest."}
+    },
+    "zones": {
+      "lantern-path": "The lanterns, one at each of `lanterns.places`."
+    },
+    "items": {
+      "lantern": "A lantern post that lights when touched and sends `lantern.lit`."
+    },
+    "events": {
+      "lantern.lit": {"about": "A lantern was lit."},
+      "quest.done": {"about": "Every lantern is lit.", "payload": {"quest": "String"}}
+    }
+  }
+}

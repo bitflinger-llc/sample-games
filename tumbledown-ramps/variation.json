@@ -1,0 +1,19 @@
+{
+  "name": "Tumbledown Ramps",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Tumbledown with two more levels of long ramps after the first three.",
+  "added": "two levels",
+  "genre": "puzzle",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap a pale block to take it away. Tap Again at the top right to reset the level.",
+  "cover": {"sky": "#22223B", "ground": "#4A4E69", "accent": "#F2CC8F"},
+  "creator": "Bitflinger Demos",
+  "parent": "tumbledown",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

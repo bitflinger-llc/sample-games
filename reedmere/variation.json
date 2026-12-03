@@ -1,0 +1,35 @@
+{
+  "name": "Reedmere",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Fishing from a small boat: lower the line past the minnows to reach the big ones before the light goes.",
+  "added": "a boat, a line you lower and reel, fish that swim at their own depths, snags, a timed outing",
+  "genre": "arcade",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Touch and hold to lower the line where you touch, let go to reel in. Keys: A and D row, space lowers.",
+  "cover": {"sky": "#F4A261", "ground": "#264653", "accent": "#E9C46A"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "outing.seconds": {"type": "float", "range": [20, 600], "about": "How long the outing lasts."},
+      "fish": {"type": "Array", "about": "Each kind of fish: `name`, `colour`, `depth` as `[from, to]` in parts of the water from 0 to 1, `speed`, `length` in pixels, `points` and `count`."},
+      "snags": {"type": "int", "range": [0, 20], "about": "Old boots drifting about. One on the hook is worth nothing and reels in slowly."},
+      "line.speed": {"type": "float", "range": [0.1, 3], "about": "Parts of the water the hook travels a second."},
+      "boat.speed": {"type": "float", "range": [50, 2000], "about": "Pixels a second the boat rows."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `water`, `deep`, `boat`, `line`, `ink` and `snag`."}
+    },
+    "events": {
+      "world.ready": {"about": "The boat is out.", "payload": {"water": "Control"}},
+      "fish.hooked": {"about": "Something took the hook.", "payload": {"kind": "String"}},
+      "fish.landed": {"about": "The hook came up with something on it.", "payload": {"kind": "String", "points": "int", "total": "int"}},
+      "outing.ended": {"about": "The light went.", "payload": {"points": "int", "landed": "int"}}
+    }
+  }
+}

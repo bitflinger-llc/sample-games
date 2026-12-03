@@ -1,0 +1,32 @@
+{
+  "name": "Knotwork",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A tangle puzzle: drag the knots until no two threads cross.",
+  "added": "knots you drag, threads that light up when they cross, tangles that grow",
+  "genre": "puzzle",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Drag the knots with a finger until no two threads cross.",
+  "cover": {"sky": "#10212B", "ground": "#1D3B4A", "accent": "#F2A65A"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "tangles": {"type": "Array", "about": "How many knots each tangle has, in the order they are played."},
+      "threads.per_knot": {"type": "float", "range": [1, 2.8], "about": "Threads for every knot. More is harder."},
+      "seed": {"type": "int", "about": "The number the tangles are made from. The same seed gives the same tangles, for every player. 0 gives new tangles every time."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `knot`, `held`, `thread` and `crossed`."}
+    },
+    "events": {
+      "world.ready": {"about": "The first tangle is on screen.", "payload": {"board": "Control"}},
+      "knot.moved": {"about": "A knot was let go.", "payload": {"crossings": "int"}},
+      "tangle.solved": {"about": "No threads cross.", "payload": {"tangle": "int", "moves": "int"}}
+    }
+  }
+}

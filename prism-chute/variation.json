@@ -1,0 +1,35 @@
+{
+  "name": "Prism Chute",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A tunnel run: you never stop, the chute speeds up, dodge or hop the bars.",
+  "added": "a neon tunnel, running on its own, bars to dodge, shards",
+  "genre": "arcade",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "tough",
+  "controls": "You run on your own. Steer with the stick and tap to hop the bars.",
+  "cover": {"sky": "#0A0618", "ground": "#3B1E7A", "accent": "#39F0D0"},
+  "creator": "Bitflinger Demos",
+  "parent": "starter-world",
+  "entry": "layer.gd",
+  "seal": ["rules.runner.*"],
+  "offers": {
+    "rules": {
+      "runner.start_pace": {"type": "float", "about": "How fast the run starts, in metres a second. Sealed."},
+      "runner.top_pace": {"type": "float", "about": "The fastest the run gets. Sealed."},
+      "runner.gain": {"type": "float", "about": "How much faster each second makes it. Sealed."},
+      "chute.neon": {"type": "Array", "about": "The chute's four hex colours: shards, high bars, the rings, low bars. Not sealed."}
+    },
+    "zones": {
+      "meadow": "Replaced: the neon chute."
+    },
+    "items": {
+      "coin": "Replaced: a prism shard."
+    },
+    "slots": {
+      "player": "Replaced: the runner, who runs on their own."
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "Pulse Lane",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A rhythm runner: the track is the song. Hop the blocks on the beat and stay low under the bars.",
+  "added": "a song made in code, a track laid out by its beats, one-tap hops",
+  "genre": "rhythm",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Tap, or press any key, on the beat to hop the blocks.",
+  "cover": {"sky": "#120B2E", "ground": "#2B1B6B", "accent": "#FF4FD8"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "song.bpm": {"type": "float", "range": [60, 200], "about": "Beats a minute."},
+      "song.track": {"type": "Array", "about": "One entry a beat: 0 is open track, 1 is a block to hop, 2 is a bar to stay under."},
+      "song.notes": {"type": "Array", "about": "The tune, one note a beat as a MIDI number, 0 for a rest. It repeats under the track."},
+      "song.volume": {"type": "float", "range": [0, 1], "about": "How loud the song is. 0 is silent."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `lane`, `runner`, `block` and `bar`."}
+    },
+    "events": {
+      "world.ready": {"about": "The lane is on screen, waiting for the first tap.", "payload": {"lane": "Control"}},
+      "beat": {"about": "A beat of the song arrived.", "payload": {"index": "int"}},
+      "obstacle.passed": {"about": "The runner met an obstacle.", "payload": {"index": "int", "clean": "bool", "streak": "int"}},
+      "song.done": {"about": "The track ended.", "payload": {"clean": "int", "of": "int", "best_streak": "int"}}
+    }
+  }
+}

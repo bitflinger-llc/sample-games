@@ -1,0 +1,35 @@
+{
+  "name": "Rinkside",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A sports game: table hockey against a bot, first to five.",
+  "added": "a puck that slides and rebounds, a striker under your finger, a bot that defends and attacks, goals and a score",
+  "genre": "sports",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag on your half, the left one, to move your striker and hit the puck. WASD or the arrow keys work too.",
+  "cover": {"sky": "#E0FBFC", "ground": "#98C1D9", "accent": "#EE6C4D"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "goals.to_win": {"type": "int", "range": [1, 21], "about": "Goals that win the match."},
+      "goal.width": {"type": "float", "range": [80, 500], "about": "How wide each goal is. The rink is 1280 by 720."},
+      "puck.fastest": {"type": "float", "range": [300, 3000], "about": "The puck's top speed, in rink units a second."},
+      "puck.slide": {"type": "float", "range": [0, 1], "about": "How much speed the puck keeps each second. 1 never slows."},
+      "bot.speed": {"type": "float", "range": [100, 2000], "about": "How fast the bot's striker moves."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `ice`, `line`, `puck`, `you`, `bot` and `ink`."}
+    },
+    "events": {
+      "world.ready": {"about": "The puck is on the spot.", "payload": {"rink": "Control"}},
+      "player.input": {"about": "Sent with every touch and key before the rink uses it. Set `handled` to true to take it for yourself. `striker` and `puck` are where they are, in rink units of 1280 by 720, and `push` is a function that sends the puck off at a speed if your striker can reach it.", "payload": {"event": "InputEvent", "handled": "bool", "striker": "Vector2", "puck": "Vector2", "push": "Callable"}},
+      "goal.scored": {"about": "A goal.", "payload": {"by_you": "bool", "you": "int", "bot": "int"}},
+      "match.ended": {"about": "One side reached the goals to win.", "payload": {"won": "bool"}}
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Breachline Last Light",
+  "version": "1.1.0",
+  "rating": "10+",
+  "summary": "Breachline from late afternoon into night: each round is darker, and the bots react faster.",
+  "added": "nightfall between rounds, sharper bots",
+  "genre": "shooter",
+  "perspective": "first-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "tough",
+  "controls": "Drag on the left to move and on the right to look. Tap the right side to fire. WASD, arrows, space and R work too.",
+  "cover": {"sky": "#C9D6DF", "ground": "#52616B", "accent": "#F0A500"},
+  "creator": "Bitflinger Demos",
+  "parent": "breachline",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "nightfall.hours": {"type": "Array", "about": "The hour each round starts at. Past the end of the list, the last one."},
+      "nightfall.reactions": {"type": "Array", "about": "The bots' reaction time each round, in seconds. Smaller is sharper."}
+    }
+  }
+}

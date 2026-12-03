@@ -1,0 +1,30 @@
+{
+  "name": "Mossling Hollow Snowfall",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Mossling Hollow in winter: mosslings with ears and scarves, pine trees and glints of ice.",
+  "added": "new mossling, bush and glint models, made by registering items with the same names",
+  "genre": "simulation",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Drag anywhere to walk, or use WASD. Walk into berries, mosslings, glints and the well.",
+  "cover": {"sky": "#A8D5BA", "ground": "#4F7F5A", "accent": "#F6C453"},
+  "creator": "Bitflinger Demos",
+  "parent": "mossling-hollow",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "winter.scarf": {"type": "String", "about": "The hex colour of the mosslings' scarves."},
+      "winter.pine": {"type": "String", "about": "The hex colour of the pine needles."},
+      "winter.ice": {"type": "String", "about": "The hex colour of the ice glints."}
+    },
+    "items": {
+      "mossling": "Replaced: a mossling with ears and a scarf.",
+      "bush": "Replaced: a pine tree.",
+      "glint": "Replaced: a shard of ice."
+    }
+  }
+}

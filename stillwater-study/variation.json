@@ -1,0 +1,34 @@
+{
+  "name": "Stillwater Study",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A first-person puzzle room: look around, touch what you see, and work out how to leave.",
+  "added": "a room seen from where you stand, things to touch, a lock to reason out",
+  "genre": "puzzle",
+  "perspective": "first-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Swipe, or use the arrow keys, to look around. Touch things to use them.",
+  "cover": {"sky": "#2A2433", "ground": "#6B5B73", "accent": "#F2D0A4"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "lock.code": {"type": "Array", "about": "The three dial colours that open the cabinet, as places in `lock.colours`."},
+      "lock.colours": {"type": "Array", "about": "Hex colours a dial cycles through."},
+      "turn.seconds": {"type": "float", "range": [0, 2], "about": "How long a quarter turn takes."},
+      "room.colours": {"type": "Dictionary", "about": "Hex colours for `wall`, `floor`, `wood`, `cloth` and `lamp`."}
+    },
+    "events": {
+      "world.ready": {"about": "You are standing in the room.", "payload": {"room": "Node3D"}},
+      "view.turned": {"about": "You turned to face another wall.", "payload": {"facing": "int"}},
+      "thing.touched": {"about": "Something in the room was touched.", "payload": {"thing": "String"}},
+      "cabinet.opened": {"about": "The dials matched the code."},
+      "door.opened": {"about": "The key was used on the door. The room is solved."}
+    }
+  }
+}

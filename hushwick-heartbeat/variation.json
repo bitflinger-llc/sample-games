@@ -1,0 +1,28 @@
+{
+  "name": "Hushwick Heartbeat",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Hushwick with a heartbeat in place of the alarm bar: the closer the wardens come, the faster it beats.",
+  "added": "a heartbeat",
+  "genre": "action",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to creep. Stay out of the lamplight; dark patches hide you. WASD or the arrow keys work too.",
+  "cover": {"sky": "#101419", "ground": "#232B33", "accent": "#F2C14E"},
+  "creator": "Bitflinger Demos",
+  "parent": "hushwick",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "heart.calm": {"type": "float", "range": [0.2, 10], "about": "Beats a second when the wardens are far away."},
+      "heart.caught": {"type": "float", "range": [0.2, 10], "about": "Beats a second when they nearly have you."},
+      "heart.colour": {"type": "String", "about": "The heart's hex colour. It pales while you hide in shadow."}
+    },
+    "slots": {
+      "hud": "Filled: the heartbeat. Fill it again with a Control that has `show_state(state)`."
+    }
+  }
+}

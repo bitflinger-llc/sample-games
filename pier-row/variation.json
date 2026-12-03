@@ -1,0 +1,38 @@
+{
+  "name": "Pier Row",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A tycoon game: fill a seaside pier with stalls, draw a crowd, and see what a week earns.",
+  "added": "plots to build stalls on, visitors who walk the pier and buy, stalls to improve, a week of days to count up",
+  "genre": "simulation",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Tap a stall in the tray, then an empty plot to build it. Tap a built stall to improve it. Tap Open to start the day.",
+  "cover": {"sky": "#8ECAE6", "ground": "#219EBC", "accent": "#FFB703"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "pier.plots": {"type": "int", "range": [2, 10], "about": "Plots along the pier."},
+      "stalls": {"type": "Dictionary", "about": "Each stall by name: its `cost`, the `price` of what it sells, the chance from 0 to 1 that a passing visitor `buys`, the `draw` it adds to the crowd and a hex `colour`."},
+      "week.days": {"type": "int", "range": [1, 30], "about": "Days in the game."},
+      "day.visitors": {"type": "int", "about": "Visitors on a day with an empty pier. Each stall's draw adds to it."},
+      "variety.bonus": {"type": "float", "range": [0, 1], "about": "Extra chance to sell when the stalls either side are of other kinds."},
+      "purse.start": {"type": "int", "about": "Coins to begin with."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `sea`, `boards`, `plot`, `visitor`, `ink` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "The pier is empty and yours.", "payload": {"pier": "Control"}},
+      "stall.built": {"about": "A stall was built or improved.", "payload": {"stall": "String", "level": "int"}},
+      "day.opened": {"about": "The pier opened for the day and the first visitors are on their way.", "payload": {"day": "int"}},
+      "crowd.arrived": {"about": "Pier Row listens for this one. Send it while the pier is open and `count` more visitors come, up to 200. `why`, if you send it, is shown as the day's note.", "payload": {"count": "int", "why": "String"}},
+      "day.closed": {"about": "The last visitor left.", "payload": {"day": "int", "takings": "int"}},
+      "week.ended": {"about": "The last day closed.", "payload": {"coins": "int"}}
+    }
+  }
+}

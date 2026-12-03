@@ -1,0 +1,55 @@
+{
+  "name": "Paper Run",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A cut-paper side-scroller: run, jump, stomp, and reach the flag.",
+  "added": "a flat 2D world, a hero, platforms, stars, walkers, spikes",
+  "genre": "platformer",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Move with the stick, tap the right side to jump, and land on walkers to stomp them.",
+  "cover": {"sky": "#F3EAD7", "ground": "#3F7D6B", "accent": "#E8503A"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "zones", "items", "slots.*"],
+  "seal": ["rules.world.gravity"],
+  "offers": {
+    "rules": {
+      "hero.speed": {"type": "float", "range": [50, 1200], "about": "How fast the hero runs, in pixels a second."},
+      "hero.jump": {"type": "float", "range": [0, 2000], "about": "How fast the hero leaves the ground when it jumps, in pixels a second."},
+      "hero.double_jump": {"type": "bool", "about": "Whether the hero can jump again in the air."},
+      "hero.spawn": {"type": "Vector2", "about": "Where the hero starts and comes back to."},
+      "world.gravity": {"type": "float", "about": "How hard the hero falls, in pixels a second squared. Sealed."},
+      "world.fall_limit": {"type": "float", "about": "How far down the hero can fall before it is put back, in pixels."},
+      "camera.follow": {"type": "bool", "about": "True: the camera follows the hero. False: it stays at `camera.centre`."},
+      "camera.centre": {"type": "Vector2", "about": "Where the camera looks when it doesn't follow the hero."}
+    },
+    "zones": {
+      "course": "The ground, platforms, stars, spikes, walkers and the flag. Register a zone named `course` to replace it with a Node2D of your own."
+    },
+    "items": {
+      "star": "A star to collect. It sends `collected` with `{\"item\": \"star\"}`.",
+      "spike": "A spike that hurts the hero and sends it back.",
+      "walker": "An enemy that walks back and forth. Land on it to stomp it."
+    },
+    "slots": {
+      "hero": "The character you play: a CharacterBody2D. Extend `hero.gd` to keep how it runs and jumps.",
+      "backdrop": "The picture behind the course: a Node2D, drawn on a layer that doesn't scroll."
+    },
+    "events": {
+      "start": {"about": "Sent by the runtime once every layer is loaded. Paper Run builds the course."},
+      "world.ready": {"about": "The course is built.", "payload": {"world": "Node2D", "hero": "CharacterBody2D", "pad": "CanvasLayer", "camera": "Camera2D"}},
+      "hero.physics": {"about": "Every physics step, before the hero moves.", "payload": {"hero": "CharacterBody2D", "delta": "float", "jump_pressed": "bool", "jump_held": "bool"}},
+      "hero.jumped": {"about": "The hero jumped.", "payload": {"hero": "CharacterBody2D"}},
+      "hero.hurt": {"about": "The hero touched something that hurts.", "payload": {"hero": "CharacterBody2D"}},
+      "collected": {"about": "Something was picked up.", "payload": {"item": "String"}},
+      "stomped": {"about": "The hero landed on a walker."},
+      "course.done": {"about": "The hero reached the flag."},
+      "score.reset": {"about": "Send this to set the star count back to 0."},
+      "hud.message": {"about": "Send this to show a line of text.", "payload": {"text": "String"}}
+    }
+  }
+}

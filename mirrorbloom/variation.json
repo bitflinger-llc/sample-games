@@ -1,0 +1,35 @@
+{
+  "name": "Mirrorbloom",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A drawing toy: every stroke of your finger is mirrored round the middle into a kaleidoscope pattern.",
+  "added": "finger painting, strokes mirrored round a centre, a palette, undo and clear, no score and no end",
+  "genre": "simulation",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Drag to paint. Tap a colour, Mirrors, Brush, Undo or Clear along the bottom. Keys: 1 to 6, M, B, Z and C.",
+  "cover": {"sky": "#10002B", "ground": "#3C096C", "accent": "#FF9E00"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "palette": {"type": "Array", "about": "The hex colours you can paint with."},
+      "mirrors": {"type": "Array", "about": "The numbers of wedges the Mirrors button steps through. The first is where it starts."},
+      "flip": {"type": "bool", "about": "Whether each wedge also holds its own reflection."},
+      "brushes": {"type": "Array", "about": "The brushes the Brush button steps through. Each has a `name`, and may have a `material`, such as a ShaderMaterial, that every stroke of that brush is drawn with."},
+      "brush.width": {"type": "float", "range": [1, 60], "about": "How wide a stroke is, in pixels."},
+      "points.most": {"type": "int", "range": [100, 50000], "about": "The most points kept. The oldest strokes fade out past it."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `guide`, `ink` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "The page is blank.", "payload": {"page": "Control"}},
+      "stroke.drawn": {"about": "A finger lifted.", "payload": {"points": "int", "strokes": "int"}},
+      "page.cleared": {"about": "The page was wiped.", "payload": {}}
+    }
+  }
+}

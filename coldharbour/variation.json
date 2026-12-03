@@ -1,0 +1,39 @@
+{
+  "name": "Coldharbour",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A survival crafting game: gather, make a fire and a shelter, and last one night on the shore.",
+  "added": "things to gather by walking into them, recipes to craft from what you hold, hunger and cold, a night to outlast",
+  "genre": "adventure",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to walk. Walk into trees, rocks and bushes to gather. Tap a recipe at the bottom to craft it.",
+  "cover": {"sky": "#264653", "ground": "#2A9D8F", "accent": "#E9C46A"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "shore.size": {"type": "Array", "about": "Squares across and down."},
+      "shore.things": {"type": "Dictionary", "about": "Each thing to gather by name: how `many` there are, what it `gives`, how many seconds it takes to `regrow` (0 for never) and a hex `colour`. `shape` is `peak`, `block`, `diamond` or `dot`; leave it out and the shore picks one."},
+      "recipes": {"type": "Dictionary", "about": "Each recipe by name: what it `needs` as a dictionary of counts, and what it does: `warms` (a fire, in squares), `feeds`, `shelters` true, or `doubles` a thing you gather."},
+      "day.seconds": {"type": "float", "about": "How long the daylight lasts."},
+      "night.seconds": {"type": "float", "about": "How long the night lasts. Outlasting it wins."},
+      "hunger.seconds": {"type": "float", "about": "How long a full belly lasts."},
+      "cold.seconds": {"type": "float", "about": "How long you last in the night air without a fire or a shelter."},
+      "seed": {"type": "int", "about": "0 lays the shore out differently each time."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `day`, `night`, `you`, `fire`, `shelter`, `ink` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "You are on the shore.", "payload": {"shore": "Control"}},
+      "thing.gathered": {"about": "You picked something up.", "payload": {"thing": "String", "held": "int"}},
+      "recipe.crafted": {"about": "You made something.", "payload": {"recipe": "String"}},
+      "night.fell": {"about": "The light has gone."},
+      "night.ended": {"about": "You lasted until dawn, or did not.", "payload": {"survived": "bool"}}
+    }
+  }
+}

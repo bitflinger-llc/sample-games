@@ -1,0 +1,44 @@
+{
+  "name": "Crown Round",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A party board game for two to four players on one phone: spin, move, and win stars in quick minigames.",
+  "added": "a ring board, turns passed around one phone, minigames between rounds",
+  "genre": "party",
+  "perspective": "board",
+  "players": "2-4",
+  "session": "15-30",
+  "difficulty": "gentle",
+  "controls": "Pass the phone around. Tap to spin and to move on, then tap or hold in each minigame.",
+  "cover": {"sky": "#2B1B4A", "ground": "#F6C453", "accent": "#FF6B6B"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*", "items"],
+  "seal": ["rules.players.most"],
+  "offers": {
+    "rules": {
+      "players.count": {"type": "int", "range": [2, 4], "about": "How many players pass the phone around."},
+      "players.most": {"type": "int", "about": "The most players the board has room for."},
+      "players.colours": {"type": "Array", "about": "A hex colour for each player."},
+      "rounds.count": {"type": "int", "range": [1, 20], "about": "How many rounds are played before the crown is given."},
+      "board.spaces": {"type": "Array", "about": "The ring of spaces, each `gain`, `lose`, `plain` or `swap`."},
+      "stars.gain": {"type": "int", "about": "Stars for landing on a `gain` space."},
+      "stars.lose": {"type": "int", "about": "Stars lost on a `lose` space."},
+      "stars.minigame": {"type": "int", "about": "Stars for winning a minigame."},
+      "spin.most": {"type": "int", "range": [2, 12], "about": "The highest number a spin can give."}
+    },
+    "items": {
+      "*": "Every item is a minigame: a function that returns a new node extending `minigame.gd`. Register one and it joins the rotation."
+    },
+    "events": {
+      "world.ready": {"about": "The board is on screen.", "payload": {"board": "Control"}},
+      "turn.taken": {"about": "A player spun and moved.", "payload": {"player": "int", "spin": "int", "space": "String"}},
+      "minigame.won": {"about": "A minigame finished.", "payload": {"minigame": "String", "player": "int"}},
+      "game.over": {"about": "The last round ended.", "payload": {"winner": "int", "stars": "int"}}
+    },
+    "scripts": {
+      "minigame.gd": "The base every minigame extends. Set `title` and `how`, draw and take input, and call `finish(score)` when the player's go is over. The highest score wins."
+    }
+  }
+}

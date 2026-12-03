@@ -1,0 +1,19 @@
+{
+  "name": "Seedbed Berries",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Seedbed Lane with a fourth crop: strawberries, quick to grow and cheap to plant.",
+  "added": "strawberries",
+  "genre": "simulation",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Tap a seed, then tap a plot to plant, water or pick. Tap End day to sleep.",
+  "cover": {"sky": "#BFE3D0", "ground": "#7A5A3C", "accent": "#F2B134"},
+  "creator": "Bitflinger Demos",
+  "parent": "seedbed-lane",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

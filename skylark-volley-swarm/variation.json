@@ -1,0 +1,26 @@
+{
+  "name": "Skylark Volley Swarm",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Skylark Volley with a hornet swarm every twenty seconds, bigger each time.",
+  "added": "hornet swarms",
+  "genre": "shooter",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "tough",
+  "controls": "Drag anywhere to fly. The kite fires by itself. Arrow keys or WASD work too.",
+  "cover": {"sky": "#14213D", "ground": "#1F3A5F", "accent": "#FCA311"},
+  "creator": "Bitflinger Demos",
+  "parent": "skylark-volley",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "swarm.every": {"type": "int", "range": [1, 300], "about": "Seconds between hornet swarms."},
+      "swarm.first": {"type": "int", "range": [1, 60], "about": "Hornets in the first swarm."},
+      "swarm.more": {"type": "int", "range": [0, 20], "about": "How many more hornets join each swarm after that."},
+      "swarm.sides": {"type": "Array", "about": "Where each swarm comes in, from 0 (left) to 1 (right), taking turns."}
+    }
+  }
+}

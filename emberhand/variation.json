@@ -1,0 +1,40 @@
+{
+  "name": "Emberhand",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A deck-builder: play a hand of cards each turn, beat three foes, and add a card after each.",
+  "added": "a deck that is drawn, played and reshuffled, foes that show what they will do next, a card to choose after each fight",
+  "genre": "strategy",
+  "perspective": "board",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap a card to play it while you have sparks left. Tap End turn when you are done. Tap a card to take it as a reward.",
+  "cover": {"sky": "#2B2D42", "ground": "#8D99AE", "accent": "#EF233C"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "cards": {"type": "Dictionary", "about": "Each card by name: `cost` in sparks, and any of `harm`, `guard`, `draw`, `mend`, `sparks` and `weaken`, with a hex `colour`. A card can also name an `effect` of its own, with an `amount` and the `words` shown on the card. `reward` false keeps it out of the rewards."},
+      "deck.start": {"type": "Array", "about": "The names of the cards you begin with."},
+      "foes": {"type": "Array", "about": "Each foe as `name`, `health`, a hex `colour` and a `plan`: a list of `[what, amount]` it repeats, where what is `strike` or `guard`."},
+      "hero.health": {"type": "int", "about": "Your health for the whole run."},
+      "turn.sparks": {"type": "int", "range": [1, 9], "about": "Sparks to spend each turn."},
+      "turn.draw": {"type": "int", "range": [1, 8], "about": "Cards drawn each turn."},
+      "rewards.offered": {"type": "int", "range": [0, 4], "about": "Cards to choose from after a fight. 0 skips the choice."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `card`, `ink`, `guard` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "The first fight is set.", "payload": {"table": "Control"}},
+      "card.played": {"about": "A card was played.", "payload": {"card": "String"}},
+      "card.effect": {"about": "A card with an `effect` was played. Do the effect with the functions handed over: `harm(amount)` answers with how much got past the foe's guard.", "payload": {"card": "String", "effect": "String", "amount": "int", "harm": "Callable", "guard": "Callable", "mend": "Callable", "draw": "Callable", "say": "Callable"}},
+      "turn.ended": {"about": "The foe has acted.", "payload": {"health": "int"}},
+      "foe.beaten": {"about": "A foe fell.", "payload": {"foe": "String"}},
+      "card.taken": {"about": "A reward was added to the deck.", "payload": {"card": "String"}},
+      "run.ended": {"about": "Every foe fell, or you did.", "payload": {"won": "bool", "fights": "int"}}
+    }
+  }
+}

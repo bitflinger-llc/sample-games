@@ -1,0 +1,34 @@
+{
+  "name": "Burrowmate",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Pet care in one sitting: feed, wash, play with and rest a small creature through a single day and see how it grows.",
+  "added": "a creature with four needs that run down, four things to do for it, a face that shows how it feels, one day",
+  "genre": "simulation",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap Feed, Wash, Play or Nap when the creature asks. Keys: 1 to 4.",
+  "cover": {"sky": "#FFE5D9", "ground": "#D8E2DC", "accent": "#F28482"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "day.seconds": {"type": "float", "range": [30, 900], "about": "How long the day lasts."},
+      "needs": {"type": "Dictionary", "about": "Each need by name: `falls` is how much of it goes each second, `asks` is what the creature says when it runs low."},
+      "care": {"type": "Dictionary", "about": "Each thing you can do by name: `seconds` it takes, and `gives`, how much each need changes."},
+      "asks.below": {"type": "float", "range": [0, 1], "about": "A need below this makes the creature ask."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `floor`, `fur`, `belly`, `ink`, `bar`, `low` and `button`."}
+    },
+    "events": {
+      "world.ready": {"about": "The creature is awake.", "payload": {"den": "Control"}},
+      "pet.asked": {"about": "A need ran low.", "payload": {"need": "String"}},
+      "pet.cared": {"about": "You did something for it.", "payload": {"care": "String"}},
+      "day.ended": {"about": "The day is over.", "payload": {"wellbeing": "float"}}
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Crown Round: Steady Hands",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Crown Round with a third minigame, four players and a longer game.",
+  "added": "the Steady minigame, a fourth player, six rounds",
+  "genre": "party",
+  "perspective": "board",
+  "players": "2-4",
+  "session": "15-30",
+  "difficulty": "gentle",
+  "controls": "Pass the phone around. Tap to spin and to move on, then tap or hold in each minigame.",
+  "cover": {"sky": "#1B2B4A", "ground": "#F6C453", "accent": "#4ECDC4"},
+  "creator": "Bitflinger Demos",
+  "parent": "crown-round",
+  "entry": "layer.gd",
+  "loads": ["crown-round/minigame.gd"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "steady.seconds": {"type": "float", "range": [0.5, 20], "about": "How long to hold in the Steady minigame."},
+      "steady.strictness": {"type": "float", "range": [1, 200], "about": "Points lost from 100 for each second too early or too late."}
+    },
+    "items": {
+      "steady": "The Steady minigame. Register an item of your own and it joins the rotation."
+    }
+  }
+}

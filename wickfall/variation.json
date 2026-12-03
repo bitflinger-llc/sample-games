@@ -1,0 +1,41 @@
+{
+  "name": "Wickfall",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A roguelike: step by step down a cellar that is different every time, and one life to do it with.",
+  "added": "floors dug fresh each run, creatures that move when you move, things to drink and wield, one life",
+  "genre": "rpg",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "tough",
+  "controls": "Swipe, or tap beside the hero, to step. Step into a creature to strike it. Arrow keys and WASD work too.",
+  "cover": {"sky": "#14121C", "ground": "#3A3550", "accent": "#F4A259"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "floors": {"type": "int", "range": [1, 30], "about": "Floors to the bottom. Reaching the last stair wins."},
+      "floor.size": {"type": "Array", "about": "Squares across and down on every floor."},
+      "floor.rooms": {"type": "int", "range": [2, 20], "about": "Rooms the digger tries to fit on a floor."},
+      "seed": {"type": "int", "about": "0 digs a new cellar every run. Any other number digs the same one each time."},
+      "hero": {"type": "Dictionary", "about": "The hero's `health`, `strike` and `sight` in squares."},
+      "creatures": {"type": "Dictionary", "about": "Each creature by name: `health`, `strike`, the first `floor` it is found on, and a hex `colour`."},
+      "finds": {"type": "Dictionary", "about": "Each find by name: what it `mends` or adds to `strike` or `health`, and a hex `colour`. `\"scatter\": false` keeps it off the floors unless a game built on this one places it."},
+      "floor.creatures": {"type": "Array", "about": "Fewest and most creatures on the first floor. Each floor down adds one."},
+      "floor.finds": {"type": "int", "about": "Finds on each floor."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `dark`, `floor`, `wall`, `hero`, `stair` and `ink`."}
+    },
+    "events": {
+      "world.ready": {"about": "The first floor is dug.", "payload": {"cellar": "Control"}},
+      "run.started": {"about": "A new run began: the cellar is dug again and the hero starts over.", "payload": {"hero": "Dictionary"}},
+      "floor.entered": {"about": "A floor was dug and the hero is on it. `free` is the empty squares, and `place_find` and `place_creature` put something on one: each takes a square and a name from `finds` or `creatures`, and answers true when it did.", "payload": {"floor": "int", "floors": "int", "free": "Array", "place_find": "Callable", "place_creature": "Callable"}},
+      "creature.felled": {"about": "A creature was struck down.", "payload": {"creature": "String"}},
+      "find.taken": {"about": "The hero picked something up.", "payload": {"find": "String"}},
+      "run.ended": {"about": "The hero fell or reached the bottom.", "payload": {"won": "bool", "floor": "int", "felled": "int"}}
+    }
+  }
+}

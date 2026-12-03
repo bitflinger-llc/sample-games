@@ -1,0 +1,19 @@
+{
+  "name": "Gem Kiln",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Kiln Drop turned into a colour-matching game: drop pairs of gems and join four of a colour.",
+  "added": "pairs of gems, matching by colour, chains",
+  "genre": "puzzle",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap the left or right third to move, the middle to turn, and swipe down to drop. Join colours to clear them.",
+  "cover": {"sky": "#141228", "ground": "#3A2A5A", "accent": "#7CE0C3"},
+  "creator": "Bitflinger Demos",
+  "parent": "kiln-drop",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {}
+}

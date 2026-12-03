@@ -1,0 +1,29 @@
+{
+  "name": "Burrowmate Name Tag",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Burrowmate, with a name for your pet that you type in yourself.",
+  "added": "a name tag, a window to type it in",
+  "genre": "simulation",
+  "perspective": "side-on",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Tap Feed, Wash, Play or Nap when the creature asks. Keys: 1 to 4.",
+  "cover": {"sky": "#FFE5D9", "ground": "#D8E2DC", "accent": "#F28482"},
+  "creator": "Bitflinger Demos",
+  "parent": "burrowmate",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "name.unnamed": {"type": "String", "about": "What the tag says before you name your pet."},
+      "name.ask": {"type": "String", "about": "The question in the naming window."},
+      "name.example": {"type": "String", "about": "The name shown greyed in the empty box."},
+      "name.longest": {"type": "int", "range": [1, 40], "about": "The most letters a name can have."}
+    },
+    "events": {
+      "pet.named": {"about": "You named your pet.", "payload": {"name": "String"}}
+    }
+  }
+}

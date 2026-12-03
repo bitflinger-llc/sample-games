@@ -1,0 +1,23 @@
+{
+  "name": "Tidepool Pearls",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Tidepool Trio with pearls in the pool: every pearl in a match doubles its points.",
+  "added": "pearls",
+  "genre": "puzzle",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Swipe a shell toward a neighbour to swap them. A swap must line up three or more.",
+  "cover": {"sky": "#0B3954", "ground": "#087E8B", "accent": "#FF5A5F"},
+  "creator": "Bitflinger Demos",
+  "parent": "tidepool-trio",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "pearl.times": {"type": "int", "range": [1, 10], "about": "What each pearl in a match multiplies its points by."}
+    }
+  }
+}

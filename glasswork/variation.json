@@ -1,0 +1,38 @@
+{
+  "name": "Glasswork",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "A brick-breaker: keep the bead in the air and shatter every pane.",
+  "added": "a bat that follows your finger, panes that take one to three knocks, boons that fall from the bright ones",
+  "genre": "arcade",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag anywhere to slide the bat. Tap to serve the bead. Arrow keys and space work too.",
+  "cover": {"sky": "#0F1020", "ground": "#2E3353", "accent": "#5BC0EB"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "panes": {"type": "Array", "about": "Rows of text. `1`, `2` and `3` are panes that take that many knocks, `+` is a bright pane that drops a boon, anything else is a gap."},
+      "boons": {"type": "Array", "about": "What bright panes may drop: `wide` (a longer bat), `split` (every bead becomes two) and `slow`. Any other name drops too, and a game built on this one does what it means when it hears `boon.caught`."},
+      "boon.seconds": {"type": "float", "about": "How long `wide` and `slow` last."},
+      "bead.pierces": {"type": "bool", "about": "While true, beads break every pane they touch and fly straight on. Can change while playing."},
+      "bead.speed": {"type": "float", "range": [100, 1500], "about": "How fast the bead flies, in board units a second. The board is 1280 wide."},
+      "bat.width": {"type": "float", "range": [40, 600], "about": "How wide the bat is."},
+      "lives": {"type": "int", "range": [1, 9], "about": "Beads you may lose."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `bat`, `bead`, `bright`, `ink`, and `panes`, a list from weakest to strongest."}
+    },
+    "events": {
+      "world.ready": {"about": "The panes are up.", "payload": {"board": "Control"}},
+      "pane.broken": {"about": "A pane shattered.", "payload": {"left": "int", "points": "int"}},
+      "boon.caught": {"about": "The bat caught a boon.", "payload": {"boon": "String"}},
+      "bead.lost": {"about": "The last bead in play fell.", "payload": {"lives": "int"}},
+      "game.ended": {"about": "Every pane is gone, or every life is.", "payload": {"cleared": "bool", "points": "int"}}
+    }
+  }
+}

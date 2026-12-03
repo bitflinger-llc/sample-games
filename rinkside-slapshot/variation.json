@@ -1,0 +1,26 @@
+{
+  "name": "Rinkside Slapshot",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Rinkside with a slapshot: tap with a second finger, or press space, to fire the puck at the goal.",
+  "added": "a slapshot",
+  "genre": "sports",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Drag your striker with one finger. Tap with a second finger, or press space, to fire a slapshot.",
+  "cover": {"sky": "#E0FBFC", "ground": "#98C1D9", "accent": "#EE6C4D"},
+  "creator": "Bitflinger Demos",
+  "parent": "rinkside",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "slapshot.speed": {"type": "float", "range": [100, 5000], "about": "How fast a slapshot sends the puck, in rink units a second. The rink's `puck.fastest` still caps it."}
+    },
+    "events": {
+      "slapshot.fired": {"about": "You fired a slapshot.", "payload": {"puck": "Vector2"}}
+    }
+  }
+}

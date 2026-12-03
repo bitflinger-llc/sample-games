@@ -1,0 +1,47 @@
+{
+  "name": "Breachline",
+  "version": "1.1.0",
+  "rating": "10+",
+  "summary": "A tactical first-person shooter against bots: short rounds, few shots, and corners that matter.",
+  "added": "a compound drawn from rows of text, bots that watch, react and push, a small magazine, rounds to win",
+  "genre": "shooter",
+  "perspective": "first-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "tough",
+  "controls": "Drag on the left to move and on the right to look. Tap the right side to fire. WASD, arrows, space and R work too.",
+  "cover": {"sky": "#C9D6DF", "ground": "#52616B", "accent": "#F0A500"},
+  "creator": "Bitflinger Demos",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "map": {"type": "Array", "about": "Rows of text. `#` is a wall, `P` is where you start, `B` is a post a bot may start on, anything else is floor."},
+      "sky.hour": {"type": "float", "range": [0, 24], "about": "The hour the shared jewel sky shows. It can change during a match and the sky follows."},
+      "rounds.to_win": {"type": "int", "range": [1, 9], "about": "Rounds either side needs to take the match."},
+      "bots.count": {"type": "int", "range": [1, 12], "about": "Bots in a round. There must be at least this many posts."},
+      "bots.health": {"type": "int", "about": "What a bot can take."},
+      "bots.reaction": {"type": "float", "range": [0, 5], "about": "Seconds between a bot seeing you and its first shot."},
+      "bots.pace": {"type": "float", "range": [0.1, 5], "about": "Seconds between a bot's shots."},
+      "bots.aim": {"type": "float", "range": [0, 1], "about": "Chance a bot's shot lands at close range. It falls away with distance."},
+      "bots.harm": {"type": "int", "about": "What a bot's shot takes from you."},
+      "bots.speed": {"type": "float", "about": "How fast a bot walks, in metres a second."},
+      "player.health": {"type": "int", "about": "What you can take in a round."},
+      "player.speed": {"type": "float", "about": "How fast you walk, in metres a second."},
+      "weapon.harm": {"type": "int", "about": "What your shot takes from a bot."},
+      "weapon.magazine": {"type": "int", "range": [1, 99], "about": "Shots before you must reload."},
+      "weapon.reload": {"type": "float", "about": "Seconds a reload takes."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `floor`, `wall`, `bot` and `tracer`."}
+    },
+    "events": {
+      "world.ready": {"about": "The compound is built.", "payload": {"compound": "Node3D"}},
+      "round.began": {"about": "A round started.", "payload": {"round": "int"}},
+      "shot.fired": {"about": "You fired.", "payload": {"hit": "bool"}},
+      "bot.down": {"about": "A bot was put down.", "payload": {"left": "int"}},
+      "round.ended": {"about": "A round was won or lost.", "payload": {"won": "bool", "you": "int", "bots": "int"}},
+      "match.ended": {"about": "One side took enough rounds.", "payload": {"won": "bool"}}
+    }
+  }
+}

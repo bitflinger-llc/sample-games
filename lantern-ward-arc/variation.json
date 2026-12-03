@@ -1,0 +1,27 @@
+{
+  "name": "Lantern Ward Arc",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Lantern Ward with an arc lantern whose light jumps from one gloom to the next.",
+  "added": "an arc lantern made from a script that extends the parent's lantern",
+  "genre": "strategy",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Tap a lantern in the tray, then tap a stone to build it. Tap a lantern to brighten it. Tap Send to call a wave.",
+  "cover": {"sky": "#1B2233", "ground": "#2F3B52", "accent": "#FFC857"},
+  "creator": "Bitflinger Demos",
+  "parent": "lantern-ward",
+  "entry": "layer.gd",
+  "loads": ["lantern-ward/lantern.gd"],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "lanterns": {"type": "Dictionary", "about": "Adds `arc`, with three more numbers of its own: `jumps` (how many more gloom the light jumps to), `jump_reach` in squares, and `jump_keeps` (how much of its harm is left after each jump, 0 to 1)."}
+    },
+    "scripts": {
+      "arc.gd": "The arc lantern. Extend it to keep its jumps and change the rest."
+    }
+  }
+}

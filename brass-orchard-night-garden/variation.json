@@ -1,0 +1,27 @@
+{
+  "name": "Brass Orchard Night Garden",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Brass Orchard's pinball table, redrawn as a garden under the moon.",
+  "added": "new table art",
+  "genre": "arcade",
+  "perspective": "board",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "Hold the left or right half of the screen to raise that flipper. Tap to serve a ball. Arrow keys and space work too.",
+  "cover": {"sky": "#1A1423", "ground": "#372549", "accent": "#EACDC2"},
+  "creator": "Bitflinger Demos",
+  "parent": "brass-orchard",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "garden.flowers": {"type": "Array", "about": "Each flower as `[x, y, hex colour]` on the 420 by 760 table."},
+      "garden.hedge": {"type": "String", "about": "The hex colour of the hedges down both sides."}
+    },
+    "slots": {
+      "skin": "Filled: the night garden. Fill it again to draw your own table."
+    }
+  }
+}

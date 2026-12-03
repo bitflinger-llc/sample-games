@@ -1,0 +1,43 @@
+{
+  "name": "Neon Drift",
+  "version": "1.1.0",
+  "rating": "all",
+  "summary": "Starter World turned into a top-down night racer: three laps, rivals, boost.",
+  "added": "a circuit, a hover car, rivals, laps, boost",
+  "genre": "racing",
+  "perspective": "top-down",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "Steer with the stick, collect energy cells and tap to boost.",
+  "cover": {"sky": "#07040F", "ground": "#1A0B2E", "accent": "#FF3DCB"},
+  "creator": "Rio",
+  "parent": "starter-world",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "rules": {
+      "drift.top_speed": {"type": "float", "range": [5, 80], "about": "The car's top speed, in metres a second."},
+      "drift.turn": {"type": "float", "range": [0.5, 15], "about": "How quickly the car turns towards the stick."},
+      "drift.grip": {"type": "float", "range": [0.1, 10], "about": "How quickly the car stops sliding sideways. Smaller drifts more."},
+      "drift.boost": {"type": "float", "range": [1, 4], "about": "What a boost multiplies the top speed by."},
+      "drift.boost_seconds": {"type": "float", "range": [0.1, 10], "about": "How long a boost lasts."},
+      "drift.laps": {"type": "int", "range": [1, 20], "about": "Laps in a race."},
+      "drift.rival_speed": {"type": "float", "range": [0.05, 3], "about": "How fast the rivals go round. Bigger is faster."},
+      "drift.view": {"type": "float", "range": [20, 200], "about": "How much of the track the camera shows, in metres."}
+    },
+    "zones": {
+      "meadow": "Replaced: the neon circuit."
+    },
+    "items": {
+      "coin": "Replaced: a cell. Cells buy boosts."
+    },
+    "slots": {
+      "player": "Replaced: the hover car."
+    },
+    "events": {
+      "drift.boosted": {"about": "A boost started.", "payload": {"left": "int"}},
+      "race.finished": {"about": "You crossed the line after the last lap.", "payload": {"seconds": "float"}}
+    }
+  }
+}
