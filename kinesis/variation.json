@@ -1,0 +1,29 @@
+{
+  "name": "Kinesis",
+  "version": "0.5.1",
+  "rating": "13+",
+  "summary": "Freshman year at a school where every mind bends heat its own way. Arrival day, and the first day of classes.",
+  "added": "the story: Pod 8, arrival day, an owner who knows every name, a drill hall, a class on stopping, lunch with kitchen arms, and evening duty in the boiler house",
+  "genre": "rpg",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "15-30",
+  "difficulty": "moderate",
+  "controls": "WASD/stick to move, drag to look. Two slots hold your routines and items: Excite and Draw at first. F or Y swaps.",
+  "cover": {
+    "sky": "#17141F",
+    "ground": "#2C2447",
+    "accent": "#F6B93B"
+  },
+  "creator": "Bitflinger",
+  "parent": "wrenfield",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "events": {
+      "prologue.done": {
+        "about": "The arrival chapter ended."
+      }
+    }
+  }
+}

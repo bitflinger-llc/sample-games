@@ -42,6 +42,9 @@ root opened and nothing below it sealed.
 | ↳ [Kettleworks Easy Does It](kettleworks-easy-does-it) | [Kettleworks](kettleworks) | Kettleworks with gentler prices and a nearer goal, for a shorter, easier brew. |
 | [Kiln Drop](kiln-drop) | a root | A falling-block puzzle: turn and drop clay shapes to fill rows before the kiln fills up. |
 | ↳ [Gem Kiln](gem-kiln) | [Kiln Drop](kiln-drop) | Kiln Drop turned into a colour-matching game: drop pairs of gems and join four of a colour. |
+| [Kinesis Kit](kinesis-kit) | a root | The rules of Kinesis and a practice hall: warm things, chill things, learn routines, mind your Strain. Build a story on it. |
+| ↳ [Wrenfield](wrenfield) | [Kinesis Kit](kinesis-kit) | A school on a cold coast to walk through: a wet courtyard, a sealed atrium, an engine house, a drill hall, a classroom, a dining hall, a map room and a boiler house. |
+| ↳ ↳ [Kinesis](kinesis) | [Wrenfield](wrenfield) | Freshman year at a school where every mind bends heat its own way. Arrival day, and the first day of classes. |
 | [Knotwork](knotwork) | a root | A tangle puzzle: drag the knots until no two threads cross. |
 | ↳ [Knotwork Daily](knotwork-daily) | [Knotwork](knotwork) | Two new tangles every day, the same for every player, so friends can compare their moves. |
 | [Lantern Ward](lantern-ward) | a root | A tower defence: light lanterns along the road so the gloom never reaches the gate. |

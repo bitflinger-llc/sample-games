@@ -1,0 +1,398 @@
+{
+  "name": "Kinesis Kit",
+  "version": "0.5.1",
+  "rating": "13+",
+  "summary": "The rules of Kinesis and a practice hall: warm things, chill things, learn routines, mind your Strain. Build a story on it.",
+  "added": "a 3D student with a camera behind, Excite and Draw, nine routines to learn and two slots to carry them in, reach and Strain, Ushers, droids and rivals to fight, crates, plates, gates, keypads, flasks and valves, conversations, a pause menu and a title screen",
+  "genre": "puzzle",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "under-5",
+  "difficulty": "moderate",
+  "controls": "WASD/stick to move, drag to look. Two slots hold your routines and items: Excite and Draw at first. F or Y swaps.",
+  "cover": {
+    "sky": "#17141F",
+    "ground": "#2C2447",
+    "accent": "#12A87E"
+  },
+  "creator": "Bitflinger",
+  "parent": null,
+  "entry": "layer.gd",
+  "saving": "checkpoints",
+  "open": [
+    "rules.*",
+    "zones"
+  ],
+  "seal": [],
+  "offers": {
+    "rules": {
+      "player.speed": {
+        "type": "float",
+        "range": [
+          1,
+          12
+        ],
+        "about": "How fast a student walks, in metres a second."
+      },
+      "player.jump": {
+        "type": "float",
+        "range": [
+          2,
+          14
+        ],
+        "about": "How fast a student leaves the ground when they jump, in metres a second."
+      },
+      "world.gravity": {
+        "type": "float",
+        "range": [
+          5,
+          60
+        ],
+        "about": "How hard everything falls, in metres a second squared."
+      },
+      "kinesis.reach": {
+        "type": "float",
+        "range": [
+          0.5,
+          2
+        ],
+        "about": "Multiplies how far every student can reach. 1 is about ten metres for a sharp-eyed student."
+      },
+      "kinesis.strain": {
+        "type": "float",
+        "range": [
+          0.25,
+          4
+        ],
+        "about": "Multiplies how fast casting fills the Strain bar."
+      },
+      "kinesis.recovery": {
+        "type": "float",
+        "range": [
+          0.25,
+          4
+        ],
+        "about": "Multiplies how fast Strain drains when you rest."
+      },
+      "usher.patience": {
+        "type": "float",
+        "range": [
+          1,
+          60
+        ],
+        "about": "Seconds a frozen pipe or a seized Usher stays that way."
+      },
+      "kinesis.start": {
+        "type": "String",
+        "about": "The room a new game starts in: the name of a zone."
+      },
+      "kinesis.cast": {
+        "type": "Array",
+        "about": "The students, a list of Dictionaries. Empty means one newcomer."
+      },
+      "kinesis.tasks": {
+        "type": "Array",
+        "about": "The Planner's lines in order, each {id, text}."
+      },
+      "kinesis.pod": {
+        "type": "Array",
+        "about": "The Pod tab's lines, each {title, about}."
+      },
+      "kinesis.title": {
+        "type": "Dictionary",
+        "about": "The words on the title screen: {title, line, foot}."
+      },
+      "kinesis.skills": {
+        "type": "Dictionary",
+        "about": "Spells a game adds or changes, by id: {name, about, strain}."
+      },
+      "kinesis.spells": {
+        "type": "Array",
+        "about": "The ids of spells already taught when a new game starts."
+      }
+    },
+    "zones": {
+      "hall": "The practice hall. Register your own zones (each builds a Room) and point kinesis.start at one."
+    },
+    "events": {
+      "start": {
+        "about": "Sent by the runtime once every layer is loaded. The kit shows its title screen."
+      },
+      "say": {
+        "about": "Heard: start a conversation. The room stops until it ends.",
+        "payload": {
+          "lines": "Array",
+          "tag": "String"
+        }
+      },
+      "said": {
+        "about": "A conversation ended.",
+        "payload": {
+          "tag": "String"
+        }
+      },
+      "go": {
+        "about": "Heard: move to another room through a fade.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "note": {
+        "about": "Heard: add a line to the Notes tab.",
+        "payload": {
+          "text": "String"
+        }
+      },
+      "give": {
+        "about": "Heard: put something in the Satchel.",
+        "payload": {
+          "id": "String",
+          "name": "String",
+          "about": "String",
+          "shed": "float"
+        }
+      },
+      "task.finish": {
+        "about": "Heard: tick a line on the Planner.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "task.done": {
+        "about": "A line on the Planner was ticked.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "toast": {
+        "about": "Heard: show a short message.",
+        "payload": {
+          "text": "String",
+          "seconds": "float"
+        }
+      },
+      "usher.say": {
+        "about": "Heard: the Usher or droid nearest the student says this.",
+        "payload": {
+          "text": "String",
+          "seconds": "float"
+        }
+      },
+      "title": {
+        "about": "Heard: go back to the title screen."
+      },
+      "student.chosen": {
+        "about": "The player picked who to play.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "room.entered": {
+        "about": "A room was built and the student put at its door.",
+        "payload": {
+          "room": "String",
+          "node": "Node3D",
+          "first": "bool"
+        }
+      },
+      "spot.used": {
+        "about": "The player used a spot in the room.",
+        "payload": {
+          "room": "String",
+          "spot": "String"
+        }
+      },
+      "student.winded": {
+        "about": "Strain reached the top. The room is set back."
+      },
+      "target.changed": {
+        "about": "Something warm or cold crossed a threshold.",
+        "payload": {
+          "name": "String",
+          "state": "String"
+        }
+      },
+      "usher.seized": {
+        "about": "An Usher froze up.",
+        "payload": {
+          "usher": "Node3D",
+          "porter": "bool"
+        }
+      },
+      "usher.bumped": {
+        "about": "An Usher pushed the student back.",
+        "payload": {
+          "usher": "Node3D"
+        }
+      },
+      "rival.begin": {
+        "about": "Heard: every rival in the room starts their bout."
+      },
+      "become": {
+        "about": "Heard: the player becomes that student where they stand.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "learn": {
+        "about": "Heard: teaches everyone a spell.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "equip": {
+        "about": "Heard: puts a spell or an item in slot 0 or 1 of a student.",
+        "payload": {
+          "student": "String",
+          "slot": "int",
+          "id": "String"
+        }
+      },
+      "spell.learned": {
+        "about": "A spell was taught for the first time.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "slot.changed": {
+        "about": "What is in one of a student's two slots changed.",
+        "payload": {
+          "student": "String",
+          "slot": "int",
+          "id": "String"
+        }
+      },
+      "item.used": {
+        "about": "Something from the Satchel was used.",
+        "payload": {
+          "id": "String",
+          "student": "String"
+        }
+      },
+      "skill.used": {
+        "about": "A student cast a spell.",
+        "payload": {
+          "id": "String",
+          "student": "String",
+          "target": "Node3D",
+          "hit": "bool"
+        }
+      },
+      "ward.spent": {
+        "about": "A Ward took a knock and is gone.",
+        "payload": {
+          "student": "String"
+        }
+      },
+      "thing.moved": {
+        "about": "A Block was pushed or pulled a step.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "to": "Vector3"
+        }
+      },
+      "thing.held": {
+        "about": "Shatter landed on a pane that was not frozen.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "thing.broken": {
+        "about": "A frozen pane was shattered.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "plate.changed": {
+        "about": "Weight came onto a floor plate or left it.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "down": "bool"
+        }
+      },
+      "panel.written": {
+        "about": "A keypad's code was written.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "droid.hurt": {
+        "about": "A droid lost pips.",
+        "payload": {
+          "droid": "Node3D",
+          "name": "String",
+          "left": "int",
+          "how": "String"
+        }
+      },
+      "droid.down": {
+        "about": "A droid shut down.",
+        "payload": {
+          "droid": "Node3D",
+          "name": "String",
+          "size": "String"
+        }
+      },
+      "droid.reached": {
+        "about": "A droid got to the student.",
+        "payload": {
+          "droid": "Node3D",
+          "name": "String",
+          "intent": "String"
+        }
+      },
+      "rival.hurt": {
+        "about": "A Push or Pull landed on a rival.",
+        "payload": {
+          "rival": "Node3D",
+          "name": "String",
+          "left": "int"
+        }
+      },
+      "rival.pushed": {
+        "about": "A rival's Push landed on the student.",
+        "payload": {
+          "rival": "Node3D",
+          "name": "String"
+        }
+      },
+      "rival.down": {
+        "about": "A rival sat down. The bout is over.",
+        "payload": {
+          "rival": "Node3D",
+          "name": "String"
+        }
+      },
+      "thing.steadied": {
+        "about": "A Steady took hold of a thing, or let go of it.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "heat": "float",
+          "held": "bool"
+        }
+      },
+      "vessel.changed": {
+        "about": "A flask came into its band or left it.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "held": "bool"
+        }
+      },
+      "valve.changed": {
+        "about": "A valve opened or shut.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "open": "bool"
+        }
+      }
+    }
+  }
+}

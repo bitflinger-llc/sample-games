@@ -1,0 +1,184 @@
+{
+  "name": "Wrenfield",
+  "version": "0.5.1",
+  "rating": "13+",
+  "summary": "A school on a cold coast to walk through: a wet courtyard, a sealed atrium, an engine house, a drill hall, a classroom, a dining hall, a map room and a boiler house.",
+  "added": "nine places for the Kinesis Kit: the courtyard, atrium, east corridor, engine house and drill hall, a classroom with three flasks to hold, a dining hall with kitchen arms, a quiet map room, and a boiler house with valves, steam and a pump",
+  "genre": "puzzle",
+  "perspective": "third-person",
+  "players": "1",
+  "session": "5-15",
+  "difficulty": "moderate",
+  "controls": "WASD/stick to move, drag to look. Two slots hold your routines and items: Excite and Draw at first. F or Y swaps.",
+  "cover": {
+    "sky": "#17141F",
+    "ground": "#3D3A48",
+    "accent": "#E0B872"
+  },
+  "creator": "Bitflinger",
+  "parent": "kinesis-kit",
+  "entry": "layer.gd",
+  "seal": [],
+  "offers": {
+    "zones": {
+      "courtyard": "The yard inside the gate, in the rain.",
+      "atrium": "Three puddles, a leaking pipe, and an Usher with a mop.",
+      "corridor": "The east corridor and the porter waiting in it.",
+      "enginehouse": "Under the school: three boilers, two running engines, four Ushers and six wet places.",
+      "drillhall": "The drill hall, through the atrium's west door: four bays, a plate, a pane, three droids and a bout.",
+      "classroom": "Room 14: three benches, a flask on each, and a warmth each one wants to be kept at.",
+      "dininghall": "The dining hall: tables, two walls of tray racks, two kitchen arms that put every trolley back, and the hatch.",
+      "boilerhouse": "The boiler house: three bays, three valves, two steam vents and the number two pump.",
+      "maproom": "The old map room: small, warm, on no plan of the school, and the only room with two doors."
+    },
+    "events": {
+      "atrium.dried": {
+        "about": "A puddle in the atrium is gone.",
+        "payload": {
+          "left": "int"
+        }
+      },
+      "atrium.iced": {
+        "about": "A puddle in the atrium froze.",
+        "payload": {
+          "left": "int"
+        }
+      },
+      "atrium.refilled": {
+        "about": "The leak put a puddle back.",
+        "payload": {
+          "left": "int"
+        }
+      },
+      "atrium.opened": {
+        "about": "The atrium floor is dry and its doors are open."
+      },
+      "enginehouse.dried": {
+        "about": "A wet place in the engine house is gone.",
+        "payload": {
+          "left": "int"
+        }
+      },
+      "enginehouse.iced": {
+        "about": "A wet place in the engine house froze.",
+        "payload": {
+          "left": "int"
+        }
+      },
+      "enginehouse.refilled": {
+        "about": "A dripping joint put a wet place back.",
+        "payload": {
+          "left": "int"
+        }
+      },
+      "enginehouse.opened": {
+        "about": "The engine house floor is dry and its upper door is open."
+      },
+      "door.sealed": {
+        "about": "The player tried a sealed door.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "drillhall.gate": {
+        "about": "A gate in the drill hall opened or closed.",
+        "payload": {
+          "bay": "int",
+          "open": "bool"
+        }
+      },
+      "drillhall.cleared": {
+        "about": "The warden and the chaser are both down."
+      },
+      "drillhall.bout": {
+        "about": "The student stepped into the ring."
+      },
+      "drillhall.done": {
+        "about": "The bout was won and the far door opened."
+      },
+      "drillhall.left": {
+        "about": "The student went out by the far door."
+      },
+      "classroom.flasks": {
+        "about": "How many of the classroom's flasks are in their bands changed.",
+        "payload": {
+          "held": "int"
+        }
+      },
+      "classroom.slipped": {
+        "about": "A flask left its band while all three were being held."
+      },
+      "classroom.done": {
+        "about": "All three flasks were held for ten seconds and the classroom door is open."
+      },
+      "classroom.left": {
+        "about": "The player left the classroom."
+      },
+      "dining.tidied": {
+        "about": "A kitchen arm put its trolley back.",
+        "payload": {
+          "arm": "int"
+        }
+      },
+      "dining.seized": {
+        "about": "A kitchen arm's elbow froze and it stopped.",
+        "payload": {
+          "arm": "int"
+        }
+      },
+      "dining.served": {
+        "about": "The flask was filled at the kitchen hatch."
+      },
+      "dining.left": {
+        "about": "The player left the dining hall."
+      },
+      "boiler.valve": {
+        "about": "One of the boiler house's three valves opened or shut.",
+        "payload": {
+          "way": "int",
+          "open": "bool"
+        }
+      },
+      "boiler.routed": {
+        "about": "Steam is going to the pump and nowhere else."
+      },
+      "boiler.blew": {
+        "about": "Every valve was shut for too long and the relief valve put them back."
+      },
+      "boiler.dry": {
+        "about": "Someone tried to start the pump with no steam reaching it."
+      },
+      "boiler.pumping": {
+        "about": "The number two pump is running and the boiler house door is open."
+      },
+      "boiler.left": {
+        "about": "The player left the boiler house."
+      },
+      "maproom.left": {
+        "about": "The player left the map room."
+      }
+    },
+    "rules": {
+      "wrenfield.after_drill": {
+        "type": "String",
+        "about": "Where the drill hall's far door leads. \"\" leaves it to a game on top."
+      },
+      "wrenfield.after_class": {
+        "type": "String",
+        "about": "Where the classroom door leads. \"\" leaves it to a game on top."
+      },
+      "wrenfield.after_dining": {
+        "type": "String",
+        "about": "Where the dining hall's door leads. \"\" leaves it to a game on top."
+      },
+      "wrenfield.after_boilers": {
+        "type": "String",
+        "about": "Where the boiler house's far door leads. \"\" leaves it to a game on top."
+      },
+      "wrenfield.after_maproom": {
+        "type": "String",
+        "about": "Where the map room's far door leads. \"\" leaves it to a game on top."
+      }
+    }
+  }
+}
