@@ -167,7 +167,14 @@ static func enginehouse() -> Node3D:
 		for tick in ticks:
 			tick.call(delta)
 		watch.tick.call(delta)
+	room.keep = watch.keep
+	room.restore = func(was: Dictionary) -> void:
+		watch.restore.call(was)
+		if watch.seen.open:
+			Build.open_door(east, true)
 	room.set_meta("open", func() -> bool: return watch.seen.open)
+	room.status = func() -> Dictionary:
+		return {} if watch.seen.open else {"detail": "%d/%d wet places dry." % [puddles.size() - watch.seen.wet - watch.seen.ice, puddles.size()]}
 	room.set_meta("west", west)
 	room.spots = [
 		{"id": "out", "at": Vector3(-25.0, 0, 3), "radius": 1.5, "prompt": "Go back up"},

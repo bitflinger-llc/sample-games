@@ -15,9 +15,13 @@ extends Node
 ##           shed}, task.finish {id}, toast {text, seconds},
 ##           usher.say {text, seconds}, join {id, at, yaw}, leave {id},
 ##           become {id}, learn {id}, equip {student, slot, id},
-##           rival.begin, title
-##   sent:   student.chosen {id}, student.swapped {id, from}, room.entered {room, node, first},
-##           spot.used {room, spot}, said {tag}, student.winded {room},
+##           rival.begin, title, checkpoint, room.state {room, state},
+##           finish {label}, unfinish
+##   sent:   student.chosen {id, resumed, version, tasks, items, room,
+##           spells, seen},
+##           checkpoint.taken, checkpoint.saved {label},
+##           student.swapped {id, from}, room.entered {room, node, first},
+##           spot.used {room, spot}, said {tag, picked}, student.winded {room},
 ##           target.changed {name, state}, task.done {id},
 ##           usher.seized {usher, porter}, usher.bumped {usher},
 ##           skill.used {id, student, target, hit}, ward.spent {student},
@@ -44,6 +48,14 @@ const Menu := preload("res://layers/kinesis-kit/menu.gd")
 const Title := preload("res://layers/kinesis-kit/title.gd")
 const Figure := preload("res://layers/kinesis-kit/figure.gd")
 const Skills := preload("res://layers/kinesis-kit/skills.gd")
+const Look := preload("res://layers/kinesis-kit/look.gd")
+const Story := preload("res://layers/kinesis-kit/storybook.gd")
+
+## The shape of the kit's part of a save. Raise it when an older kit could
+## no longer read what this one writes.
+const SAVE_VERSION := 2
+## Seconds to wait for word that a save was written before saying it wasn't.
+const SAVE_WAIT := 4.0
 
 var controls: CanvasLayer
 var hud: Control
@@ -76,6 +88,29 @@ var _strains: Dictionary = {}
 ## is "excite", "draw", a spell's or an item's, or "" for an empty slot.
 ## Everyone starts with Excite and Draw in them.
 var _slots: Dictionary = {}
+## How many of the notes have been looked at.
+var _read := 0
+## Who the day was started as.
+var _starter := ""
+## What to call the story once it has been played to its end, or "" before.
+var _finished := ""
+## What each room had solved, taken or beaten, by id: what its `keep` gave.
+var _rooms: Dictionary = {}
+## The last checkpoint taken, all of a piece, and its label. A save is
+## written up to a second after it is asked for, so what is written is this
+## copy and never whatever the game has moved on to since.
+var _taken: Dictionary = {}
+var _taken_label := ""
+## The last checkpoint known to have been written. Continue plays from it.
+var _kept: Dictionary = {}
+var _kept_label := ""
+## "" before any, then "saving", "saved" or "failed", or "session" where
+## nothing can be written and a checkpoint lasts until the game is closed.
+var _saving := ""
+var _asked := 0
+## True when the save was made by a newer kit, or can't be made sense of.
+## It is left exactly as it is, and nothing is written over it.
+var _hands_off := false
 
 
 func _ready() -> void:
@@ -111,14 +146,25 @@ func _ready() -> void:
 	Variations.set_rule("kinesis.spells", [])
 	# How everything is drawn: one of Look.LOOKS.
 	Variations.set_rule("kinesis.look", "jewel")
+	# The rooms drawn as a storybook miniature instead, by zone.
+	Variations.set_rule("kinesis.storybook", [])
+	Variations.set_rule("kinesis.storybook_providers", {})
 	# The practice hall. A game replaces it by registering its own zones.
 	Variations.register_zone("hall", Hall.build)
-	# What a save keeps: who the player is, where they are, and what they
-	# carry, have done and have noted. The game saves by itself on reaching a
-	# room and on finishing a task.
-	Variations.save_part("kinesis", func() -> Dictionary:
-		return {"student": student_id, "room": _room_id, "items": items, "tasks": tasks, "notes": notes, "seen": _seen.keys(),
-			"spells": spells, "slots": _slots})
+	# The room a finished story opens in, to look round in. Empty is wherever
+	# it ended.
+	Variations.set_rule("kinesis.revisit", "")
+	# When it is, for the title and the save slot, such as "Day 1". Empty
+	# leaves it out.
+	Variations.set_rule("kinesis.day", "")
+	# What rooms are called on the title and in the save slot, by zone.
+	Variations.set_rule("kinesis.places", {})
+	# What a save keeps: who the player is, where they are, what they carry,
+	# have done and have noted, and what each room has had solved in it. The
+	# game saves by itself on reaching a room, on finishing a task and
+	# whenever a layer sends `checkpoint`.
+	Variations.save_part("kinesis", func() -> Dictionary: return _taken)
+	Variations.saved.connect(_written)
 	Variations.event.connect(_on_event)
 
 
@@ -138,7 +184,12 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 			finish_task(str(payload.get("id", "")))
 		"toast":
 			if hud != null:
-				hud.toast(str(payload.get("text", "")), float(payload.get("seconds", 3.5)))
+				# {routines} and the like become the button for it, on whatever
+				# the player is holding.
+				var words := str(payload.get("text", ""))
+				for action in ["routines", "use", "swap", "jump"]:
+					words = words.replace("{%s}" % action, controls.button_name(action))
+				hud.toast(words, float(payload.get("seconds", 3.5)))
 		"usher.say":
 			# One Usher answers for the room: whichever is nearest the student.
 			var nearest: Node3D = null
@@ -165,9 +216,25 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 						learn(id)
 						return
 				hud.toast("Nothing left on the board", 2.5)
+		"finish":
+			# The story has been played to its end. That is kept, and shown on
+			# the title in place of somewhere to carry on from.
+			_finished = str(payload.get("label", "Complete"))
+		"unfinish":
+			# There is more of it after all: it carries on from where it was.
+			_finished = ""
 		"title":
 			if controls != null:
-				_to_title()
+				_leave()
+		"checkpoint":
+			_checkpoint()
+		"room.state":
+			# What a layer knows about a room from an older save.
+			var about: Variant = payload.get("state", {})
+			if about is Dictionary:
+				var state_now: Dictionary = _rooms.get(str(payload.get("room", "")), {})
+				state_now.merge(about, true)
+				_rooms[str(payload.get("room", ""))] = state_now
 		"rival.begin":
 			for rival in get_tree().get_nodes_in_group("rival"):
 				rival.begin()
@@ -203,15 +270,21 @@ func _build() -> void:
 	menu.closed.connect(_resume)
 	menu.use_item.connect(func(id: String) -> void:
 		_use_item(id)
+		_checkpoint()
 		menu.open(_journal(), false))
 	menu.equip.connect(func(slot: int, id: String) -> void:
 		equip(student_id, slot, id)
+		menu.say("%s equipped in slot %s." % [_slot_label(student_id, slot), "AB"[slot]] if id != "" else "Slot %s is empty." % "AB"[slot])
+		_checkpoint()
 		menu.open(_journal(), false))
-	menu.quit_to_title.connect(_to_title)
+	menu.quit_to_title.connect(_leave)
+	menu.save_again.connect(_checkpoint)
+	menu.notes_read.connect(func() -> void: _read = notes.size())
 	screen.add_child(menu)
 	title = Title.new()
 	title.controls = controls
 	title.chosen.connect(_chosen)
+	title.carry_on.connect(func() -> void: _resume_from(_kept))
 	screen.add_child(title)
 	_shade = ColorRect.new()
 	_shade.color = Color(Jewel.INK, 0.0)
@@ -228,9 +301,25 @@ func _start_room() -> String:
 
 
 func _make_room(id: String) -> Node3D:
+	# A room made for the storybook look is drawn in it, and so is everyone
+	# in it. The rest of the game keeps the game's own look.
+	var requested: Array = Variations.rule("kinesis.storybook", [])
+	var providers: Dictionary = Variations.rule("kinesis.storybook_providers", {})
+	var zone: Dictionary = Variations.zones()[id]
+	Look.here = "storybook" if id in requested and providers.get(id, "") == zone.get("by", "") and providers.has(id) else ""
+	if Look.story():
+		Story.begin()
 	var made: Node3D = Variations.zones()[id].build.call()
 	made.id = id
 	return made
+
+
+## Puts a room in the game. Things in it are made as they go in, so only
+## then can what stands still be gathered up.
+func _add_room() -> void:
+	add_child(room)
+	if Look.story():
+		Story.settle(room)
 
 
 ## The title screen sits over the first room, seen from a slow camera.
@@ -239,9 +328,10 @@ func _to_title() -> void:
 	state = "title"
 	hud.visible = false
 	hud.player = null
+	menu.visible = false
 	title.visible = true
 	room = _make_room(_start_room())
-	add_child(room)
+	_add_room()
 	_orbit = Camera3D.new()
 	_orbit.fov = 55.0
 	room.add_child(_orbit)
@@ -262,6 +352,10 @@ func _place_orbit() -> void:
 
 func _chosen(id: String) -> void:
 	student_id = id
+	_starter = id
+	_finished = ""
+	_rooms = {}
+	_read = 0
 	items = []
 	notes = []
 	tasks = []
@@ -287,18 +381,67 @@ func _chosen(id: String) -> void:
 
 
 ## Picks up from the save the player chose, if there is one: no title, the
-## same student in the room they had reached. `student.chosen` is sent with
-## `resumed` true, so a layer above can put its own part back.
+## same student in the room they had reached.
 func _carry_on() -> void:
-	var kept: Dictionary = Variations.loaded("kinesis", {})
-	if not Variations.has_save() or str(kept.get("student", "")) == "":
+	var kept: Variant = Variations.loaded("kinesis", {})
+	if not Variations.has_save():
 		return
+	if not kept is Dictionary or not _readable(kept):
+		_hands_off = true
+		_show_place()
+		return
+	_kept = (kept as Dictionary).duplicate(true)
+	_taken = _kept.duplicate(true)
+	_saving = "saved"
+	if str(_kept.get("finished", "")) != "":
+		# Nothing is left to carry on with, so it asks before going back in.
+		_show_place()
+		return
+	_resume_from(_kept)
+
+
+## Whether this kit can play from `kept`. If not, it is left alone.
+func _readable(kept: Dictionary) -> bool:
+	var who := str(kept.get("student", ""))
+	return int(kept.get("version", 1)) <= SAVE_VERSION and who != "" and str(Students.get_student(who).get("id", "")) == who
+
+
+static func _list(from: Variant) -> Array:
+	return (from as Array).duplicate(true) if from is Array else []
+
+
+## Plays on from a checkpoint: the one the game was opened with, or the last
+## one written since. `student.chosen` is sent with `resumed` true, so a
+## layer above can put its own part back, and with what the save says about
+## itself, so it can also bring an old one up to date.
+func _resume_from(checkpoint: Dictionary) -> void:
+	if checkpoint.is_empty():
+		return
+	var kept := checkpoint.duplicate(true)
 	student_id = str(kept.student)
-	items = kept.get("items", [])
-	tasks = kept.get("tasks", [])
-	notes = kept.get("notes", [])
+	_starter = str(kept.get("starter", student_id))
+	_finished = str(kept.get("finished", ""))
+	items = _list(kept.get("items")).filter(func(item: Variant) -> bool: return item is Dictionary and str(item.get("id", "")) != "")
+	for item in items:
+		item.merge({"name": item.id, "about": "", "shed": 0.0, "count": 1})
+	notes = _list(kept.get("notes"))
+	_read = clampi(int(kept.get("read", notes.size())), 0, notes.size())
+	# The Planner is this version's, ticked as the save has it ticked.
+	var done := {}
+	for task in _list(kept.get("tasks")):
+		if task is Dictionary:
+			done[str(task.get("id", ""))] = bool(task.get("done", false))
+	tasks = []
+	for task in _list(Variations.rule("kinesis.tasks", [])):
+		tasks.append({"id": str(task.get("id", "")), "text": str(task.get("text", "")), "done": bool(done.get(str(task.get("id", "")), false))})
+	_rooms = {}
+	if kept.get("rooms") is Dictionary:
+		for id in kept.rooms:
+			if kept.rooms[id] is Dictionary:
+				_rooms[str(id)] = kept.rooms[id]
+	_strains = {}
 	spells = []
-	for id in kept.get("spells", []):
+	for id in _list(kept.get("spells")):
 		spells.append(str(id))
 	_slots = {}
 	var slotted: Variant = kept.get("slots", {})
@@ -307,26 +450,95 @@ func _carry_on() -> void:
 			var pair: Array = slotted[who] if slotted[who] is Array else []
 			_slots[str(who)] = [str(pair[0]) if pair.size() > 0 else "", str(pair[1]) if pair.size() > 1 else ""]
 	_seen = {}
-	for id in kept.get("seen", []):
+	for id in _list(kept.get("seen")):
 		_seen[str(id)] = true
 	title.visible = false
 	hud.visible = true
-	Variations.emit_event("student.chosen", {"id": student_id, "resumed": true})
 	var where := str(kept.get("room", ""))
+	if _finished != "" and Variations.zones().has(str(Variations.rule("kinesis.revisit", ""))):
+		where = str(Variations.rule("kinesis.revisit"))
+	Variations.emit_event("student.chosen", {"id": student_id, "resumed": true, "version": int(kept.get("version", 1)),
+		"tasks": tasks.duplicate(true), "items": items.duplicate(true), "room": where, "spells": spells.duplicate(), "seen": _seen.keys()})
 	_enter(where if Variations.zones().has(where) else _start_room(), 0.0)
 
 
+## What this room says is worth remembering, put with the others.
+func _note_room() -> void:
+	if room != null and room.get("keep") is Callable and (room.keep as Callable).is_valid() and state != "title":
+		_rooms[_room_id] = (room.keep.call() as Dictionary).duplicate(true)
+
+
+func place_name(id: String) -> String:
+	var places: Variant = Variations.rule("kinesis.places", {})
+	return str(places.get(id, id.capitalize())) if places is Dictionary else id.capitalize()
+
+
+## Takes a checkpoint: a copy of everything at this moment, handed over to
+## be written. `checkpoint.taken` is sent as the copy is made, so a layer
+## with a part of its own can copy that part at the same moment, and
+## `checkpoint.saved` only once it has been written.
 func _checkpoint() -> void:
-	if state == "title" or student_id == "":
+	if state == "title" or student_id == "" or room == null:
 		return
-	var who: Dictionary = Students.get_student(student_id)
-	Variations.checkpoint("%s: %s" % [str(who.get("short", student_id)), _room_id.capitalize()])
+	_note_room()
+	var day := str(Variations.rule("kinesis.day", ""))
+	_taken_label = ("%s · %s" % [day, place_name(_room_id)]) if day != "" else place_name(_room_id)
+	if _finished != "":
+		_taken_label = _finished
+	_taken = {"version": SAVE_VERSION, "student": student_id, "starter": _starter, "finished": _finished, "room": _room_id, "label": _taken_label,
+		"items": items, "tasks": tasks, "notes": notes, "read": _read, "seen": _seen.keys(), "spells": spells, "slots": _slots, "rooms": _rooms}.duplicate(true)
+	Variations.emit_event("checkpoint.taken", {})
+	if _hands_off:
+		_saving = "held"
+	elif Variations.save_slot() == 0:
+		# Nowhere to write, as on the web: it lasts until the game is closed.
+		_kept = _taken
+		_kept_label = _taken_label
+		_saving = "session"
+		Variations.emit_event("checkpoint.saved", {"label": _taken_label})
+	else:
+		_saving = "saving"
+		_asked = Time.get_ticks_msec()
+		var who: Dictionary = Students.get_student(student_id)
+		if not Variations.checkpoint("%s: %s" % [str(who.get("short", student_id)), _taken_label]):
+			_saving = "failed"
+	_show_place()
+
+
+## The runtime wrote the save, and this is the only word that it did.
+func _written(_label: String) -> void:
+	if _taken.is_empty():
+		return
+	_kept = _taken
+	_kept_label = _taken_label
+	_saving = "saved"
+	Variations.emit_event("checkpoint.saved", {"label": _kept_label})
+	_show_place()
+	if hud != null:
+		hud.saved(_kept_label)
+
+
+## Tells the title and the menu how things stand with the save.
+func _show_place() -> void:
+	if _kept_label == "":
+		_kept_label = str(_kept.get("label", place_name(str(_kept.get("room", "")))))
+	var place := {"state": _saving, "label": _kept_label if not _kept.is_empty() else "", "held": _hands_off, "finished": not _kept.is_empty() and str(_kept.get("finished", "")) != ""}
+	if title != null:
+		title.place = place
+	if menu != null:
+		menu.place = place
+
+
+## Back to the title, with a checkpoint taken first.
+func _leave() -> void:
+	_checkpoint()
+	_to_title()
 
 
 # ------------------------------------------------------- what a game asks for
 
 ## Starts a conversation. The room stops until it ends, then `said` is sent
-## with the same tag.
+## with the same tag, and with the answer `picked` to its last question.
 func say(lines: Array, tag := "") -> void:
 	if controls == null or lines.is_empty() or state == "title":
 		return
@@ -383,10 +595,10 @@ func learn(id: String) -> void:
 				hud.toast("%s: taught, but not one %s takes to.%s" % [word, str(player.student.get("short", "you")),
 					(" %s can use it." % ", ".join(who)) if not who.is_empty() else ""], 5.0)
 			elif at >= 0:
-				hud.toast("Learned %s. It is in slot %s" % [word, "AB"[at]], 4.0)
+				hud.toast("Learned %s. It is in slot %s." % [word, "AB"[at]], 4.0)
 				hud.flash_slots()
 			else:
-				hud.toast("Learned %s. Put it in a slot from the menu" % word, 4.0)
+				hud.toast("Learned %s. Press %s to put it in a slot." % [word, controls.button_name("routines")], 6.0)
 	Variations.emit_event("spell.learned", {"id": id})
 	_checkpoint()
 
@@ -450,7 +662,7 @@ func _slot_pressed(slot: int) -> void:
 		# Held, not pressed: the student is already warming or chilling.
 		return
 	if id == "":
-		hud.toast("Slot %s is empty. Fill it from the menu" % "AB"[slot], 2.5)
+		hud.toast("Slot %s is empty. Press %s to fill it." % ["AB"[slot], controls.button_name("routines")], 3.5)
 	elif Skills.all().has(id):
 		player.cast_spell(id)
 	else:
@@ -521,7 +733,7 @@ func become(id: String) -> void:
 	player.queue_free()
 	student_id = id
 	_spawn(float(_strains.get(id, 0.0)), at, yaw)
-	_tell_slots()
+	_tell_slots(was)
 	Variations.emit_event("student.swapped", {"id": student_id, "from": was})
 	_checkpoint()
 
@@ -548,7 +760,7 @@ func swap() -> void:
 	# The camera keeps looking the way it was, so the room stays put.
 	_spawn(float(next.strain), to_at, was_yaw)
 	join(was, was_at, was_yaw)
-	_tell_slots()
+	_tell_slots(was)
 	Variations.emit_event("student.swapped", {"id": student_id, "from": was})
 	_checkpoint()
 
@@ -557,10 +769,16 @@ func swap() -> void:
 ## taught routine their mind doesn't take to, with a pulse on the slots and
 ## a chime, so a change of slots never looks like something broke. The
 ## first time, it also says why.
-func _tell_slots() -> void:
+func _tell_slots(was: String) -> void:
 	var short := str(player.student.get("short", student_id))
-	var line := "You are %s. Slots: %s, %s." % [short, _slot_label(student_id, 0) if _slot_label(student_id, 0) != "" else "empty",
+	var line := "%s hands over to %s. Slots: %s, %s." % [str(Students.get_student(was).get("short", was)), short, _slot_label(student_id, 0) if _slot_label(student_id, 0) != "" else "empty",
 		_slot_label(student_id, 1) if _slot_label(student_id, 1) != "" else "empty"]
+	var knows := []
+	for id in player.known:
+		if _slot_of(student_id, id) < 0:
+			knows.append(str(Skills.all()[id].get("name", id)))
+	if not knows.is_empty():
+		line += " %s also knows %s." % [short, ", ".join(knows)]
 	var locked := _locked(player.student)
 	if not locked.is_empty():
 		var names := []
@@ -607,6 +825,7 @@ func go(id: String) -> void:
 # ------------------------------------------------------------------- inside
 
 func _clear_room() -> void:
+	_note_room()
 	if room != null:
 		room.queue_free()
 		room = null
@@ -619,7 +838,10 @@ func _enter(id: String, strain: float) -> void:
 	_clear_room()
 	_room_id = id
 	room = _make_room(id)
-	add_child(room)
+	_add_room()
+	# What was solved here before is put back before anything has moved.
+	if _rooms.get(id) is Dictionary and room.get("restore") is Callable and (room.restore as Callable).is_valid():
+		room.restore.call((_rooms[id] as Dictionary).duplicate(true))
 	_spawn(strain)
 	state = "play"
 	_hold(false)
@@ -652,7 +874,16 @@ func _hold(stop: bool) -> void:
 		room.process_mode = Node.PROCESS_MODE_DISABLED if stop else Node.PROCESS_MODE_INHERIT
 	if player != null:
 		player.locked = stop
+		if stop:
+			player.stop_casting()
 	controls.menu_mode = stop
+	# Nothing from before is left on screen to be read as if it were now.
+	hud.hushed = stop
+	hud.prompt = ""
+	hud.detail = ""
+	hud.panel = {}
+	hud.tip = ""
+	hud.signs = []
 	controls.use_prompt = ""
 	controls.swap_prompt = ""
 	controls.slot_labels = ["", ""]
@@ -664,20 +895,23 @@ func _resume() -> void:
 	_hold(false)
 
 
-func _talk_finished() -> void:
+func _talk_finished(picked: int) -> void:
 	var tag := _talk_tag
+	var picks: Array = talk.picks.duplicate()
 	_talk_tag = ""
 	_resume()
 	if _reset_after_talk:
 		_reset_after_talk = false
 		_enter(_room_id, 30.0)
-	Variations.emit_event("said", {"tag": tag})
+		_say_rested()
+	Variations.emit_event("said", {"tag": tag, "picked": picked, "picks": picks})
 
 
-## Strain reached the top. The room is built again from nothing, so nothing
-## half-done carries over, and the student starts rested enough to try. A
-## game that wants to say something about it calls `say` when it hears
-## `student.winded`, and the room is rebuilt after that.
+## Strain reached the top. The room is built again, so nothing half-done
+## carries over, but what was solved in it stays solved, and the student
+## starts rested enough to try. A game that wants to say something about it
+## calls `say` when it hears `student.winded`, and the room is rebuilt after
+## that.
 func _winded() -> void:
 	if state != "play":
 		return
@@ -686,6 +920,12 @@ func _winded() -> void:
 	if state == "play":
 		_reset_after_talk = false
 		_enter(_room_id, 30.0)
+		_say_rested()
+
+
+func _say_rested() -> void:
+	hud.toast("%s needs a moment.%s What was finished here stays finished." % [str(player.student.get("short", student_id)),
+		" Your pod can take over." if not _others.is_empty() else ""], 5.0)
 
 
 func _use_item(id: String) -> void:
@@ -716,11 +956,17 @@ func _journal() -> Dictionary:
 		"student": student,
 		"strain": player.strain if player != null else 0.0,
 		"spells": known, "locked": _locked(student), "slots": _pair(student_id).duplicate(),
-		"items": items, "tasks": tasks, "notes": notes, "pod": Variations.rule("kinesis.pod", []),
+		"items": items, "tasks": tasks, "notes": notes, "read": _read, "objective": hud.objective, "pod": Variations.rule("kinesis.pod", []),
 	}
 
 
 func _process(delta: float) -> void:
+	if _saving == "saving":
+		# The runtime says when a save is written, and says nothing when a
+		# late one can't be.
+		if Time.get_ticks_msec() - _asked > SAVE_WAIT * 1000.0:
+			_saving = "failed"
+			_show_place()
 	if state == "title" and _orbit != null:
 		_orbit_turn += delta * 0.12
 		_place_orbit()
@@ -743,13 +989,26 @@ func _process(delta: float) -> void:
 	if controls.take("swap"):
 		swap()
 		return
+	var stands: Dictionary = room.status.call() if room.get("status") is Callable and (room.status as Callable).is_valid() else {}
+	hud.detail = str(stands.get("detail", ""))
+	hud.panel = stands.get("panel", {})
+	hud.tip = str(stands.get("tip", ""))
+	if hud.tip != "" and stands.has("tip_key") and controls.device != "touch":
+		hud.tip = "%s  %s" % [controls.button_name(str(stands.tip_key)), hud.tip]
+	hud.signs = room.spots.filter(func(one: Dictionary) -> bool: return one.has("sign") and (not one.has("when") or (one.when as Callable).call())).map(func(one: Dictionary) -> Dictionary: return {"text": str(one.sign), "at": one.at})
 	var spot := _nearest_spot()
 	hud.prompt = spot.get("prompt", "")
 	controls.use_prompt = hud.prompt
 	if controls.take("pause"):
+		_checkpoint()
 		state = "menu"
 		_hold(true)
 		menu.open(_journal())
+		return
+	if controls.take("routines"):
+		state = "menu"
+		_hold(true)
+		menu.open(_journal(), true, true)
 		return
 	var tap: Variant = controls.take_tap()
 	if tap != null:

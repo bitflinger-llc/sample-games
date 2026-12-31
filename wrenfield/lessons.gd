@@ -5,7 +5,10 @@ extends RefCounted
 ## different. The door opens once all three have been held where they
 ## belong, together, for `HOLD` seconds.
 ##
-## Sent: classroom.flasks {held}, classroom.slipped, classroom.done.
+## A panel says how each one stands, from the same numbers the door goes by.
+##
+## Sent: classroom.flasks {held}, classroom.slipped {flask, why}, where `why`
+## is "cold", "hot" or "steady", and classroom.done.
 
 const Room := preload("res://layers/kinesis-kit/room.gd")
 const Look := preload("res://layers/kinesis-kit/look.gd")
@@ -19,9 +22,9 @@ const HOLD := 10.0
 ## Where each bench stands, and the band its flask wants: hot, cold, and
 ## only just warm, which is the hard one.
 const BENCHES := [
-	{"at": Vector3(-3.4, 0, -1.6), "low": 0.42, "high": 0.76, "title": "red flask"},
-	{"at": Vector3(0.4, 0, 1.4), "low": -0.76, "high": -0.42, "title": "blue flask"},
-	{"at": Vector3(4.0, 0, -1.4), "low": 0.12, "high": 0.4, "title": "amber flask"},
+	{"at": Vector3(-3.4, 0, -1.6), "low": 0.42, "high": 0.76, "title": "flask 1, red", "name": "1 Red"},
+	{"at": Vector3(0.4, 0, 1.4), "low": -0.76, "high": -0.42, "title": "flask 2, blue", "name": "2 Blue"},
+	{"at": Vector3(4.0, 0, -1.4), "low": 0.12, "high": 0.4, "title": "flask 3, amber", "name": "3 Amber"},
 ]
 
 
@@ -111,34 +114,96 @@ static func classroom() -> Node3D:
 		flask.position = bench.at + Vector3(0.2, 0.95, 0)
 		room.add_child(flask)
 		flask.title = bench.title
+		# Its number, chalked on the front of the bench and on the back.
+		for side in [-1.0, 1.0]:
+			var number := Label3D.new()
+			number.text = str(i + 1)
+			number.font_size = 64
+			number.pixel_size = 0.004
+			number.modulate = Color("cfcabc")
+			number.position = bench.at + Vector3(-0.55, 0.68, 0.5 * side)
+			number.rotation.y = 0.0 if side > 0.0 else PI
+			room.add_child(number)
 		flasks.append(flask)
 	var out := Build.door(room, Vector3(-8.9, 0, 3.6), 1.0, false)
 
-	var seen := {"held": 0, "time": 0.0, "done": false}
+	var seen := {"held": 0, "time": 0.0, "done": false, "said": "", "saying": 0.0, "slipped": -1, "any": false, "steady": false}
+	# For each flask, the Steady it had last step, and whether one has run
+	# out on it since anyone last touched it.
+	var was_steady := [0.0, 0.0, 0.0]
+	var ran_out := [false, false, false]
 	room.tick = func(delta: float) -> void:
 		if seen.done:
 			return
+		seen.saying = maxf(0.0, seen.saying - delta)
 		var held := 0
+		for i in flasks.size():
+			var left: float = flasks[i].steadied
+			if left > 0.0:
+				seen.steady = true
+				ran_out[i] = false
+			elif was_steady[i] > 0.0 and was_steady[i] <= delta * 2.0:
+				ran_out[i] = true
+			elif flasks[i]._touched > 0.0:
+				ran_out[i] = false
+			was_steady[i] = left
 		for flask in flasks:
 			held += int(flask.held)
+		seen.any = seen.any or held > 0
 		if held != seen.held:
 			seen.held = held
 			Variations.emit_event("classroom.flasks", {"held": held})
 		if held == flasks.size():
 			seen.time += delta
 		elif seen.time > 0.0:
-			if seen.time > 2.0:
-				Variations.emit_event("classroom.slipped", {})
+			for i in flasks.size():
+				if not flasks[i].held:
+					var why := "steady" if ran_out[i] else ("cold" if flasks[i].heat < flasks[i].low else "hot")
+					seen.said = ("Steady expired on flask %d." % (i + 1)) if why == "steady" else ("Flask %d slipped: too %s. Adjust it and try again." % [i + 1, why])
+					seen.saying = 6.0
+					seen.slipped = i
+					if seen.time > 2.0:
+						Variations.emit_event("classroom.slipped", {"flask": i + 1, "why": why})
+					break
 			seen.time = 0.0
 		for i in lamps.size():
 			lamps[i].albedo_color = Jewel.EMERALD if seen.time > float(i) else Color("3a3944")
 		if seen.time >= HOLD:
 			seen.done = true
+			seen.saying = 5.0
 			Build.open_door(out)
 			Variations.emit_event("classroom.done", {})
+	room.keep = func() -> Dictionary: return {"done": seen.done}
+	room.restore = func(was: Dictionary) -> void:
+		seen.done = bool(was.get("done", false))
+		if seen.done:
+			Build.open_door(out, true)
+			for lamp in lamps:
+				lamp.albedo_color = Jewel.EMERALD
+	room.status = func() -> Dictionary:
+		if seen.done:
+			return {}
+		var rows := []
+		for i in flasks.size():
+			var flask: Node3D = flasks[i]
+			var stands := "tick" if flask.held else ("up" if flask.heat < flask.low else "down")
+			var steady := ceili(flask.steadied)
+			rows.append({"name": BENCHES[i].name, "mark": stands, "text": {"tick": "In range", "up": "Too cold", "down": "Too hot"}[stands],
+				"extra": ("Steady: %ds" % steady) if steady > 0 else "", "good": flask.held,
+				"alert": (seen.saying > 0.0 and seen.slipped == i and not flask.held) or (steady > 0 and steady <= 4)})
+		var foot := "%d/3 in range." % seen.held
+		if seen.held == flasks.size():
+			foot = "All three in range. Hold for %ds." % ceili(HOLD - seen.time)
+		elif seen.saying > 0.0:
+			foot = seen.said
+		elif not seen.any:
+			foot = "Bring one flask into its marked range, then use Steady to hold it."
+		elif not seen.steady:
+			foot += " Use Steady on it to hold it there."
+		return {"panel": {"rows": rows, "foot": foot}}
 	room.set_meta("open", func() -> bool: return seen.done)
 	room.spots = [
-		{"id": "ferrant", "at": Vector3(6.4, 0, 1.2), "radius": 2.0, "prompt": "Talk"},
+		{"id": "ferrant", "at": Vector3(6.4, 0, 1.2), "radius": 2.0, "prompt": "Talk to Dr. Ferrant"},
 		{"id": "out", "at": Vector3(-8.0, 0, 3.6), "radius": 1.5, "prompt": "Go on",
 			"when": func() -> bool: return seen.done},
 	]

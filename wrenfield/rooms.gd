@@ -90,10 +90,21 @@ static func courtyard() -> Node3D:
 	rain.mesh = streak
 	room.add_child(rain)
 	room.spots = [
-		{"id": "paper", "at": Vector3(14.0, 0, -2.4), "radius": 1.8, "prompt": "Read"},
+		{"id": "paper", "at": Vector3(14.0, 0, -2.4), "radius": 1.8, "prompt": "Read the paper"},
 		{"id": "door", "at": Vector3(19.0, 0, 0), "radius": 1.6, "prompt": "Go in"},
 		{"id": "cellar", "at": Vector3(8.0, 0, -7.0), "radius": 1.5, "prompt": "Go down"},
 	]
+	# The trunks are the first thing to jump, so it says how until someone has.
+	var seen := {"over": false}
+	room.keep = func() -> Dictionary: return {"over": seen.over}
+	room.restore = func(was: Dictionary) -> void: seen.over = bool(was.get("over", false))
+	room.status = func() -> Dictionary:
+		var you: Node3D = room.get_tree().get_first_node_in_group("student")
+		if you == null or seen.over:
+			return {}
+		var x := room.to_local(you.global_position).x
+		seen.over = x > -2.8
+		return {"tip": "Jump over the trunks.", "tip_key": "jump"} if x > -8.0 and not seen.over else {}
 	return room
 
 
@@ -157,18 +168,56 @@ static func atrium() -> Node3D:
 	Look.drum(flask, 0.05, 0.05, 0.08, Vector3(0, 0.38, 0), Look.paint(Look.BRASS, true, 0.3))
 	Look.ball(flask, Vector3.ONE * 0.35, Vector3(0, 0.2, 0), Look.glow(Color(Jewel.CITRINE, 0.12), true))
 
+	# The west door goes to the drill hall. A game can keep it shut, with
+	# the rule `wrenfield.west_open`, until its story has got that far.
+	var doors := {"west": false}
+	var west_may := func() -> bool: return bool(Variations.rule("wrenfield.west_open", true))
 	var watch := Floors.watch("atrium", puddles, func() -> void:
 		Build.open_door(east)
-		Build.open_door(west))
+		# Whatever stopped the leak, it stays stopped once the floor is done.
+		leak.seal(), true)
+	(puddles[0] as Node3D).set("title", "puddle by the door")
+	(puddles[1] as Node3D).set("title", "puddle on the gallery")
+	(puddles[2] as Node3D).set("title", "puddle under the pipe")
 	var seen: Dictionary = watch.seen
-	room.tick = watch.tick
+	room.tick = func(delta: float) -> void:
+		watch.tick.call(delta)
+		if seen.open and not doors.west and west_may.call():
+			doors.west = true
+			Build.open_door(west)
 
+	# The flask on the gallery is this one flask: once taken it is gone,
+	# whether or not it has been drunk since.
+	room.keep = func() -> Dictionary:
+		var state: Dictionary = watch.keep.call()
+		state["flask"] = not flask.visible
+		return state
+	room.restore = func(was: Dictionary) -> void:
+		watch.restore.call(was)
+		flask.visible = not bool(was.get("flask", false))
+		if seen.open:
+			Build.open_door(east, true)
+			if west_may.call():
+				doors.west = true
+				Build.open_door(west, true)
 	room.set_meta("open", func() -> bool: return seen.open)
+	room.set_meta("why", func() -> String: return "leak" if seen.dripping and seen.wet + seen.ice <= 1 else "wet")
+	room.status = func() -> Dictionary:
+		if seen.open:
+			return {}
+		var left: int = seen.wet + seen.ice
+		var fed: bool = (puddles[2] as Node3D).get("amount") > 0.02
+		var says := "%d/%d puddles dry. Leak: %s." % [puddles.size() - left, puddles.size(), "running" if leak.dripping else "stopped"]
+		# The other two are done, and this one can't be until the pipe is.
+		if leak.dripping and left - int(fed) == 0:
+			says += " Stop the leak to keep the floor dry."
+		return {"detail": says}
+	room.set_meta("west_open", func() -> bool: return seen.open and west_may.call())
 	room.set_meta("flask", flask)
 	room.spots = [
 		{"id": "flask", "at": Vector3(16.6, 3.2, -4.6), "radius": 1.4, "prompt": "Take",
 			"when": func() -> bool: return flask.visible},
-		{"id": "east", "at": Vector3(17.0, 0, 0), "radius": 1.6, "prompt": "Go on"},
+		{"id": "east", "at": Vector3(17.0, 0, 0), "radius": 1.6, "prompt": "East door"},
 		{"id": "west", "at": Vector3(-17.0, 0, 0), "radius": 1.4, "prompt": "West door"},
 	]
 	return room
@@ -195,8 +244,23 @@ static func corridor() -> Node3D:
 	porter.position = Vector3(0, 0, 0)
 	room.add_child(porter)
 	Build.door(room, Vector3(14.9, 0, 0), -1.0, true)
+	# Someone who has been over the porter starts beyond it next time.
+	var seen := {"past": false}
+	room.tick = func(_delta: float) -> void:
+		if seen.past or not room.is_inside_tree():
+			return
+		var you: Node3D = room.get_tree().get_first_node_in_group("student")
+		if you != null and room.to_local(you.global_position).x > 3.0 and room.to_local(you.global_position).y < 0.5:
+			seen.past = true
+			Variations.emit_event("checkpoint", {})
+	room.keep = func() -> Dictionary: return {"past": seen.past}
+	room.restore = func(was: Dictionary) -> void:
+		seen.past = bool(was.get("past", false))
+		if seen.past:
+			room.entrance = Vector3(4.2, 0, 0)
+			room.moved_in = true
 	room.spots = [
-		{"id": "porter", "at": Vector3(-1.6, 0, 0), "radius": 2.4, "prompt": "Talk",
+		{"id": "porter", "at": Vector3(-1.6, 0, 0), "radius": 2.4, "prompt": "Talk to the porter",
 			"when": func() -> bool: return not porter.seized},
 		{"id": "boathouse", "at": Vector3(14.0, 0, 0), "radius": 1.5, "prompt": "Go in"},
 	]

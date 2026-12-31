@@ -1,6 +1,6 @@
 {
   "name": "Kinesis Kit",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "rating": "13+",
   "summary": "The rules of Kinesis and a practice hall: warm things, chill things, learn routines, mind your Strain. Build a story on it.",
   "added": "a 3D student with a camera behind, Excite and Draw, nine routines to learn and two slots to carry them in, reach and Strain, Ushers, droids and rivals to fight, crates, plates, gates, keypads, flasks and valves, conversations, a pause menu and a title screen",
@@ -9,7 +9,7 @@
   "players": "1",
   "session": "under-5",
   "difficulty": "moderate",
-  "controls": "WASD/stick to move, drag to look. Two slots hold your routines and items: Excite and Draw at first. F or Y swaps.",
+  "controls": "WASD/stick to move, drag to look. Two slots hold your routines and items: Excite and Draw at first. F or Y swaps, G or Back changes slots.",
   "cover": {
     "sky": "#17141F",
     "ground": "#2C2447",
@@ -109,6 +109,18 @@
       "kinesis.spells": {
         "type": "Array",
         "about": "The ids of spells already taught when a new game starts."
+      },
+      "kinesis.places": {
+        "type": "Dictionary",
+        "about": "What each room is called on screen, by zone id."
+      },
+      "kinesis.revisit": {
+        "type": "String",
+        "about": "The room a finished story opens in, to look round in. Empty is the room it ended in."
+      },
+      "kinesis.day": {
+        "type": "String",
+        "about": "The day it is in the story, shown with the place on the title screen and in the menu."
       }
     },
     "zones": {
@@ -119,7 +131,7 @@
         "about": "Sent by the runtime once every layer is loaded. The kit shows its title screen."
       },
       "say": {
-        "about": "Heard: start a conversation. The room stops until it ends.",
+        "about": "Heard: start a conversation. The room stops until it ends. A line can ask with choices and then.",
         "payload": {
           "lines": "Array",
           "tag": "String"
@@ -128,7 +140,9 @@
       "said": {
         "about": "A conversation ended.",
         "payload": {
-          "tag": "String"
+          "tag": "String",
+          "picked": "int",
+          "picks": "Array"
         }
       },
       "go": {
@@ -184,7 +198,8 @@
       "student.chosen": {
         "about": "The player picked who to play.",
         "payload": {
-          "id": "String"
+          "id": "String",
+          "resumed": "bool"
         }
       },
       "room.entered": {
@@ -391,6 +406,62 @@
           "name": "String",
           "node": "Node3D",
           "open": "bool"
+        }
+      },
+      "checkpoint": {
+        "about": "Heard: take a checkpoint now."
+      },
+      "checkpoint.taken": {
+        "about": "A checkpoint was just copied. A layer with a save part of its own copies it now."
+      },
+      "checkpoint.saved": {
+        "about": "The last checkpoint has been written.",
+        "payload": {
+          "label": "String"
+        }
+      },
+      "finish": {
+        "about": "Heard: the story has been played to its end. The title shows it as finished.",
+        "payload": {
+          "label": "String"
+        }
+      },
+      "unfinish": {
+        "about": "Heard: a finished story goes on, and Continue comes back."
+      },
+      "room.state": {
+        "about": "Heard: sets what a room's restore will be given.",
+        "payload": {
+          "room": "String",
+          "state": "Dictionary"
+        }
+      },
+      "rival.blocked": {
+        "about": "A rival's Push was stopped by something solid.",
+        "payload": {
+          "rival": "Node3D",
+          "name": "String"
+        }
+      },
+      "join": {
+        "about": "Heard: puts another student from the cast in this room.",
+        "payload": {
+          "id": "String",
+          "at": "Vector3",
+          "yaw": "float"
+        }
+      },
+      "leave": {
+        "about": "Heard: takes that student out of the player's hands.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "student.swapped": {
+        "about": "The player became another student in the room.",
+        "payload": {
+          "id": "String",
+          "from": "String"
         }
       }
     }

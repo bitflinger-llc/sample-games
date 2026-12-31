@@ -36,7 +36,7 @@ const ALL := {
 		"scores": {"focus": 15, "output": 12, "stamina": 13, "mass": 10, "read": 14, "rapport": 8},
 		"skin": "5b3a29", "hair": "141216", "coat": "432d82", "trim": "d8d2e6", "legs": "262136",
 	},
-	"june": {"id": "june", "playable": true, "tall": 1.57, "manner": "eager",
+	"june": {"id": "june", "playable": true, "tall": 1.7, "manner": "eager",
 		"build": {"nose": 0.75, "chin": 0.9, "cheek": 1.06, "brow": 0.7, "legs": 0.95, "shoulders": 0.18, "hips": 0.162, "waist": 0.13, "chest": 0.1, "limb": 1.0, "neck": 0.9, "head": 1.03},
 		"cut": "braid", "wear": "overalls", "extra": "satchel", "eyes": "4a6a4a", "name": "June Tackett", "short": "June", "age": 14, "from": "eastern Kentucky",
 		"style": "bottom-up", "role": "Fixer", "skills": ["spark", "write", "mend"], "mind": "Can't plan it. Put it in my hands and they know.", "line": "Weak alone. Unbeatable with scrap.",

@@ -12,7 +12,7 @@ Freshman year at a school where every mind bends heat its own way. Arrival day, 
 | Play it | Open **Bitflinger Games** and search for *Kinesis* |
 | Built on | [Wrenfield](../wrenfield) |
 | What it adds | the story: Pod 8, arrival day, an owner who knows every name, a drill hall, a class on stopping, lunch with kitchen arms, and evening duty in the boiler house |
-| Version here | 0.5.1, the version in the catalogue |
+| Version here | 0.6.0, the version in the catalogue |
 | Rating | Ages 13 and up |
 
 ## What you can change when you extend it
@@ -37,6 +37,8 @@ Rules Wrenfield sets:
 | `wrenfield.after_dining` | String | Where the dining hall's door leads. "" leaves it to a game on top. |
 | `wrenfield.after_boilers` | String | Where the boiler house's far door leads. "" leaves it to a game on top. |
 | `wrenfield.after_maproom` | String | Where the map room's far door leads. "" leaves it to a game on top. |
+| `wrenfield.west_open` | bool | Whether the atrium's west door, to the drill hall, may open once the floor is dry. |
+| `wrenfield.pump_needs_spark` | bool | Whether the number two pump starts only for a Spark. Otherwise warming it will do. |
 
 Events Wrenfield sends:
 
@@ -50,14 +52,14 @@ Events Wrenfield sends:
 | `enginehouse.iced` | A wet place in the engine house froze. | `left` (int) |
 | `enginehouse.refilled` | A dripping joint put a wet place back. | `left` (int) |
 | `enginehouse.opened` | The engine house floor is dry and its upper door is open. |  |
-| `door.sealed` | The player tried a sealed door. | `room` (String) |
+| `door.sealed` | The player tried a sealed door. | `room` (String), `why` (String) |
 | `drillhall.gate` | A gate in the drill hall opened or closed. | `bay` (int), `open` (bool) |
 | `drillhall.cleared` | The warden and the chaser are both down. |  |
 | `drillhall.bout` | The student stepped into the ring. |  |
 | `drillhall.done` | The bout was won and the far door opened. |  |
 | `drillhall.left` | The student went out by the far door. |  |
 | `classroom.flasks` | How many of the classroom's flasks are in their bands changed. | `held` (int) |
-| `classroom.slipped` | A flask left its band while all three were being held. |  |
+| `classroom.slipped` | A flask left its band while all three were being held. | `flask` (int), `why` (String) |
 | `classroom.done` | All three flasks were held for ten seconds and the classroom door is open. |  |
 | `classroom.left` | The player left the classroom. |  |
 | `dining.tidied` | A kitchen arm put its trolley back. | `arm` (int) |
@@ -71,6 +73,11 @@ Events Wrenfield sends:
 | `boiler.pumping` | The number two pump is running and the boiler house door is open. |  |
 | `boiler.left` | The player left the boiler house. |  |
 | `maproom.left` | The player left the map room. |  |
+| `boathouse.warmed` | The boathouse stove was warmed. |  |
+| `door.shut` | The player tried a door that the game keeps shut for now. | `room` (String), `door` (String) |
+| `boiler.nospark` | Someone tried to start the pump without a Spark. |  |
+| `drillhall.bay` | The student reached a bay of the drill hall for the first time. | `bay` (int) |
+| `drillhall.locked` | The student came to a gate that is waiting for something. | `bay` (int), `waiting` (Array) |
 
 From [Kinesis Kit](../kinesis-kit):
 
@@ -92,14 +99,17 @@ Rules Kinesis Kit sets:
 | `kinesis.title` | Dictionary | The words on the title screen: {title, line, foot}. |
 | `kinesis.skills` | Dictionary | Spells a game adds or changes, by id: {name, about, strain}. |
 | `kinesis.spells` | Array | The ids of spells already taught when a new game starts. |
+| `kinesis.places` | Dictionary | What each room is called on screen, by zone id. |
+| `kinesis.revisit` | String | The room a finished story opens in, to look round in. Empty is the room it ended in. |
+| `kinesis.day` | String | The day it is in the story, shown with the place on the title screen and in the menu. |
 
 Events Kinesis Kit sends:
 
 | Event | When | What it carries |
 |---|---|---|
 | `start` | Sent by the runtime once every layer is loaded. The kit shows its title screen. |  |
-| `say` | Heard: start a conversation. The room stops until it ends. | `lines` (Array), `tag` (String) |
-| `said` | A conversation ended. | `tag` (String) |
+| `say` | Heard: start a conversation. The room stops until it ends. A line can ask with choices and then. | `lines` (Array), `tag` (String) |
+| `said` | A conversation ended. | `tag` (String), `picked` (int), `picks` (Array) |
 | `go` | Heard: move to another room through a fade. | `room` (String) |
 | `note` | Heard: add a line to the Notes tab. | `text` (String) |
 | `give` | Heard: put something in the Satchel. | `id` (String), `name` (String), `about` (String), `shed` (float) |
@@ -108,7 +118,7 @@ Events Kinesis Kit sends:
 | `toast` | Heard: show a short message. | `text` (String), `seconds` (float) |
 | `usher.say` | Heard: the Usher or droid nearest the student says this. | `text` (String), `seconds` (float) |
 | `title` | Heard: go back to the title screen. |  |
-| `student.chosen` | The player picked who to play. | `id` (String) |
+| `student.chosen` | The player picked who to play. | `id` (String), `resumed` (bool) |
 | `room.entered` | A room was built and the student put at its door. | `room` (String), `node` (Node3D), `first` (bool) |
 | `spot.used` | The player used a spot in the room. | `room` (String), `spot` (String) |
 | `student.winded` | Strain reached the top. The room is set back. |  |
@@ -138,6 +148,16 @@ Events Kinesis Kit sends:
 | `thing.steadied` | A Steady took hold of a thing, or let go of it. | `name` (String), `node` (Node3D), `heat` (float), `held` (bool) |
 | `vessel.changed` | A flask came into its band or left it. | `name` (String), `node` (Node3D), `held` (bool) |
 | `valve.changed` | A valve opened or shut. | `name` (String), `node` (Node3D), `open` (bool) |
+| `checkpoint` | Heard: take a checkpoint now. |  |
+| `checkpoint.taken` | A checkpoint was just copied. A layer with a save part of its own copies it now. |  |
+| `checkpoint.saved` | The last checkpoint has been written. | `label` (String) |
+| `finish` | Heard: the story has been played to its end. The title shows it as finished. | `label` (String) |
+| `unfinish` | Heard: a finished story goes on, and Continue comes back. |  |
+| `room.state` | Heard: sets what a room's restore will be given. | `room` (String), `state` (Dictionary) |
+| `rival.blocked` | A rival's Push was stopped by something solid. | `rival` (Node3D), `name` (String) |
+| `join` | Heard: puts another student from the cast in this room. | `id` (String), `at` (Vector3), `yaw` (float) |
+| `leave` | Heard: takes that student out of the player's hands. | `id` (String) |
+| `student.swapped` | The player became another student in the room. | `id` (String), `from` (String) |
 
 ## The files
 

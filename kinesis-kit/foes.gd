@@ -10,6 +10,8 @@ const Thermal := preload("res://layers/kinesis-kit/thermal.gd")
 const Look := preload("res://layers/kinesis-kit/look.gd")
 const Body := preload("res://layers/kinesis-kit/body.gd")
 const Figure := preload("res://layers/kinesis-kit/figure.gd")
+const Robots := preload("res://layers/kinesis-kit/robots.gd")
+const Sculpted := preload("res://layers/kinesis-kit/sculpted.gd")
 
 
 ## The part of a foe a student aims at. It hands every skill to its owner,
@@ -37,22 +39,6 @@ class Core extends Thermal:
 
 ## What droids and rivals share.
 class Aid:
-	static func label(on: Node3D) -> Label3D:
-		var label := Label3D.new()
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.pixel_size = 0.0055
-		label.font_size = 44
-		label.outline_size = 16
-		label.modulate = Jewel.PEARL
-		label.outline_modulate = Color(Jewel.INK, 0.95)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.width = 620.0
-		label.visible = false
-		on.add_child(label)
-		return label
-
-
 	## Whether anything solid lies between two places.
 	static func blocked(node: Node3D, from: Vector3, to: Vector3) -> bool:
 		var query := PhysicsRayQueryParameters3D.create(from, to, 1)
@@ -117,7 +103,7 @@ class Droid extends Node3D:
 	var _lens: StandardMaterial3D
 	var _skeleton: Skeleton3D
 	var _at: Array[Vector3] = []
-	var _label: Label3D
+	var _words := ""
 	var _words_left := 0.0
 
 	func _ready() -> void:
@@ -139,11 +125,14 @@ class Droid extends Node3D:
 		add_child(core)
 		_lens = Look.glow(Jewel.AQUA)
 		_build()
-		_label = Aid.label(self)
 
 	func say(text: String, seconds := 4.5) -> void:
-		_label.text = text
+		_words = text
 		_words_left = seconds
+
+	## What it is saying, for the screen to show: {text, who, at}, or {}.
+	func words() -> Dictionary:
+		return {"text": _words, "who": title, "at": global_position + Vector3(0, height() + 0.3, 0)} if _words_left > 0.0 else {}
 
 	func height() -> float:
 		return float(_d.tall)
@@ -202,6 +191,12 @@ class Droid extends Node3D:
 				return true
 		return false
 
+	## Shut down before anyone came in: nothing is sent.
+	func put_down() -> void:
+		left = 0
+		down = true
+		core.live = false
+
 	func hurt(pips: int, how: String) -> void:
 		left = maxi(0, left - pips)
 		_flash = 0.35
@@ -250,6 +245,9 @@ class Droid extends Node3D:
 		var on_torso := {torso: 1.0}
 		var on_head := {head: 1.0}
 		var stripes := {"mark": 4, "other": band.darkened(0.4), "more": Vector2(3, 0)}
+		if Look.story():
+			_build_story(body, band, reach, shoulder_y, [base, torso, head, arm_a, arm_b])
+			return
 		match size:
 			"small":
 				# A low shell on three castors, like an upturned bowl that
@@ -325,6 +323,43 @@ class Droid extends Node3D:
 				Look.ball(eye, Vector3(0.15, 0.035, 0.03), Vector3(0.008, 0.12, -0.215), _lens)
 		_pose(0.0)
 
+	## The same droid as a storybook toy: see robots.gd.
+	func _build_story(body: Body, band: Color, reach: float, shoulder_y: float, bones: Array) -> void:
+		body.split = 0.0
+		var eyes: Array = []
+		# Only the dressed drill hall's chaser, warden and hauler use the
+		# authored models. The sweeper and other looks retain their meshes.
+		if (size == "small" and temper == "hunter") or (size == "medium" and temper == "guard") or (size == "large" and temper == "calm"):
+			var sculpt := Sculpted.skinned(_skeleton, size, band)
+			if sculpt != null:
+				Sculpted.contact(self, float(_d.wide))
+				match size:
+					"small":
+						eyes = [Vector3(0, 0.548, -0.290), Vector3(0.031, 0.047, 0.015), 0.071]
+					"large":
+						eyes = [Vector3(0, 1.997, -0.594), Vector3(0.056, 0.086, 0.022), 0.135]
+					_:
+						eyes = [Vector3(0, 1.322, -0.355), Vector3(0.041, 0.074, 0.021), 0.094]
+		if eyes.is_empty():
+			eyes = Robots.build(body, size, temper, colour, band, float(_d.tall), float(_d.wide), reach, shoulder_y, bones)
+			var material := Look.paint(Color.WHITE, true, 0.5)
+			material.set_shader_parameter("marks", 1.0)
+			body.skinned(_skeleton, material).layers = 3
+		var eye := BoneAttachment3D.new()
+		eye.bone_name = "head"
+		_skeleton.add_child(eye)
+		# Two smooth oval lenses: only a few extra triangles, and no shadow pass.
+		var lens_mesh := SphereMesh.new()
+		lens_mesh.radius = 1.0
+		lens_mesh.height = 2.0
+		lens_mesh.radial_segments = 16
+		lens_mesh.rings = 8
+		for side in [-1.0, 1.0]:
+			var lens := Look.part(eye, lens_mesh, eyes[0] - _at[bones[2]] + Vector3(float(eyes[2]) * side, 0, 0), _lens, Vector3.ZERO, true)
+			lens.scale = eyes[1]
+			lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_pose(0.0)
+
 	func _pose(delta: float) -> void:
 		var ease_in := 1.0 if delta <= 0.0 else 1.0 - exp(-5.0 * delta)
 		_slump = lerpf(_slump, 1.0 if down or seized else 0.0, ease_in)
@@ -360,8 +395,6 @@ class Droid extends Node3D:
 
 	func _physics_process(delta: float) -> void:
 		_words_left = maxf(0.0, _words_left - delta)
-		_label.visible = _words_left > 0.0
-		_label.position = Vector3(0, height() + 0.6, 0)
 		_flash = maxf(0.0, _flash - delta)
 		_rest = maxf(0.0, _rest - delta)
 		_bored = maxf(0.0, _bored - delta)
@@ -455,7 +488,7 @@ class Rival extends Node3D:
 	var _reel := 0.0
 	var _slide := Vector3.ZERO
 	var _way := 1.0
-	var _label: Label3D
+	var _words := ""
 	var _words_left := 0.0
 
 	func _ready() -> void:
@@ -470,11 +503,14 @@ class Rival extends Node3D:
 		core.position = Vector3(0, 1.2, 0)
 		core.live = false
 		add_child(core)
-		_label = Aid.label(self)
 
 	func say(text: String, seconds := 4.0) -> void:
-		_label.text = text
+		_words = text
 		_words_left = seconds
+
+	## What it is saying, for the screen to show: {text, who, at}, or {}.
+	func words() -> Dictionary:
+		return {"text": _words, "who": title, "at": global_position + Vector3(0, 2.0, 0)} if _words_left > 0.0 else {}
 
 	func takes_heat() -> bool:
 		return false
@@ -505,13 +541,21 @@ class Rival extends Node3D:
 		figure.mood = "shock"
 		Variations.emit_event("rival.hurt", {"rival": self, "name": title, "left": left})
 		if left <= 0:
-			down = true
-			core.live = false
-			figure.crouch = 1.0
-			figure.mood = "sad"
-			figure.aim = null
+			_sit()
 			Variations.emit_event("rival.down", {"rival": self, "name": title})
 		return true
+
+	func _sit() -> void:
+		down = true
+		core.live = false
+		figure.crouch = 1.0
+		figure.mood = "sad"
+		figure.aim = null
+
+	## Beaten before anyone came in: nothing is sent.
+	func put_down() -> void:
+		left = 0
+		_sit()
 
 	func _move(step: Vector3) -> void:
 		for attempt: Vector3 in [step, Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
@@ -529,8 +573,6 @@ class Rival extends Node3D:
 
 	func _physics_process(delta: float) -> void:
 		_words_left = maxf(0.0, _words_left - delta)
-		_label.visible = _words_left > 0.0
-		_label.position = Vector3(0, 2.25, 0)
 		_reel = maxf(0.0, _reel - delta)
 		if _slide.length() > 0.1:
 			_move(_slide * delta)
@@ -564,6 +606,8 @@ class Rival extends Node3D:
 				if clear and gap.length() < 9.0 and not student.locked:
 					student.knock(global_position, hit)
 					Variations.emit_event("rival.pushed", {"rival": self, "name": title})
+				elif not clear and not student.locked:
+					Variations.emit_event("rival.blocked", {"rival": self, "name": title})
 			return
 		_until -= delta
 		if _until <= 0.0:

@@ -9,6 +9,8 @@ extends RefCounted
 ## the fourth colour number is how heavy the ink line is there: 1 for the
 ## body, less for small things like eyes that a full line would swallow.
 
+const Look := preload("res://layers/kinesis-kit/look.gd")
+
 ## The outline of a head seen from above: a flat face at the front, cheeks
 ## that angle back, a flat back. Front is -Z.
 const SKULL := [Vector2(1, -0.25), Vector2(0.75, 1), Vector2(-0.75, 1), Vector2(-1, -0.25), Vector2(-0.6, -1), Vector2(0.6, -1)]
@@ -30,6 +32,8 @@ var _faces := PackedVector2Array()
 var _mores := PackedVector2Array()
 var _marks := PackedFloat32Array()
 var _face := 0
+var _authored_normals := {}
+var torso_rings: Array = []
 
 ## Paint laid on the planes added next, the way a texture would be: it
 ## costs no triangles. `mark` is which pattern, `other` its second colour
@@ -51,6 +55,9 @@ var weave := 1.0
 ## each feature has taken so far.
 var tag := "other"
 var counts := {}
+## In a storybook room shapes have their corners cut and light runs smoothly
+## over them.
+var soft := Look.story()
 
 
 ## A shape with `sides` equal sides. Four make a box and five a limb.
@@ -202,7 +209,7 @@ func _bands(rings: Array, xform: Transform3D) -> void:
 			var id := int(lo.get("mark", mark))
 			var second: Color = lo.get("other", other)
 			var numbers: Vector2 = lo.get("more", more)
-			if id == 0 and split > 0.0:
+			if id == 0 and split > 0.0 and not soft:
 				_face += 1
 				var h := posmod(hash(_face * 7919 + sides), 100)
 				if h < 64:
@@ -233,7 +240,9 @@ func _bands(rings: Array, xform: Transform3D) -> void:
 
 ## `loft`, but every plane stands alone and can be painted. A cut may end
 ## with a dictionary naming the mark, other and more of the band above it.
-func facets(cuts: Array, shape: Array, xform := Transform3D.IDENTITY) -> void:
+func facets(cuts: Array, shape: Array, xform := Transform3D.IDENTITY, cut_by := 0.25) -> void:
+	if soft and shape.size() <= 8:
+		shape = _worn(shape, 0.38 if tag == "hair" else cut_by)
 	var rings := []
 	for cut: Array in cuts:
 		var forward: float = cut[5] if cut.size() > 5 else 0.0
@@ -246,6 +255,87 @@ func facets(cuts: Array, shape: Array, xform := Transform3D.IDENTITY) -> void:
 			ring.out.append(Vector3(q.x * maxf(cut[2], 0.001), 0.0, q.y * maxf(cut[1], 0.001)).normalized())
 		rings.append(ring)
 	_bands(rings, xform)
+
+
+## Cut and sewn cloth rather than an axisymmetric loft. The broad front
+## and back panels keep a small chamfer at the side seam. Bend the outline
+## through the existing cut rows, with a few local sculpted folds; UV
+## paint and the original skin weights are carried through unchanged.
+func tailored(cuts: Array, fallback: Array, kind: String, xform := Transform3D.IDENTITY) -> void:
+	if not soft:
+		facets(cuts, fallback, xform)
+		return
+	var section := [
+		Vector2(.98,.24), Vector2(.84,.60), Vector2(.49,.91), Vector2(-.49,.91),
+		Vector2(-.84,.60), Vector2(-.98,.24), Vector2(-.98,-.24), Vector2(-.84,-.60),
+		Vector2(-.49,-.91), Vector2(.49,-.91), Vector2(.84,-.60), Vector2(.98,-.24)]
+	var rings := []
+	for i in cuts.size():
+		var cut: Array = cuts[i]
+		var forward: float = cut[5] if cut.size() > 5 else 0.0
+		var across: float = cut[6] if cut.size() > 6 else 0.0
+		var ring := {"at": [], "out": [], "colour": cut[3], "weights": cut[4]}
+		if cut.size() > 7:
+			ring.merge(cut[7])
+		var crease := 0.0
+		if kind == "sleeve":
+			# Alternate compression and release at the bent forearm;
+			# leave the wrist, shoulder and upper sleeve seams quiet.
+			crease = .055 if i == 3 or i == 6 else (-.055 if i == 4 or i == 7 else 0.0)
+		elif kind == "trouser":
+			crease = .075 if i == 1 or i == 3 else (-.045 if i == 2 else 0.0)
+		elif kind == "torso":
+			crease = .036 if i == 2 or i == 4 else (-.025 if i == 3 else 0.0)
+		elif kind == "coat":
+			crease = .055 if i == 1 else 0.0
+		for j in section.size():
+			var q: Vector2 = section[j]
+			# The side seam is stiffer than the panel; small asymmetry in
+			# the seam gives an angled fold. Preserve the front depth so
+			# buttons, eyes of pockets and straps still sit on the cloth.
+			var k := 1.0 + crease * (1.0 if j in [0,2,5,7,9,11] else -0.35)
+			var lift := crease * float(cut[1]) * (1.0 if j in [0,1,2,8,9,11] else -0.5)
+			ring.at.append(Vector3(across + q.x * cut[1] * k, cut[0] + lift, forward + q.y * cut[2] * k))
+			ring.out.append(Vector3(q.x * maxf(cut[2], 0.001), 0.0, q.y * maxf(cut[1], 0.001)).normalized())
+		rings.append(ring)
+	_bands(rings, xform)
+	if kind == "torso":
+		torso_rings = rings
+
+## Place a soft garment detail on the exact cut panels and skin weights.
+## Each row [ring index, left fraction, right fraction] traces the panel
+## between two corners. A shallow relief follows the bend of the cloth
+## instead of floating as a straight rectangular bar.
+func sewn_panel(rows: Array, colour: Color, relief := .002, behind := false) -> void:
+	if torso_rings.is_empty() or rows.size() < 2:
+		return
+	var start := _vertices.size()
+	for row: Array in rows:
+		var r: Dictionary = torso_rings[row[0]]
+		var left: Vector3 = r.at[3 if behind else 8]
+		var right: Vector3 = r.at[2 if behind else 9]
+		for x: float in [float(row[1]), float(row[2])]:
+			var p := left.lerp(right, x)
+			p.z += relief if behind else -relief
+			_corner(p, Vector3.BACK if behind else Vector3.FORWARD, colour, r.weights, Transform3D.IDENTITY)
+	for j in rows.size() - 1:
+		var k := start + j * 2
+		if behind:
+			_indices.append_array(PackedInt32Array([k, k+2, k+1, k+1, k+2, k+3]))
+		else:
+			_indices.append_array(PackedInt32Array([k, k+1, k+2, k+1, k+3, k+2]))
+	_tris(2 * (rows.size() - 1))
+
+
+## An outline with each corner cut off, `by` of the way along its sides.
+static func _worn(shape: Array, by := 0.25) -> Array:
+	var out := []
+	for i in shape.size():
+		var p: Vector2 = shape[i]
+		# Cut from a slightly larger shape, so nothing gets thinner.
+		out.append(p.lerp(shape[(i + shape.size() - 1) % shape.size()], by) * (1.0 + by * 0.25))
+		out.append(p.lerp(shape[(i + 1) % shape.size()], by) * (1.0 + by * 0.25))
+	return out
 
 
 ## `sculpt`, but every plane stands alone and can be painted.
@@ -290,12 +380,12 @@ func lock(root: Vector3, tip: Vector3, width: float, thick: float, out: Vector3,
 		[length * 0.3, width, thick, colour, weights, b.z * 0.7, b.x * 0.7],
 		[length * 0.7, width * 0.62, thick * 0.7, colour, end, b.z, b.x],
 		[length, 0.003, 0.003, colour, end, b.z * 0.2, b.x * 0.2],
-	], ring(4), xform)
+	], ring(8 if soft else 4), xform)
 
 
 ## A box whose planes can be painted.
 func slab(size: Vector3, at: Vector3, colour: Color, weights: Dictionary, turn := Vector3.ZERO) -> void:
-	facets([[-size.y / 2.0, size.x * 0.7071, size.z * 0.7071, colour, weights], [size.y / 2.0, size.x * 0.7071, size.z * 0.7071, colour, weights]], ring(4), _placed(at, turn))
+	facets([[-size.y / 2.0, size.x * 0.7071, size.z * 0.7071, colour, weights], [size.y / 2.0, size.x * 0.7071, size.z * 0.7071, colour, weights]], ring(4), _placed(at, turn), 0.12)
 
 
 ## One flat plane, facing forward until `turn` (degrees) swings it, laid
@@ -339,7 +429,84 @@ func skinned(skeleton: Skeleton3D, material: ShaderMaterial) -> MeshInstance3D:
 	return instance
 
 
+## An offline-authored head or hair mesh can enter the same rig as the rest
+## of the figure. Vertex colour carries a baked neutral occlusion factor;
+## the roster supplies the actual pigment. Authored normals are retained.
+func authored(data: Array, tint: Color, on: Dictionary, xform := Transform3D.IDENTITY, morph := {}, upper_on := {}, weights_at := Callable()) -> bool:
+	if data.is_empty():
+		return false
+	var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+	var start := _vertices.size()
+	for i in verts.size():
+		var shade := sqrt(clampf(colors[i].r, 0.0, 1.0)) if i < colors.size() else 1.0
+		var v := verts[i]
+		var weights: Dictionary = weights_at.call(v) if weights_at.is_valid() else on
+		if not upper_on.is_empty():
+			var t := smoothstep(0.10, 0.19, v.y)
+			weights = {}
+			for bone in on:
+				weights[bone] = float(on[bone]) * (1.0 - t)
+			for bone in upper_on:
+				weights[bone] = float(weights.get(bone, 0.0)) + float(upper_on[bone]) * t
+		if not morph.is_empty():
+			var lower := 1.0 - smoothstep(0.04, 0.12, v.y)
+			var jaw := float(morph.get("jaw", 1.0))
+			var cheek := float(morph.get("cheek", 1.0))
+			var chin := float(morph.get("chin", 1.0))
+			v.x *= lerpf(1.0, jaw, lower * 0.65)
+			v.x *= lerpf(1.0, cheek, maxf(0.0, 1.0 - absf(v.y - 0.085) / 0.045) * 0.30)
+			v.z -= 0.009 * (chin - 1.0) * lower
+			var tip := maxf(0.0, 1.0 - absf(v.x) / 0.024) * maxf(0.0, 1.0 - absf(v.y - 0.102) / 0.024)
+			if v.z < -0.075:
+				v.z -= 0.012 * (float(morph.get("nose", 1.0)) - 1.0) * tip
+		_corner(v, norms[i], tint * Color(shade, shade, shade, 1.0), weights, xform)
+		_authored_normals[start + i] = true
+	for i: int in indices:
+		_indices.append(start + i)
+	_tris(indices.size() / 3)
+	return true
+
+
+## Turns every corner to face the way the shape does there, taking in the
+## planes that meet it unless they turn sharply away.
+func _smooth() -> void:
+	var at := {}
+	var ways := PackedVector3Array()
+	ways.resize(_vertices.size())
+	for i in range(0, _indices.size(), 3):
+		var a := _indices[i]
+		var b := _indices[i + 1]
+		var c := _indices[i + 2]
+		var n := (_vertices[c] - _vertices[a]).cross(_vertices[b] - _vertices[a])
+		if n.length_squared() < 1e-14:
+			continue
+		for k: int in [a, b, c]:
+			ways[k] += n
+	for i in _vertices.size():
+		var key := Vector3i((_vertices[i] * 2000.0).round())
+		if at.has(key):
+			at[key].append(ways[i])
+		else:
+			at[key] = [ways[i]]
+	for i in _vertices.size():
+		if _authored_normals.has(i):
+			continue
+		var own := ways[i].normalized()
+		if own == Vector3.ZERO:
+			continue
+		var sum := Vector3.ZERO
+		for way: Vector3 in at[Vector3i((_vertices[i] * 2000.0).round())]:
+			if way.normalized().dot(own) > 0.73:
+				sum += way.normalized()
+		_normals[i] = sum.normalized()
+
+
 func mesh() -> ArrayMesh:
+	if soft:
+		_smooth()
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _vertices

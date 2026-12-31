@@ -35,7 +35,7 @@ class Arm extends Thermal:
 	var _halo: MeshInstance3D
 
 	func _ready() -> void:
-		title = "kitchen arm"
+		title = ["near", "far"][clampi(number - 1, 0, 1)] + " kitchen arm"
 		mass = 1.4
 		drift = 0.045
 		anchor = Vector3(0, 1.75, 0)
@@ -181,7 +181,7 @@ static func dininghall() -> Node3D:
 		trolley.colour = Color("5d6470")
 		trolley.position = home
 		room.add_child(trolley)
-		trolley.title = "tray trolley"
+		trolley.title = ["near", "far"][i] + " tray trolley"
 		var arm := Arm.new()
 		arm.number = i + 1
 		arm.trolley = trolley
@@ -209,6 +209,12 @@ static func dininghall() -> Node3D:
 		seen.served = true
 		Build.open_door(out)
 		return true)
+	# The hatch fills one flask a day, however often the room is built.
+	room.keep = func() -> Dictionary: return {"served": seen.served}
+	room.restore = func(was: Dictionary) -> void:
+		seen.served = bool(was.get("served", false))
+		if seen.served:
+			Build.open_door(out, true)
 	room.set_meta("open", func() -> bool: return seen.served)
 	room.spots = [
 		{"id": "hatch", "at": Vector3(12.4, 0, 0), "radius": 1.8, "prompt": "Ask at the hatch",

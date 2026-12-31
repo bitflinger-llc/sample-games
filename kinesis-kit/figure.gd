@@ -15,6 +15,7 @@ extends Node3D
 
 const Look := preload("res://layers/kinesis-kit/look.gd")
 const Body := preload("res://layers/kinesis-kit/body.gd")
+const Sculpted := preload("res://layers/kinesis-kit/sculpted.gd")
 
 enum B {HIPS, SPINE, CHEST, NECK, HEAD, ARM_A, FORE_A, HAND_A, ARM_B, FORE_B, HAND_B, THIGH_A, SHIN_A, FOOT_A, THIGH_B, SHIN_B, FOOT_B, LID_A, LID_B, BROW_A, BROW_B, EYE_A, EYE_B, TAIL, PACK}
 
@@ -144,6 +145,7 @@ func _bone(bone_name: String, parent: int, at: Vector3) -> void:
 
 
 func _ready() -> void:
+	add_to_group("figure")
 	var scores: Dictionary = colours.get("scores", {})
 	var mass := _lean(scores, "mass")
 	var made: Dictionary = colours.get("build", {}).duplicate()
@@ -195,7 +197,7 @@ func _ready() -> void:
 	var shoulder_y := chest_y + 0.2 * trunk
 	var neck_y := chest_y + 0.25 * trunk
 	var head_y := neck_y + 0.045 * neck
-	_head_size = float(made.get("head", 1.0)) * 1.16
+	_head_size = float(made.get("head", 1.0)) * 1.16 * ((1.06 if cut == "tall" else 1.04) if Look.story() else 1.0)
 	var top := head_y + 0.24 * _head_size * head_long
 	if tall <= 0.0:
 		tall = float(colours.get("tall", 1.66))
@@ -499,6 +501,8 @@ func _ready() -> void:
 	material.set_shader_parameter("marks", 1.0)
 	instance.material_override = material
 	instance.extra_cull_margin = 1.0
+	if Look.story():
+		instance.layers = 3
 	_skeleton.add_child(instance)
 	instance.skeleton = NodePath("..")
 	instance.skin = _skeleton.create_skin_from_rest_transforms()
@@ -513,6 +517,160 @@ func _ready() -> void:
 ## say is painted on them instead (`Body.mark`): trims, cuffs, stripes,
 ## pockets, zips, eyes under a brow, and most planes cut in two tones.
 ## Asked for with "mesh": "plain" in a student's colours.
+## Rest coordinates of the bespoke outfit match the current figure rig.
+## Per-vertex blend zones articulate fabric and skin, rather than rigid
+## primitive elbows/knees. The game still owns the original animation.
+func _vik_weights(group: String, v: Vector3, d: Dictionary) -> Dictionary:
+	var side := -1.0 if group.ends_with("_a") else 1.0
+	var arm: int = B.ARM_A if side < 0.0 else B.ARM_B
+	var fore := arm + 1
+	var hand := arm + 2
+	var thigh: int = B.THIGH_A if side < 0.0 else B.THIGH_B
+	var shin := thigh + 1
+	var foot := thigh + 2
+	var elbow: float = d.shoulder_y - 0.26 * d.reach
+	var knee: float = d.ankle + _leg
+	if group.begins_with("jacket"):
+		var hips_weight := 1.0 - smoothstep(d.hip_y + 0.03, d.spine_y + 0.03, v.y)
+		var chest_weight := smoothstep(d.spine_y, d.chest_y + 0.045, v.y) * (1.0 - hips_weight)
+		return {B.HIPS: hips_weight, B.SPINE: 1.0 - hips_weight - chest_weight, B.CHEST: chest_weight}
+	if group.begins_with("sleeve") or group.begins_with("stripe") or group.begins_with("cuff"):
+		var upper := smoothstep(elbow - 0.095, elbow + 0.085, v.y)
+		var shoulder := smoothstep(d.shoulder_y - 0.075, d.shoulder_y + 0.028, v.y) * upper * lerpf(0.48, 0.88, 1.0 - smoothstep(0.135, 0.245, absf(v.x)))
+		return {fore: 1.0 - upper, arm: upper - shoulder, B.CHEST: shoulder}
+	if group.begins_with("hand") or group.begins_with("wrap"):
+		return {hand: 1.0}
+	if group == "shorts":
+		var leg := B.THIGH_A if v.x < 0.0 else B.THIGH_B
+		var t := 1.0 - smoothstep(d.hip_y - 0.15, d.hip_y - 0.045, v.y)
+		return {B.HIPS: 1.0 - t * 0.65, leg: t * 0.65}
+	if group.begins_with("short") or group.begins_with("calf"):
+		var high := smoothstep(knee - 0.07, knee + 0.075, v.y)
+		var hips := smoothstep(d.hip_y - 0.16, d.hip_y - 0.02, v.y) * high * 0.98
+		# Both halves meet on a shared crotch seam. Its matching weights
+		# prevent the stitched fabric opening when the legs separate.
+		if group.begins_with("short"):
+			var other_thigh := B.THIGH_B if side < 0.0 else B.THIGH_A
+			var seam := (1.0 - smoothstep(0.0, 0.035, absf(v.x))) * smoothstep(0.67, 0.75, v.y) * (high - hips) * 0.5
+			return {shin: 1.0 - high, thigh: high - hips - seam, B.HIPS: hips, other_thigh: seam}
+		return {shin: 1.0 - high, thigh: high - hips, B.HIPS: hips}
+	var higher := smoothstep(0.10, 0.235, v.y)
+	return {foot: 1.0 - higher, shin: higher}
+
+
+func _vik_outfit(body: Body, d: Dictionary) -> bool:
+	var parts := Sculpted.vik_parts()
+	if parts.is_empty():
+		return false
+	var c: Dictionary = d.c
+	for part: Array in parts:
+		var group := str(part[0]).split(".")[0]
+		var pigment: Color = c.coat
+		body.tag = "jacket"
+		body.weave = 0.18
+		if group == "jacket_rib":
+			pigment = (c.coat as Color).darkened(0.24)
+		elif group == "jacket_stitch":
+			pigment = (c.coat as Color).darkened(0.17)
+		elif group == "jacket_button":
+			pigment = (c.coat as Color).lightened(0.22)
+		elif group.begins_with("sleeve") or group.begins_with("cuff"):
+			body.tag = "sleeves"
+			pigment = (c.trim as Color).darkened(0.06) if group.begins_with("sleevestitch") else ((c.trim as Color).lightened(0.09) if group.begins_with("sleeve") else (c.coat as Color).darkened(0.13))
+		elif group.begins_with("stripe"):
+			body.tag = "sleeves"
+			pigment = Color("d7c8bd")
+		elif group.begins_with("short"):
+			body.tag = "shorts"
+			pigment = (c.legs as Color).lightened(0.055 if group.begins_with("shorthem") else 0.025)
+			if group.begins_with("shortseam"):
+				pigment = (c.legs as Color).darkened(0.10)
+		elif group.begins_with("hand") or group.begins_with("calf"):
+			body.tag = "hands" if group.begins_with("hand") else "legs"
+			body.weave = 0.015
+			pigment = c.skin
+		elif group.begins_with("sock") or group.begins_with("wrap"):
+			body.tag = "trim"
+			pigment = Color("dcd0bd")
+		elif group.begins_with("boot") or group.begins_with("sole") or group.begins_with("lace"):
+			body.tag = "boots"
+			pigment = (c.shoe as Color).lightened(0.10) if group.begins_with("sole") else ((c.shoe as Color).lightened(0.045) if group.begins_with("lace") else c.shoe)
+		var weight := func(v: Vector3) -> Dictionary: return _vik_weights(group, v, d)
+		body.authored(part[1], pigment, {}, part[2], {}, {}, weight)
+	return true
+
+
+## Continuous cloth silhouette for the other seven students. The upper
+## cap is a raglan seam extending inside the chest, not a shoulder ball.
+## The elbow is a shaped bent fabric volume and the cuffs are physical rings.
+func _tailored_arm(body: Body, d: Dictionary, c: Dictionary, wear: Dictionary, side: float) -> void:
+	var arm: int = B.ARM_A if side < 0.0 else B.ARM_B
+	var fore := arm + 1
+	var hand := arm + 2
+	var sh: float = d.shoulder_y
+	var x: float = side * (float(d.shoulders) + 0.014)
+	var elbow: float = sh - 0.26 * float(d.reach)
+	var wrist: float = sh - 0.5 * float(d.reach)
+	var limb: float = d.limb
+	var fat: float = clampf(lerpf(1.0, limb * float(d.loose), 0.82), 0.78, 1.40)
+	var sleeve: Color = d.sleeve
+	var rib: Color = c.rib
+	var rolled: bool = d.roll == "both" or d.roll == ("a" if side < 0.0 else "b")
+	var short: bool = bool(wear.get("short", false))
+	var skin: Color = c.skin
+	var section := Body.ring(12)
+	body.weave = 0.14
+	var rows: Array = []
+	if rolled or short:
+		rows = [
+			[wrist, 0.031*limb, 0.031*limb, skin, {fore: 0.8, hand: 0.2}, 0.0, x],
+			[wrist+0.035, 0.038*limb, 0.039*limb, skin, {fore: 1.0}, -0.002, x],
+			[elbow-0.10, 0.044*limb, 0.047*limb, skin, {fore: 1.0}, -0.005, x+0.002*side],
+		]
+		if short:
+			rows += [
+				[elbow-0.03, 0.040*limb, 0.043*limb, skin, {fore: 0.75, arm: 0.25}, 0.002, x],
+				[elbow+0.018, 0.042*limb, 0.044*limb, skin, {fore: 0.25, arm: 0.75}, 0.008, x],
+				[elbow+0.059, 0.045*limb, 0.048*limb, skin, {arm: 1.0}, 0.004, x],
+				[elbow+0.061, 0.052*fat, 0.054*fat, rib, {arm: 1.0}, 0.004, x],
+				[elbow+0.081, 0.054*fat, 0.056*fat, sleeve, {arm: 1.0}, 0.005, x],
+			]
+		else:
+			rows += [
+				[elbow-0.093, 0.046*limb, 0.047*limb, skin, {fore: 1.0}, 0.0, x],
+				[elbow-0.090, 0.052*fat, 0.053*fat, rib, {fore: 1.0}, 0.0, x],
+				[elbow-0.066, 0.051*fat, 0.052*fat, sleeve, {fore: 0.9, arm: 0.1}, 0.003, x],
+			]
+	else:
+		var low := wrist - (0.018 if wear.get("cuff", false) else 0.0)
+		rows = [
+			[low, 0.041*fat, 0.039*fat, rib, {fore: 0.9, hand: 0.1}, 0.0, x],
+			[low+0.012, 0.047*fat, 0.045*fat, rib, {fore: 1.0}, 0.0, x],
+			[low+0.035, 0.045*fat, 0.043*fat, sleeve, {fore: 1.0}, 0.001, x],
+			[low+0.084, 0.049*fat, 0.050*fat, sleeve, {fore: 1.0}, -0.003, x+0.002*side],
+			[elbow-0.105, 0.053*fat, 0.054*fat, sleeve, {fore: 1.0}, -0.006, x+0.002*side],
+			[elbow-0.068, 0.048*fat, 0.052*fat, sleeve, {fore: 0.9, arm: 0.1}, -0.004, x],
+		]
+	if not short:
+		rows += [
+			[elbow-0.035, 0.050*fat, 0.053*fat, sleeve, {fore: 0.74, arm: 0.26}, 0.008, x],
+			[elbow+0.008, 0.046*fat, 0.050*fat, sleeve, {fore: 0.42, arm: 0.58}, 0.012, x],
+			[elbow+0.045, 0.053*fat, 0.057*fat, sleeve, {fore: 0.12, arm: 0.88}, 0.004, x-0.002*side],
+		]
+	rows += [
+		[elbow+0.095, 0.052*fat, 0.055*fat, sleeve, {arm: 1.0}, 0.0, x-0.005*side],
+		[sh-0.100, 0.054*fat, 0.058*fat, sleeve, {arm: 1.0}, -0.003, x-0.009*side],
+		[sh-0.055, 0.053*fat, 0.056*fat, sleeve, {arm: 0.90, B.CHEST: 0.10}, -0.002, x-0.018*side],
+		[sh-0.012, 0.049*fat, 0.048*fat, sleeve, {arm: 0.68, B.CHEST: 0.32}, 0.0, x-0.036*side],
+		[sh+0.022, 0.039*fat, 0.041*fat, sleeve, {arm: 0.35, B.CHEST: 0.65}, 0.0, x-0.061*side],
+		[sh+0.038, 0.022*fat, 0.029*fat, sleeve, {arm: 0.14, B.CHEST: 0.86}, 0.0, x-0.084*side],
+	]
+	# Sort by height for unusual body lengths, keeping geometry valid
+	# even where two crease rows overlap a slightly shorter upper arm.
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	body.tailored(rows, section, "sleeve")
+
+
 func _plain(body: Body, d: Dictionary) -> void:
 	var c: Dictionary = d.c
 	var wear: Dictionary = d.wear
@@ -544,178 +702,247 @@ func _plain(body: Body, d: Dictionary) -> void:
 	var rib: Color = c.rib
 	body.split = 0.09
 
-	var bottom := str(colours.get("bottom", "trousers"))
-	var bare := bottom != "trousers"
-	var pattern := str(colours.get("pattern", ""))
-	if str(wear.front) == "bib":
-		# Overalls are one cloth from ankle to chest, over a shirt.
-		c = c.duplicate()
-		c.legs = coat
-		c.cuff = coat.lightened(0.18)
-		coat = c.trim
-		rib = coat.darkened(0.3)
-		bottom = "trousers"
-		bare = false
-	body.tag = "legs"
-	for side in [-1.0, 1.0]:
-		var thigh: int = B.THIGH_A if side < 0.0 else B.THIGH_B
-		var shin := thigh + 1
-		var foot := thigh + 2
-		var x: float = side * hips * 0.55
-		var knee := ankle + _leg
+	var front: float = -float(d.chest) * loose * 0.924 - 0.016
+	var full_vik := body.soft and str(colours.get("id", "")) == "vik" and _vik_outfit(body, d)
+	if not full_vik:
+		var bottom := str(colours.get("bottom", "trousers"))
+		var bare := bottom != "trousers"
+		var pattern := str(colours.get("pattern", ""))
+		if str(wear.front) == "bib":
+			# Overalls are one cloth from ankle to chest, over a shirt.
+			c = c.duplicate()
+			c.legs = coat
+			c.cuff = coat.lightened(0.18)
+			coat = c.trim
+			rib = coat.darkened(0.3)
+			bottom = "trousers"
+			bare = false
 		body.tag = "legs"
-		var shin_cloth: Color = c.skin if bare else c.legs
-		var knee_cloth: Color = c.legs if bottom == "shorts" or not bare else c.skin
-		var turn_up := {"mark": 1, "other": c.shirt if bare else c.cuff, "more": Vector2((0.5 if side < 0.0 else 0.38) if bare else (0.16 if side < 0.0 else 0.1), 0)}
-		body.facets([
-			[0.12, (0.05 if bare else 0.062) * limb, (0.054 if bare else 0.066) * limb, shin_cloth, {shin: 1.0}, 0.004, x, turn_up],
-			[knee - 0.2 * legs, (0.058 if bare else 0.066) * limb, (0.066 if bare else 0.074) * limb, shin_cloth, {shin: 1.0}, 0.014, x],
-			[knee - 0.035, (0.05 if bare else 0.058) * limb, (0.054 if bare else 0.062) * limb, shin_cloth, {shin: 1.0}, -0.004, x + 0.004 * side],
-			[knee + 0.04, 0.066 * limb, 0.07 * limb, knee_cloth, {thigh: 1.0}, -0.012, x, {"mark": 1, "other": (c.legs as Color).lightened(0.14), "more": Vector2(0.12, 0)} if bottom == "shorts" else {}],
-			[hip_y - 0.1, 0.084 * limb, 0.09 * limb, c.legs, {thigh: 1.0}, -0.004, x],
-			[hip_y + 0.04, 0.058 * limb, 0.06 * limb, c.legs, {thigh: 0.5, B.HIPS: 0.5}, 0.0, x],
-		], five)
-		if side < 0.0 and bottom == "trousers":
-			body.patch(Vector2(0.1, 0.11), Vector3(x - 0.079 * limb, hip_y - 0.2, 0.0), (c.legs as Color).lightened(0.08), {thigh: 1.0}, 8, (c.legs as Color).lightened(0.16), Vector2(0.3, 0), Vector3(0, 90, 0))
-		body.tag = "boots"
-		body.space = Transform3D(Basis.from_scale(Vector3(d.feet, 1.0, d.feet)), Vector3(x - x * float(d.feet), 0, 0))
-		body.facets([[0.03, 0.064, 0.07, c.shoe, {foot: 1.0}, 0.012, x, {"mark": 8, "other": c.sole, "more": Vector2(0.22, 0)}], [0.19, 0.072, 0.076, c.shoe, {foot: 0.6, shin: 0.4}, 0.0, x + 0.004 * side]], five)
-		body.facets([[0.0, 0.074, 0.105, c.sole, {foot: 1.0}, -0.075, x], [0.028, 0.076, 0.108, c.shoe, {foot: 1.0}, -0.075, x], [0.082, 0.064, 0.084, c.shoe, {foot: 1.0}, -0.062, x, {"mark": 4, "other": (c.shoe as Color).lightened(0.2), "more": Vector2(3, 0)}], [0.108, 0.04, 0.03, c.shoe, {foot: 1.0}, -0.03, x]], four)
-		body.space = Transform3D.IDENTITY
-
-	body.tag = "torso"
-	var low: Color = c.legs if hem != "long" else coat
-	var mid: Color = c.shirt if hem == "crop" else coat
-	var yoke: Color = rib if wear.get("yoke", false) else coat
-	var room := loose if hem != "crop" else 1.0
-	var fill: float = float(d.chest) * loose
-	var trim_band := {"mark": 1, "other": c.belt if hem == "crop" else rib, "more": Vector2(0.2, 0)}
-	var collar_band := {"mark": 8, "other": rib, "more": Vector2(0.5, 0)} if str(wear.neck) == "round" else {}
-	var cloth_mark := {}
-	if pattern == "stripes":
-		cloth_mark = {"mark": 4, "other": coat.lightened(0.3), "more": Vector2(3, 0)}
-	elif pattern == "check":
-		cloth_mark = {"mark": 5, "other": coat.darkened(0.32), "more": Vector2(3, 3)}
-	elif pattern == "block":
-		cloth_mark = {"mark": 1, "other": c.trim, "more": Vector2(1.0, 0)}
-	var chest_mark := {"mark": 1, "other": c.trim, "more": Vector2(0.4, 0)} if wear.get("band", false) else cloth_mark
-	body.facets([
-		[hip_y - 0.07, hips * 0.8 * room, 0.085 * room, low, {B.HIPS: 1.0}],
-		[hip_y + 0.024, hips * 1.02 * room, 0.1 * room, low, {B.HIPS: 1.0}],
-		[hip_y + 0.03, hips * (1.17 if hem == "hip" else 1.05) * room, (0.12 if hem == "hip" else 0.106) * room, mid, {B.HIPS: 1.0}, -0.004, 0.0, trim_band],
-		[spine_y, waist * 1.1 * loose, (0.095 + belly) * loose, coat, {B.HIPS: 0.4, B.SPINE: 0.6}, -belly * 0.55, 0.004, cloth_mark],
-		[chest_y, lerpf(waist, shoulders, 0.62) * 1.05 * loose, fill + belly * 0.3, coat, {B.SPINE: 0.5, B.CHEST: 0.5}, -0.012, 0.0, chest_mark],
-		[shoulder_y - 0.05, shoulders * 0.93, fill * 0.98, yoke, {B.CHEST: 1.0}, -0.008],
-		[shoulder_y + 0.035, shoulders * 0.8, fill * 0.68, yoke, {B.CHEST: 1.0}, 0.01, 0.0, collar_band],
-		[neck_y + 0.012, 0.056, 0.052, yoke, {B.CHEST: 1.0}, 0.004],
-	], eight)
-	if hem == "long":
-		body.facets([[hip_y - 0.36, hips * 1.34, 0.165, coat, {B.HIPS: 1.0}, 0.0, 0.0, {"mark": 1, "other": rib, "more": Vector2(0.12, 0)}], [hip_y + 0.0, hips * 1.02 * room, 0.118 * room, coat, {B.HIPS: 1.0}]], eight)
-	if bottom == "skirt" and hem != "long":
-		body.facets([[hip_y - 0.3, hips * 1.5, 0.19, c.legs, {B.HIPS: 1.0}, 0.0, 0.0, {"mark": 5, "other": (c.trim as Color).darkened(0.35), "more": Vector2(2, 3)}], [hip_y + 0.02, hips * 1.04, 0.108, c.legs, {B.HIPS: 1.0}]], eight)
-	if wear.get("belt", false):
-		body.facets([[spine_y - 0.045, waist * 1.16 * loose, (0.102 + belly) * loose, c.belt, {B.HIPS: 0.5, B.SPINE: 0.5}, -belly * 0.5], [spine_y - 0.005, waist * 1.15 * loose, (0.1 + belly) * loose, c.belt, {B.HIPS: 0.5, B.SPINE: 0.5}, -belly * 0.55]], eight)
-		body.patch(Vector2(0.045, 0.045), Vector3(0.0, spine_y - 0.025, -(0.102 + belly * 1.5) * loose * 0.924 - 0.012), c.brass, {B.HIPS: 0.5, B.SPINE: 0.5}, 10, Color.BLACK, Vector2(0.25, 0))
-	var front := -fill * 0.924 - 0.016
-	var mid_y := (chest_y + shoulder_y) / 2.0
-	var on := {B.CHEST: 1.0}
-	var slope := Vector3(-6, 0, 0)
-	var belly_on := {B.HIPS: 0.4, B.SPINE: 0.6}
-	match str(wear.front):
-		"pouch":
-			body.patch(Vector2(0.17, 0.085), Vector3(0.0, spine_y + 0.005, -(0.095 + belly) * loose * 0.924 - 0.014), rib, belly_on, 8, coat.darkened(0.5), Vector2(0.14, 0), Vector3(4, 0, 0))
-			for side in [-1.0, 1.0]:
-				body.patch(Vector2(0.009, 0.1 + 0.02 * side), Vector3(0.028 * side, shoulder_y - 0.06 - 0.01 * side, front + 0.012), c.shirt, on, 0, Color.BLACK, Vector2.ZERO, Vector3(-14, 0, 3.0 * side))
-		"print":
-			body.patch(Vector2(0.09, 0.09), Vector3(0.006, mid_y - 0.01, front + 0.004), c.trim, on, 9 if int(_seed * 10.0) % 2 == 0 else 5, (c.trim as Color).darkened(0.4), Vector2(2, 2), slope + Vector3(0, 0, 0.0 if int(_seed * 10.0) % 2 == 0 else 45.0))
-		"placket":
-			body.patch(Vector2(0.03, 0.11), Vector3(0.0, shoulder_y - 0.05, front + 0.016), rib, on, 0, Color.BLACK, Vector2.ZERO, Vector3(-16, 0, 0))
-			for i in 2:
-				body.patch(Vector2(0.012, 0.012), Vector3(0.0, shoulder_y - 0.07 + i * 0.045, front + 0.012 + i * 0.012), c.shirt, on, 9, Color.BLACK, Vector2.ZERO, Vector3(-16, 0, 0))
-		"bib":
-			body.patch(Vector2(0.16, 0.17), Vector3(0.0, chest_y + 0.04, front + 0.002), c.legs, on, 8, (c.legs as Color).darkened(0.3), Vector2(0.1, 0), slope)
-			body.patch(Vector2(0.07, 0.05), Vector3(0.0, chest_y + 0.05, front - 0.002), (c.legs as Color).lightened(0.1), on, 8, (c.legs as Color).darkened(0.3), Vector2(0.25, 0), slope)
-			for side in [-1.0, 1.0]:
-				body.patch(Vector2(0.032, 0.14), Vector3(0.062 * side, shoulder_y - 0.03, front + 0.03), c.legs, on, 0, Color.BLACK, Vector2.ZERO, Vector3(-24, 0, -6.0 * side))
-				body.patch(Vector2(0.022, 0.022), Vector3(0.066 * side, chest_y + 0.105, front - 0.002), c.brass, on, 9, Color.BLACK, Vector2.ZERO, slope)
-		"zip":
-			body.patch(Vector2(0.016, shoulder_y - spine_y - 0.02), Vector3(0.004, mid_y - 0.03, front + 0.004), c.trim if d.neat else rib, on, 0, Color.BLACK, Vector2.ZERO, slope)
-			body.patch(Vector2(0.05, 0.07), Vector3(0.008, shoulder_y - 0.01, front + 0.014), c.shirt, on, 3, coat, Vector2.ZERO, Vector3(-28, 0, 0))
-		"buttons":
-			for i in 3:
-				body.patch(Vector2(0.026, 0.026), Vector3(0.004 * (i % 2), chest_y - 0.04 + i * 0.08, front + 0.002 + 0.004 * i), c.trim, on, 9, Color.BLACK, Vector2.ZERO, slope)
-		"lapels":
-			body.patch(Vector2(0.075, 0.2), Vector3(0, mid_y + 0.02, front + 0.006), c.shirt, on, 0, Color.BLACK, Vector2.ZERO, slope)
-			body.patch(Vector2(0.026, 0.18), Vector3(0.002, mid_y + 0.015, front + 0.003), c.trim, on, 4, (c.trim as Color).darkened(0.3), Vector2(5, 0), slope + Vector3(0, 0, 0.0 if d.neat else 8.0))
-			for side in [-1.0, 1.0]:
-				body.patch(Vector2(0.056, 0.25), Vector3(0.052 * side, mid_y + 0.005, front), rib, on, 0, Color.BLACK, Vector2.ZERO, slope + Vector3(0, 0, -14.0 * side))
-	if str(wear.front) in ["zip", "buttons", "lapels"]:
-		body.patch(Vector2(0.066, 0.06), Vector3(-shoulders * 0.5, mid_y + 0.0, front + 0.004), rib, on, 8, coat.darkened(0.5), Vector2(0.3, 0), slope + Vector3(0, -10, 3))
-	if hem != "crop" and str(wear.front) in ["zip", "buttons", "lapels", ""]:
 		for side in [-1.0, 1.0]:
-			body.patch(Vector2(0.08 - 0.012 * side, 0.03), Vector3(hips * 0.56 * room * side, hip_y + 0.12 + 0.014 * side, -0.1 * room - 0.012), rib, {B.HIPS: 0.5, B.SPINE: 0.5}, 0, Color.BLACK, Vector2.ZERO, Vector3(0, -22.0 * side, 5.0 + 4.0 * side))
-	elif hem == "crop":
-		body.patch(Vector2(0.05, 0.04), Vector3(0.01, hip_y + 0.05, -0.105 - 0.01), c.brass, {B.HIPS: 1.0}, 10, Color.BLACK, Vector2(0.25, 0))
-	if wear.get("yoke", false):
-		body.patch(Vector2(0.09, 0.09), Vector3(shoulders * 0.36, mid_y, back + 0.012), c.trim, on, 9, Color.BLACK, Vector2.ZERO, Vector3(0, 180, 0))
-	match str(wear.neck):
-		"up":
-			body.facets([[-0.03, 0.078, 0.07, rib, on], [0.06, 0.1, 0.088, rib, on]], Body.ring(6), Transform3D(Basis(Vector3.BACK, 0.0 if d.neat else 0.14), Vector3(0, neck_y, 0)))
-		"shirt":
+			var thigh: int = B.THIGH_A if side < 0.0 else B.THIGH_B
+			var shin := thigh + 1
+			var foot := thigh + 2
+			var x: float = side * hips * 0.55
+			var knee := ankle + _leg
+			body.tag = "legs"
+			var shin_cloth: Color = c.skin if bare else c.legs
+			var knee_cloth: Color = c.legs if bottom == "shorts" or not bare else c.skin
+			var turn_up := {"mark": 1, "other": c.shirt if bare else c.cuff, "more": Vector2((0.5 if side < 0.0 else 0.38) if bare else (0.16 if side < 0.0 else 0.1), 0)}
+			body.tailored([
+				[0.12, (0.05 if bare else 0.062) * limb, (0.054 if bare else 0.066) * limb, shin_cloth, {shin: 1.0}, 0.004, x, turn_up],
+				[knee - 0.2 * legs, (0.058 if bare else 0.066) * limb, (0.066 if bare else 0.074) * limb, shin_cloth, {shin: 1.0}, 0.014, x],
+				[knee - 0.035, (0.05 if bare else 0.058) * limb, (0.054 if bare else 0.062) * limb, shin_cloth, {shin: 1.0}, -0.004, x + 0.004 * side],
+				[knee + 0.04, 0.066 * limb, 0.07 * limb, knee_cloth, {thigh: 1.0}, -0.012, x, {"mark": 1, "other": (c.legs as Color).lightened(0.14), "more": Vector2(0.12, 0)} if bottom == "shorts" else {}],
+				[hip_y - 0.1, 0.084 * limb, 0.09 * limb, c.legs, {thigh: 1.0}, -0.004, x],
+				[hip_y + 0.04, 0.058 * limb, 0.06 * limb, c.legs, {thigh: 0.5, B.HIPS: 0.5}, 0.0, x],
+			], five, "skin" if bare else "trouser")
+			if side < 0.0 and bottom == "trousers":
+				body.patch(Vector2(0.1, 0.11), Vector3(x - 0.079 * limb, hip_y - 0.2, 0.0), (c.legs as Color).lightened(0.08), {thigh: 1.0}, 8, (c.legs as Color).lightened(0.16), Vector2(0.3, 0), Vector3(0, 90, 0))
+			body.tag = "boots"
+			body.space = Transform3D(Basis.from_scale(Vector3(d.feet, 1.0, d.feet)), Vector3(x - x * float(d.feet), 0, 0))
+			var boot_at := Transform3D(Basis.IDENTITY, Vector3(x, 0, 0))
+			if body.soft and body.authored(Sculpted.component("boot"), c.shoe, {foot: 1.0}, boot_at, {}, {shin: 0.4, foot: 0.6}):
+				body.authored(Sculpted.component("sole"), c.sole, {foot: 1.0}, boot_at)
+				body.authored(Sculpted.component("cuff"), (c.shoe as Color).lightened(0.16), {foot: 1.0}, boot_at, {}, {shin: 0.4, foot: 0.6})
+				body.authored(Sculpted.component("laces"), c.sole, {foot: 1.0}, boot_at)
+			else:
+				body.facets([[0.03, 0.064, 0.07, c.shoe, {foot: 1.0}, 0.012, x, {"mark": 8, "other": c.sole, "more": Vector2(0.22, 0)}], [0.19, 0.072, 0.076, c.shoe, {foot: 0.6, shin: 0.4}, 0.0, x + 0.004 * side]], five)
+				body.facets([[0.0, 0.074, 0.105, c.sole, {foot: 1.0}, -0.075, x], [0.028, 0.076, 0.108, c.shoe, {foot: 1.0}, -0.075, x], [0.082, 0.064, 0.084, c.shoe, {foot: 1.0}, -0.062, x, {"mark": 4, "other": (c.shoe as Color).lightened(0.2), "more": Vector2(3, 0)}], [0.108, 0.04, 0.03, c.shoe, {foot: 1.0}, -0.03, x]], four)
+			body.space = Transform3D.IDENTITY
+
+		body.tag = "torso"
+		var low: Color = c.legs if hem != "long" else coat
+		var mid: Color = c.shirt if hem == "crop" else coat
+		var yoke: Color = rib if wear.get("yoke", false) else coat
+		var room := loose if hem != "crop" else 1.0
+		var fill: float = float(d.chest) * loose
+		var trim_band := {"mark": 1, "other": c.belt if hem == "crop" else rib, "more": Vector2(0.2, 0)}
+		var collar_band := {"mark": 8, "other": rib, "more": Vector2(0.5, 0)} if str(wear.neck) == "round" else {}
+		var cloth_mark := {}
+		if pattern == "stripes":
+			cloth_mark = {"mark": 4, "other": coat.lightened(0.3), "more": Vector2(3, 0)}
+		elif pattern == "check":
+			cloth_mark = {"mark": 5, "other": coat.darkened(0.32), "more": Vector2(3, 3)}
+		elif pattern == "block":
+			cloth_mark = {"mark": 1, "other": c.trim, "more": Vector2(1.0, 0)}
+		var chest_mark := {"mark": 1, "other": c.trim, "more": Vector2(0.4, 0)} if wear.get("band", false) else cloth_mark
+		var torso_cuts := [
+			[hip_y - 0.07, hips * 0.8 * room, 0.085 * room, low, {B.HIPS: 1.0}],
+			[hip_y + 0.024, hips * 1.02 * room, 0.1 * room, low, {B.HIPS: 1.0}],
+			[hip_y + 0.03, hips * (1.17 if hem == "hip" else 1.05) * room, (0.12 if hem == "hip" else 0.106) * room, mid, {B.HIPS: 1.0}, -0.004, 0.0, trim_band],
+			[spine_y, waist * 1.1 * loose, (0.095 + belly) * loose, coat, {B.HIPS: 0.4, B.SPINE: 0.6}, -belly * 0.55, 0.004, cloth_mark],
+			[chest_y, lerpf(waist, shoulders, 0.62) * 1.05 * loose, fill + belly * 0.3, coat, {B.SPINE: 0.5, B.CHEST: 0.5}, -0.012, 0.0, chest_mark],
+			[shoulder_y - 0.05, shoulders * 0.93, fill * 0.98, yoke, {B.CHEST: 1.0}, -0.008],
+			[shoulder_y + 0.035, shoulders * 0.8, fill * 0.68, yoke, {B.CHEST: 1.0}, 0.01, 0.0, collar_band],
+			[neck_y + 0.012, 0.056, 0.052, yoke, {B.CHEST: 1.0}, 0.004],
+		]
+		if body.soft and hem == "long":
+			# One continuous coat/sweater from hem to shoulder. The old
+			# separate cone intersected the thighs and left a visible
+			# seam across the waist. A sweater ends at the upper thigh;
+			# a coat has a flared angular skirt and room for the stride.
+			var sweater: bool = str(wear.front) == ""
+			var hem_y := hip_y - (0.21 if sweater else 0.36)
+			var flare := 1.43 if sweater else 1.58
+			var depth := 0.19 if sweater else 0.24
+			var long_cuts := [
+				[hem_y, hips * flare * room, depth * room, rib, {B.HIPS: 1.0}],
+				[hem_y + 0.022, hips * flare * room, depth * room, coat, {B.HIPS: 1.0}, 0.0, 0.0, cloth_mark],
+				[lerpf(hem_y, hip_y + 0.03, 0.52), hips * (flare - 0.09) * room, (depth - 0.025) * room, coat, {B.HIPS: 1.0}, 0.0, 0.0, cloth_mark],
+				[hip_y + 0.03, hips * 1.28 * room, 0.158 * room, coat, {B.HIPS: 1.0}, 0.0, 0.0, cloth_mark],
+			]
+			torso_cuts = long_cuts + torso_cuts.slice(3)
+		body.tailored(torso_cuts, eight, "torso")
+		if body.soft and hem == "hip":
+			body.tailored([[hip_y + 0.016, hips * 1.15 * room, 0.121 * room, rib, {B.HIPS: 1.0}], [hip_y + 0.043, hips * 1.17 * room, 0.123 * room, coat.lightened(0.07), {B.HIPS: 1.0}]], eight, "trim")
+		if hem == "long" and not body.soft:
+			body.facets([[hip_y - 0.36, hips * 1.34, 0.165, coat, {B.HIPS: 1.0}, 0.0, 0.0, {"mark": 1, "other": rib, "more": Vector2(0.12, 0)}], [hip_y + 0.0, hips * 1.02 * room, 0.118 * room, coat, {B.HIPS: 1.0}]], eight)
+
+		if bottom == "skirt" and hem != "long":
+			body.tailored([[hip_y - 0.3, hips * 1.5, 0.19, c.legs, {B.HIPS: 1.0}, 0.0, 0.0, {"mark": 5, "other": (c.trim as Color).darkened(0.35), "more": Vector2(2, 3)}], [hip_y + 0.02, hips * 1.04, 0.108, c.legs, {B.HIPS: 1.0}]], eight, "coat")
+		if wear.get("belt", false):
+			body.facets([[spine_y - 0.045, waist * 1.16 * loose, (0.102 + belly) * loose, c.belt, {B.HIPS: 0.5, B.SPINE: 0.5}, -belly * 0.5], [spine_y - 0.005, waist * 1.15 * loose, (0.1 + belly) * loose, c.belt, {B.HIPS: 0.5, B.SPINE: 0.5}, -belly * 0.55]], eight)
+			body.patch(Vector2(0.045, 0.045), Vector3(0.0, spine_y - 0.025, -(0.102 + belly * 1.5) * loose * 0.924 - 0.012), c.brass, {B.HIPS: 0.5, B.SPINE: 0.5}, 10, Color.BLACK, Vector2(0.25, 0))
+		front = -fill * 0.924 - 0.016 - (0.012 if body.soft else 0.0)
+		var mid_y := (chest_y + shoulder_y) / 2.0
+		var on := {B.CHEST: 1.0}
+		var slope := Vector3(-6, 0, 0)
+		var belly_on := {B.HIPS: 0.4, B.SPINE: 0.6}
+		match str(wear.front):
+			"pouch":
+				if body.soft:
+					var pocket_at := Vector3(0.0, spine_y + 0.005, -(0.095 + belly) * loose * 0.91 - 0.007)
+					body.slab(Vector3(0.19, 0.095, 0.025), pocket_at, coat.darkened(0.10), belly_on, Vector3(4, 0, 0))
+					for side in [-1.0, 1.0]:
+						body.slab(Vector3(0.014, 0.066, 0.009), pocket_at + Vector3(side * 0.077, 0.004, -0.014), rib, belly_on, Vector3(4, 0, side * 28))
+				else:
+					body.patch(Vector2(0.17, 0.085), Vector3(0.0, spine_y + 0.005, -(0.095 + belly) * loose * 0.924 - 0.014), rib, belly_on, 8, coat.darkened(0.5), Vector2(0.14, 0), Vector3(4, 0, 0))
+				for side in [-1.0, 1.0]:
+					body.patch(Vector2(0.009, 0.1 + 0.02 * side), Vector3(0.028 * side, shoulder_y - 0.06 - 0.01 * side, front + 0.012), c.shirt, on, 0, Color.BLACK, Vector2.ZERO, Vector3(-14, 0, 3.0 * side))
+			"print":
+				body.patch(Vector2(0.09, 0.09), Vector3(0.006, mid_y - 0.01, front + 0.004), c.trim, on, 9 if int(_seed * 10.0) % 2 == 0 else 5, (c.trim as Color).darkened(0.4), Vector2(2, 2), slope + Vector3(0, 0, 0.0 if int(_seed * 10.0) % 2 == 0 else 45.0))
+			"placket":
+				body.patch(Vector2(0.03, 0.11), Vector3(0.0, shoulder_y - 0.05, front + 0.016), rib, on, 0, Color.BLACK, Vector2.ZERO, Vector3(-16, 0, 0))
+				for i in 2:
+					body.patch(Vector2(0.012, 0.012), Vector3(0.0, shoulder_y - 0.07 + i * 0.045, front + 0.012 + i * 0.012), c.shirt, on, 9, Color.BLACK, Vector2.ZERO, Vector3(-16, 0, 0))
+			"bib":
+				if body.soft and not body.torso_rings.is_empty():
+					var n: int = body.torso_rings.size()
+					# Sew the overall front, pocket and both straps to the
+					# exact fabric surface. The satchel stays above them.
+					body.sewn_panel([[n-6,.06,.94],[n-5,.05,.95],[n-4,.07,.93]], c.legs, .003)
+					body.sewn_panel([[n-5,.29,.71],[n-4,.30,.70]], (c.legs as Color).lightened(.13), .006)
+					body.sewn_panel([[n-4,.09,.25],[n-3,.09,.25],[n-2,.08,.26],[n-1,.02,.29]], c.legs, .005)
+					body.sewn_panel([[n-4,.75,.91],[n-3,.75,.91],[n-2,.74,.92],[n-1,.71,.98]], c.legs, .005)
+				else:
+					body.patch(Vector2(0.16, 0.17), Vector3(0.0, chest_y + 0.04, front + 0.002), c.legs, on, 8, (c.legs as Color).darkened(0.3), Vector2(0.1, 0), slope)
+					body.patch(Vector2(0.07, 0.05), Vector3(0.0, chest_y + 0.05, front - 0.002), (c.legs as Color).lightened(0.1), on, 8, (c.legs as Color).darkened(0.3), Vector2(0.25, 0), slope)
+					for side in [-1.0, 1.0]:
+						body.patch(Vector2(0.032, 0.14), Vector3(0.062 * side, shoulder_y - 0.03, front + 0.03), c.legs, on, 0, Color.BLACK, Vector2.ZERO, Vector3(-24, 0, -6.0 * side))
+						body.patch(Vector2(0.022, 0.022), Vector3(0.066 * side, chest_y + 0.105, front - 0.002), c.brass, on, 9, Color.BLACK, Vector2.ZERO, slope)
+			"zip":
+				if body.soft and not body.torso_rings.is_empty():
+					var zip_rows := []
+					for i in range(2, body.torso_rings.size()-1):
+						zip_rows.append([i, .45, .55])
+					body.sewn_panel(zip_rows, c.trim if d.neat else rib, .004)
+					var seam_rows := []
+					for r in zip_rows:
+						seam_rows.append([r[0], .49, .51])
+					body.sewn_panel(seam_rows, (c.trim as Color).darkened(.18), .005)
+				else:
+					body.patch(Vector2(0.016, shoulder_y - spine_y - 0.02), Vector3(0.004, mid_y - 0.03, front + 0.004), c.trim if d.neat else rib, on, 0, Color.BLACK, Vector2.ZERO, slope)
+					body.patch(Vector2(0.05, 0.07), Vector3(0.008, shoulder_y - 0.01, front + 0.014), c.shirt, on, 3, coat, Vector2.ZERO, Vector3(-28, 0, 0))
+			"buttons":
+				for i in 3:
+					if body.soft:
+						body.plate(Vector2(0.011, 0.011), Vector3(0.004 * (i % 2), chest_y - 0.04 + i * 0.08, front + 0.009 + 0.004 * i), c.trim,  on, 8, 0.0, 0.008)
+					else:
+						body.patch(Vector2(0.026, 0.026), Vector3(0.004 * (i % 2), chest_y - 0.04 + i * 0.08, front + 0.002 + 0.004 * i), c.trim, on, 9, Color.BLACK, Vector2.ZERO, slope)
+			"lapels":
+				if body.soft and not body.torso_rings.is_empty():
+					var n: int = body.torso_rings.size()
+					var shirt := [[n-5,.43,.57],[n-4,.29,.71],[n-3,.25,.75],[n-2,.24,.76],[n-1,.12,.88]]
+					body.sewn_panel(shirt, c.shirt, .003)
+					body.sewn_panel([[n-5,.48,.52],[n-4,.44,.56],[n-3,.44,.56],[n-2,.44,.56],[n-1,.35,.65]], c.trim, .005)
+					body.sewn_panel([[n-5,.42,.45],[n-4,.20,.41],[n-3,.12,.37],[n-2,.10,.38],[n-1,.0,.28]], rib, .006)
+					body.sewn_panel([[n-5,.55,.58],[n-4,.59,.80],[n-3,.63,.88],[n-2,.62,.90],[n-1,.72,1.0]], rib, .006)
+				else:
+					body.patch(Vector2(0.075, 0.2), Vector3(0, mid_y + 0.02, front + 0.006), c.shirt, on, 0, Color.BLACK, Vector2.ZERO, slope)
+					body.patch(Vector2(0.026, 0.18), Vector3(0.002, mid_y + 0.015, front + 0.003), c.trim, on, 4, (c.trim as Color).darkened(0.3), Vector2(5, 0), slope + Vector3(0, 0, 0.0 if d.neat else 8.0))
+					for side in [-1.0, 1.0]:
+						body.patch(Vector2(0.056, 0.25), Vector3(0.052 * side, mid_y + 0.005, front), rib, on, 0, Color.BLACK, Vector2.ZERO, slope + Vector3(0, 0, -14.0 * side))
+		if str(wear.front) in ["zip", "buttons", "lapels"]:
+			body.patch(Vector2(0.066, 0.06), Vector3(-shoulders * 0.5, mid_y + 0.0, front + 0.004), rib, on, 8, coat.darkened(0.5), Vector2(0.3, 0), slope + Vector3(0, -10, 3))
+		if hem != "crop" and str(wear.front) in ["zip", "buttons", "lapels", ""]:
 			for side in [-1.0, 1.0]:
-				body.slab(Vector3(0.062, 0.018, 0.05), Vector3(0.038 * side, neck_y + 0.012, -0.046), c.shirt, on, Vector3(14, 0, -24.0 * side))
-		"hood":
-			# A hood lies in folds behind the neck, a little to one side.
-			body.facets([[neck_y - 0.13, 0.06, 0.03, coat, on, back + 0.0, 0.01], [neck_y - 0.03, 0.11, 0.06, coat, on, back + 0.01, 0.012], [neck_y + 0.04, 0.1, 0.07, rib, on, back - 0.035, 0.008], [neck_y + 0.062, 0.06, 0.04, rib, on, back - 0.05, 0.004]], Body.ring(6))
-			body.facets([[neck_y - 0.02, 0.08, 0.072, coat, on], [neck_y + 0.03, 0.074, 0.07, coat, on, 0.006]], Body.ring(6))
+				body.patch(Vector2(0.08 - 0.012 * side, 0.03), Vector3(hips * 0.56 * room * side, hip_y + 0.12 + 0.014 * side, -0.1 * room - 0.012), rib, {B.HIPS: 0.5, B.SPINE: 0.5}, 0, Color.BLACK, Vector2.ZERO, Vector3(0, -22.0 * side, 5.0 + 4.0 * side))
+		elif hem == "crop":
+			body.patch(Vector2(0.05, 0.04), Vector3(0.01, hip_y + 0.05, -0.105 - 0.01), c.brass, {B.HIPS: 1.0}, 10, Color.BLACK, Vector2(0.25, 0))
+		if wear.get("yoke", false):
+			body.patch(Vector2(0.09, 0.09), Vector3(shoulders * 0.36, mid_y, back + 0.012), c.trim, on, 9, Color.BLACK, Vector2.ZERO, Vector3(0, 180, 0))
+		match str(wear.neck):
+			"up":
+				body.facets([[-0.03, 0.078, 0.07, rib, on], [0.06, 0.1, 0.088, rib, on]], Body.ring(6), Transform3D(Basis(Vector3.BACK, 0.0 if d.neat else 0.14), Vector3(0, neck_y, 0)))
+			"shirt":
+				for side in [-1.0, 1.0]:
+					body.slab(Vector3(0.062, 0.018, 0.05), Vector3(0.038 * side, neck_y + 0.012, -0.046), c.shirt, on, Vector3(14, 0, -24.0 * side))
+			"hood":
+				# A hood lies in folds behind the neck, a little to one side.
+				body.facets([[neck_y - 0.13, 0.06, 0.03, coat, on, back + 0.0, 0.01], [neck_y - 0.03, 0.11, 0.06, coat, on, back + 0.01, 0.012], [neck_y + 0.04, 0.1, 0.07, rib, on, back - 0.035, 0.008], [neck_y + 0.062, 0.06, 0.04, rib, on, back - 0.05, 0.004]], Body.ring(6))
+				body.facets([[neck_y - 0.02, 0.08, 0.072, coat, on], [neck_y + 0.03, 0.074, 0.07, coat, on, 0.006]], Body.ring(6))
 
-	for side in [-1.0, 1.0]:
-		body.tag = "arms"
-		var arm: int = B.ARM_A if side < 0.0 else B.ARM_B
-		var fore := arm + 1
-		var hand := arm + 2
-		var x: float = side * (shoulders + 0.014)
-		var elbow: float = shoulder_y - 0.26 * float(d.reach)
-		var wrist: float = shoulder_y - 0.5 * float(d.reach)
-		var fat := limb * loose
-		var rolled: bool = d.roll == "both" or d.roll == ("a" if side < 0.0 else "b")
-		var cuff := {"mark": 1, "other": rib, "more": Vector2(0.3 if rolled else 0.2, 0)}
-		var lower: Array = [[wrist - (0.04 if wear.get("cuff", false) else 0.0), 0.043 * fat, 0.043 * fat, sleeve, {fore: 1.0}, 0.0, x, cuff], [elbow - 0.1, 0.052 * fat, 0.052 * fat, sleeve, {fore: 1.0}, -0.004, x]]
-		if rolled:
-			lower = [[wrist, 0.035 * limb, 0.03 * limb, c.skin, {fore: 1.0}, 0.0, x], [elbow - 0.1, 0.046 * limb, 0.044 * limb, c.skin, {fore: 1.0}, 0.0, x], [elbow - 0.095, 0.054 * fat, 0.054 * fat, sleeve, {fore: 1.0}, 0.0, x, cuff]]
-		if wear.get("short", false):
-			body.facets([
-				[wrist, 0.035 * limb, 0.03 * limb, c.skin, {fore: 1.0}, 0.0, x], [elbow - 0.1, 0.046 * limb, 0.044 * limb, c.skin, {fore: 1.0}, 0.0, x],
-				[elbow, 0.04 * limb, 0.043 * limb, c.skin, {fore: 0.5, arm: 0.5}, 0.012, x], [elbow + 0.07, 0.044 * limb, 0.046 * limb, c.skin, {arm: 1.0}, 0.0, x],
-				[elbow + 0.072, 0.058 * fat, 0.06 * fat, sleeve, {arm: 1.0}, 0.0, x, {"mark": 1, "other": rib, "more": Vector2(0.22, 0)}],
-				[shoulder_y - 0.05, 0.057 * fat, 0.061 * fat, sleeve, {arm: 1.0}, 0.0, x + 0.004 * side],
-				[shoulder_y + 0.03, 0.03 * fat, 0.038 * fat, sleeve, {arm: 0.6, B.CHEST: 0.4}, 0.0, x - 0.03 * side],
-			], five)
-			lower = []
-		var stripes := {"mark": 4, "other": c.shirt, "more": Vector2(4, 0)} if str(colours.get("wear", "")) == "varsity" and side > 0.0 else {}
-		if not lower.is_empty():
-			body.facets(lower + [
-			[elbow, 0.045 * fat, 0.048 * fat, sleeve, {fore: 0.5, arm: 0.5}, 0.014, x],
-			[elbow + 0.08, 0.052 * fat, 0.054 * fat, sleeve, {arm: 1.0}, 0.0, x - 0.004 * side, stripes],
-			[shoulder_y - 0.05, 0.056 * fat, 0.06 * fat, sleeve, {arm: 1.0}, 0.0, x + 0.004 * side],
-			[shoulder_y + 0.03, 0.03 * fat, 0.038 * fat, sleeve, {arm: 0.6, B.CHEST: 0.4}, 0.0, x - 0.03 * side],
-		], five)
-		body.tag = "hands"
-		body.weave = 0.15
-		var turned := Transform3D(Basis(Vector3.UP, 0.45 * side), Vector3(x, 0, 0))
-		var wrap := {"mark": 8, "other": c.shirt, "more": Vector2(0.6, 0)} if extra == "wraps" and side > 0.0 else {}
-		body.facets([
-			[wrist - 0.16 * grip, 0.013 * grip, 0.026 * grip, c.skin, {hand: 1.0}, -0.022 * grip],
-			[wrist - 0.1 * grip, 0.024 * grip, 0.042 * grip, c.skin, {hand: 1.0}, -0.006 * grip],
-			[wrist - 0.035 * grip, 0.027 * grip, 0.04 * grip, c.skin, {hand: 1.0}, 0.0, 0.0, wrap],
-			[wrist + 0.012, 0.027 * grip, 0.03 * grip, c.skin, {hand: 1.0}],
-		], four, turned)
-		body.slab(Vector3(0.02, 0.05, 0.022) * grip, turned * Vector3(0, wrist - 0.065 * grip, -0.042 * grip), c.skin, {hand: 1.0}, Vector3(-12, 0, 0))
-		if extra == "bangles" and side < 0.0:
-			body.facets([[wrist + 0.03, 0.06, 0.06, c.brass, {fore: 1.0}, 0.0, x, {"mark": 4, "other": (c.brass as Color).darkened(0.4), "more": Vector2(3, 0)}], [wrist + 0.08, 0.062, 0.062, c.brass, {fore: 1.0}, 0.0, x]], five)
-
+		for side in [-1.0, 1.0]:
+			body.tag = "arms"
+			var arm: int = B.ARM_A if side < 0.0 else B.ARM_B
+			var fore := arm + 1
+			var hand := arm + 2
+			var x: float = side * (shoulders + 0.014)
+			var elbow: float = shoulder_y - 0.26 * float(d.reach)
+			var wrist: float = shoulder_y - 0.5 * float(d.reach)
+			var fat := limb * loose
+			var rolled: bool = d.roll == "both" or d.roll == ("a" if side < 0.0 else "b")
+			var cuff := {"mark": 1, "other": rib, "more": Vector2(0.3 if rolled else 0.2, 0)}
+			if body.soft:
+				_tailored_arm(body, d, c, wear, side)
+			else:
+				var lower: Array = [[wrist - (0.04 if wear.get("cuff", false) else 0.0), 0.043 * fat, 0.043 * fat, sleeve, {fore: 1.0}, 0.0, x, cuff], [elbow - 0.1, 0.052 * fat, 0.052 * fat, sleeve, {fore: 1.0}, -0.004, x]]
+				if rolled:
+					lower = [[wrist, 0.035 * limb, 0.03 * limb, c.skin, {fore: 1.0}, 0.0, x], [elbow - 0.1, 0.046 * limb, 0.044 * limb, c.skin, {fore: 1.0}, 0.0, x], [elbow - 0.095, 0.054 * fat, 0.054 * fat, sleeve, {fore: 1.0}, 0.0, x, cuff]]
+				if wear.get("short", false):
+					body.facets([
+						[wrist, 0.035 * limb, 0.03 * limb, c.skin, {fore: 1.0}, 0.0, x], [elbow - 0.1, 0.046 * limb, 0.044 * limb, c.skin, {fore: 1.0}, 0.0, x],
+						[elbow, 0.04 * limb, 0.043 * limb, c.skin, {fore: 0.5, arm: 0.5}, 0.012, x], [elbow + 0.07, 0.044 * limb, 0.046 * limb, c.skin, {arm: 1.0}, 0.0, x],
+						[elbow + 0.072, 0.058 * fat, 0.06 * fat, sleeve, {arm: 1.0}, 0.0, x, {"mark": 1, "other": rib, "more": Vector2(0.22, 0)}],
+						[shoulder_y - 0.05, 0.057 * fat, 0.061 * fat, sleeve, {arm: 1.0}, 0.0, x + 0.004 * side],
+						[shoulder_y + 0.03, 0.03 * fat, 0.038 * fat, sleeve, {arm: 0.6, B.CHEST: 0.4}, 0.0, x - 0.03 * side],
+					], five)
+					lower = []
+				var stripes := {"mark": 4, "other": c.shirt, "more": Vector2(4, 0)} if str(colours.get("wear", "")) == "varsity" and side > 0.0 else {}
+				if not lower.is_empty():
+					body.facets(lower + [
+					[elbow, 0.045 * fat, 0.048 * fat, sleeve, {fore: 0.5, arm: 0.5}, 0.014, x],
+					[elbow + 0.08, 0.052 * fat, 0.054 * fat, sleeve, {arm: 1.0}, 0.0, x - 0.004 * side, stripes],
+					[shoulder_y - 0.05, 0.056 * fat, 0.06 * fat, sleeve, {arm: 1.0}, 0.0, x + 0.004 * side],
+					[shoulder_y + 0.03, 0.03 * fat, 0.038 * fat, sleeve, {arm: 0.6, B.CHEST: 0.4}, 0.0, x - 0.03 * side],
+				], five)
+			body.tag = "hands"
+			body.weave = 0.045 if body.soft else 0.15
+			var turned := Transform3D(Basis(Vector3.UP, 0.45 * side), Vector3(x, 0, 0))
+			var wrap := {"mark": 8, "other": c.shirt, "more": Vector2(0.6, 0)} if extra == "wraps" and side > 0.0 else {}
+			var hand_at := turned * Transform3D(Basis.from_scale(Vector3.ONE * grip * (0.90 if body.soft else 1.0)), Vector3(0, wrist, 0))
+			if not (body.soft and wrap.is_empty() and body.authored(Sculpted.component("hand"), c.skin, {hand: 1.0}, hand_at)):
+				body.facets([
+					[wrist - 0.16 * grip, 0.013 * grip, 0.026 * grip, c.skin, {hand: 1.0}, -0.022 * grip],
+					[wrist - 0.1 * grip, 0.024 * grip, 0.042 * grip, c.skin, {hand: 1.0}, -0.006 * grip],
+					[wrist - 0.035 * grip, 0.027 * grip, 0.04 * grip, c.skin, {hand: 1.0}, 0.0, 0.0, wrap],
+					[wrist + 0.012, 0.027 * grip, 0.03 * grip, c.skin, {hand: 1.0}],
+				], four, turned)
+				body.slab(Vector3(0.02, 0.05, 0.022) * grip, turned * Vector3(0, wrist - 0.065 * grip, -0.042 * grip), c.skin, {hand: 1.0}, Vector3(-12, 0, 0))
+			if extra == "bangles" and side < 0.0:
+				body.facets([[wrist + 0.03, 0.06, 0.06, c.brass, {fore: 1.0}, 0.0, x, {"mark": 4, "other": (c.brass as Color).darkened(0.4), "more": Vector2(3, 0)}], [wrist + 0.08, 0.062, 0.062, c.brass, {fore: 1.0}, 0.0, x]], five)
 	body.tag = "head"
-	body.weave = 0.15
+	body.weave = 0.025 if full_vik else 0.15
 	var wide: float = d.neck_wide
 	body.facets([[neck_y - 0.03, 0.048 * sqrt(limb) * wide, 0.052 * sqrt(limb), c.skin, {B.CHEST: 1.0}], [head_y + 0.05, 0.045 * wide, 0.05, c.skin, {B.NECK: 0.5, B.HEAD: 0.5}, 0.008]], Body.ring(6))
 	body.space = d.head
@@ -748,53 +975,72 @@ func _plain(body: Body, d: Dictionary) -> void:
 			Vector2(-w * 0.8, lerpf(f, b, 0.12)), Vector2(-bridge, r[3] - out), Vector2(0, r[2] - out), Vector2(bridge, r[3] - out), Vector2(w * 0.8, lerpf(f, b, 0.12)),
 		], c.skin, skull])
 	body.split = 0.06
-	body.carve(rows)
+	var sculpted_head: bool = body.soft and cut in ["crop", "puffs", "braid", "tail", "flop", "part", "tall", "long"] and body.authored(Sculpted.student_part("skin"), c.skin, skull, Transform3D.IDENTITY, made)
+	if not sculpted_head:
+		body.carve(rows)
+
 	body.split = 0.09
 	for side in [-1.0, 1.0]:
-		body.slab(Vector3(0.014, 0.044, 0.026) * ears, Vector3((0.072 + 0.006 * ears) * side, 0.118, 0.012), c.skin, skull, Vector3(0, 16.0 * side, -6.0 * side))
+		if not sculpted_head:
+			body.slab(Vector3(0.014, 0.044, 0.026) * ears, Vector3((0.072 + 0.006 * ears) * side, 0.118, 0.012), c.skin, skull, Vector3(0, 16.0 * side, -6.0 * side))
 		# An eye is paint on one plane: a white, an iris, a lid and a brow.
 		var eye: int = B.EYE_A if side < 0.0 else B.EYE_B
 		var open := 1.0 + _lean(colours.get("scores", {}), "read") * 0.2
 		body.patch(Vector2(0.046, 0.05 * open) * float(d.dot), Vector3(0.036 * float(d.gap) * side, 0.137, -0.0935), c.skin, {eye: 1.0}, 7, (c.eye as Color).darkened(0.45), Vector2(float(_manner.brow) * -0.5 * side, float(_manner.lid)), Vector3(-4, -22.0 * side, 0))
 	body.tag = "hair"
-	body.weave = 0.45
+	body.weave = 0.065 if sculpted_head else 0.45
 	var thatch: float = d.thatch
 	body.space = d.head * Transform3D(Basis.IDENTITY, Vector3(0, 0.15, 0.01)) * Transform3D(Basis.from_scale(Vector3(0.84, 1.0, 1.0) * thatch), Vector3.ZERO) * Transform3D(Basis.IDENTITY, Vector3(0, -0.15, -0.01))
-	var hair: Color = c.hair
+	var hair: Color = (c.hair as Color).lerp(Color("c28e4e"), 0.65).darkened(0.035) if full_vik else c.hair
 	var deep := hair.darkened(0.22)
 	var tail := {B.TAIL: 1.0}
 	var hat := str(colours.get("hat", ""))
-	body.facets([[0.185, 0.1, 0.1, deep, skull, 0.03], [0.225, 0.095, 0.102, deep, skull, 0.006], [0.25, 0.05, 0.06, deep, skull, 0.008]], Body.SKULL)
-	body.facets([[0.06, 0.085, 0.075, deep, skull, 0.028], [0.13, 0.1, 0.1, deep, skull, 0.008], [0.2, 0.1, 0.102, deep, skull, 0.004]], Body.NAPE)
-	# Hair is combed, cut and kept: locks laid in one direction that end in
-	# points. Only a few cuts are round.
-	var n := 0
-	for l: Array in _locks(cut):
-		n += 1
-		if hat != "" and (l[4] as Vector3).y > 0.5:
-			continue
-		var hangs: bool = (l[1] as Vector3).y < 0.0
-		body.lock(l[0], l[1], l[2], l[3], l[4], hair if n % 3 != 0 else deep.lerp(hair, 0.45), skull, l[5] if l.size() > 5 else Vector3.ZERO, tail if hangs else {})
-	match cut:
-		"curls":
-			for i in 7:
-				var turn := TAU * float(i) / 7.0
-				body.knob(Vector3(0.062, 0.05, 0.062), Vector3(sin(turn) * 0.07, 0.215 + 0.012 * cos(turn * 2.0), 0.02 + cos(turn) * 0.075), hair if i % 2 == 0 else deep.lerp(hair, 0.5), skull, 5, Vector3(0, i * 40.0, 0))
-			if hat == "":
-				body.knob(Vector3(0.07, 0.04, 0.07), Vector3(0, 0.262, 0.01), hair, skull, 6)
-		"puffs":
-			for side in [-1.0, 1.0]:
-				body.knob(Vector3(0.05, 0.05, 0.05), Vector3(0.07 * side, 0.1 - 0.01 * side, 0.125), hair, skull, 6, Vector3(0, 30.0 * side, 0))
-				body.patch(Vector2(0.03, 0.02), Vector3(0.062 * side, 0.135, 0.118), c.trim, skull, 0, Color.BLACK, Vector2.ZERO, Vector3(0, 180, 0))
-		"braid":
-			for i in 4:
-				body.knob(Vector3(0.042, 0.042, 0.04) * (1.0 - i * 0.12), Vector3(0.0, 0.1 - i * 0.075, 0.118 + i * 0.006), hair if i % 2 == 0 else deep.lerp(hair, 0.5), tail if i > 0 else skull, 4, Vector3(0, 45.0 * (i % 2), 0))
-			body.lock(Vector3(0, -0.17, 0.136), Vector3(0.004, -0.28, 0.14), 0.02, 0.018, Vector3.BACK, hair, tail)
-		"bun":
-			body.knob(Vector3(0.058, 0.05, 0.058), Vector3(0.0, 0.25, 0.085), hair, skull, 6, Vector3(-30, 0, 0))
-			body.lock(Vector3(0.02, 0.27, 0.1), Vector3(0.05, 0.31, 0.15), 0.014, 0.012, Vector3.UP, hair, skull)
-		"tail":
-			body.patch(Vector2(0.05, 0.022), Vector3(0, 0.2, 0.128), c.trim, skull, 0, Color.BLACK, Vector2.ZERO, Vector3(20, 180, 0))
+	var authored_hair := sculpted_head and hat == "" and body.authored(Sculpted.vik_hair() if full_vik else Sculpted.hair_part(cut, "hair"), hair, skull)
+	if authored_hair:
+		body.authored(Sculpted.hair_part(cut, "tail"), hair, skull if extra == "scarf" else tail)
+	if not authored_hair:
+		var crown_shape := Body.ring(12) if body.soft else Body.SKULL
+		var hair_cap := hair if body.soft else deep
+		body.facets([[0.185, 0.1, 0.1, hair_cap, skull, 0.03], [0.225, 0.095, 0.102, hair_cap, skull, 0.006], [0.25, 0.05, 0.06, hair_cap, skull, 0.008]], crown_shape)
+		var nape_shape := [Vector2(1.0, -0.12), Vector2(0.9, 0.52), Vector2(0.57, 0.90), Vector2(0.0, 1.02), Vector2(-0.57, 0.90), Vector2(-0.9, 0.52), Vector2(-1.0, -0.12)] if body.soft else Body.NAPE
+		body.facets([[0.06, 0.085, 0.075, hair_cap, skull, 0.028], [0.13, 0.1, 0.1, hair_cap, skull, 0.008], [0.2, 0.1, 0.102, hair_cap, skull, 0.004]], nape_shape)
+		# Hair is combed, cut and kept: locks laid in one direction that end in
+		# points. Only a few cuts are round.
+		var n := 0
+		for l: Array in _locks(cut):
+			n += 1
+			if hat != "" and (l[4] as Vector3).y > 0.5:
+				continue
+			var hangs: bool = (l[1] as Vector3).y < 0.0
+			var root: Vector3 = l[0]
+			var tip: Vector3 = l[1]
+			var bend: Vector3 = l[5] if l.size() > 5 else Vector3.ZERO
+			if body.soft and (l[4] as Vector3).z > 0.8 and tip.y > 0.0:
+				# A few overlapping swept locks at the back, not a flat hair helmet.
+				root.z += 0.012
+				tip.z += 0.023
+				bend.z += 0.012
+			body.lock(root, tip, l[2], l[3], l[4], hair if n % 3 != 0 else deep.lerp(hair, 0.72 if body.soft else 0.45), skull, bend, tail if hangs else {})
+		match cut:
+			"curls":
+				for i in 7:
+					var turn := TAU * float(i) / 7.0
+					body.knob(Vector3(0.062, 0.05, 0.062), Vector3(sin(turn) * 0.07, 0.215 + 0.012 * cos(turn * 2.0), 0.02 + cos(turn) * 0.075), hair if i % 2 == 0 else deep.lerp(hair, 0.5), skull, 5, Vector3(0, i * 40.0, 0))
+				if hat == "":
+					body.knob(Vector3(0.07, 0.04, 0.07), Vector3(0, 0.262, 0.01), hair, skull, 6)
+			"puffs":
+				for side in [-1.0, 1.0]:
+					body.knob(Vector3(0.05, 0.05, 0.05), Vector3(0.07 * side, 0.1 - 0.01 * side, 0.125), hair, skull, 6, Vector3(0, 30.0 * side, 0))
+					body.patch(Vector2(0.03, 0.02), Vector3(0.062 * side, 0.135, 0.118), c.trim, skull, 0, Color.BLACK, Vector2.ZERO, Vector3(0, 180, 0))
+			"braid":
+				for i in 4:
+					body.knob(Vector3(0.042, 0.042, 0.04) * (1.0 - i * 0.12), Vector3(0.0, 0.1 - i * 0.075, 0.118 + i * 0.006), hair if i % 2 == 0 else deep.lerp(hair, 0.5), tail if i > 0 else skull, 4, Vector3(0, 45.0 * (i % 2), 0))
+				body.lock(Vector3(0, -0.17, 0.136), Vector3(0.004, -0.28, 0.14), 0.02, 0.018, Vector3.BACK, hair, tail)
+			"bun":
+				body.knob(Vector3(0.058, 0.05, 0.058), Vector3(0.0, 0.25, 0.085), hair, skull, 6, Vector3(-30, 0, 0))
+				body.lock(Vector3(0.02, 0.27, 0.1), Vector3(0.05, 0.31, 0.15), 0.014, 0.012, Vector3.UP, hair, skull)
+			"tail":
+				body.patch(Vector2(0.05, 0.022), Vector3(0, 0.2, 0.128), c.trim, skull, 0, Color.BLACK, Vector2.ZERO, Vector3(20, 180, 0))
 	body.space = d.head
 	if hat == "beanie" or hat == "cap":
 		body.tag = "hat"
@@ -980,8 +1226,14 @@ func _extra(body: Body, extra: String, c: Dictionary, front: float, back: float,
 				body.lump(Vector3(0.036, 0.054, 0.048), Vector3(0.092 * side, neck_y + 0.005, -0.02), c.belt, on, 6)
 				body.box(Vector3(0.014, 0.05, 0.044), Vector3(0.126 * side, neck_y + 0.005, -0.02), c.trim, on)
 		"satchel":
-			body.box(Vector3(shoulders * 2.5, 0.036, 0.012), Vector3(0, shoulder_y - 0.17, front - 0.004), c.hide, on, Vector3(0, 0, -52))
-			body.box(Vector3(shoulders * 2.5, 0.036, 0.012), Vector3(0, shoulder_y - 0.17, back + 0.002), c.hide, on, Vector3(0, 0, 52))
+			if body.soft and not body.torso_rings.is_empty():
+				var n: int = body.torso_rings.size()
+				var strap := [[n-6,.0,.14],[n-5,.10,.28],[n-4,.30,.49],[n-3,.54,.73],[n-2,.72,.91],[n-1,.75,1.0]]
+				body.sewn_panel(strap, c.hide, .010)
+				body.sewn_panel(strap, c.hide, .010, true)
+			else:
+				body.box(Vector3(shoulders * 2.5, 0.036, 0.012), Vector3(0, shoulder_y - 0.17, front - 0.004), c.hide, on, Vector3(0, 0, -52))
+				body.box(Vector3(shoulders * 2.5, 0.036, 0.012), Vector3(0, shoulder_y - 0.17, back + 0.002), c.hide, on, Vector3(0, 0, 52))
 			var bag := Vector3(-shoulders - 0.04, hip_y + 0.0, 0.0)
 			body.box(Vector3(0.09, 0.22, 0.28), bag, c.hide, swing)
 			body.box(Vector3(0.098, 0.1, 0.29), bag + Vector3(0, 0.065, 0), (c.hide as Color).darkened(0.35), swing)
@@ -991,7 +1243,11 @@ func _extra(body: Body, extra: String, c: Dictionary, front: float, back: float,
 			var hung := Transform3D(Basis(Vector3.BACK, 0.14), Vector3(0.03, shoulder_y - 0.4, back + 0.08))
 			body.loft([[0.0, 0.23, 0.105, c.trim, swing], [0.27, 0.25, 0.13, c.trim, swing], [0.44, 0.19, 0.085, c.trim, swing]], Body.ring(4, PI / 4.0), hung)
 			body.box(Vector3(0.2, 0.13, 0.05), Vector3(0.02, shoulder_y - 0.28, back + 0.17), c.rib, swing, Vector3(0, 0, 8))
-			body.box(Vector3(0.04, 0.36, 0.014), Vector3(0.11, shoulder_y - 0.13, front - 0.004), c.rib, on)
+			if body.soft and not body.torso_rings.is_empty():
+				var n: int = body.torso_rings.size()
+				body.sewn_panel([[n-5,.76,.97],[n-4,.76,.97],[n-3,.76,.97],[n-2,.76,.97],[n-1,.70,.98]], c.rib, .010)
+			else:
+				body.box(Vector3(0.04, 0.36, 0.014), Vector3(0.11, shoulder_y - 0.13, front - 0.004), c.rib, on)
 		"scarf":
 			body.loft([[neck_y - 0.02, 0.092, 0.084, c.trim, on], [neck_y + 0.06, 0.1, 0.092, c.trim, on]], Body.ring(6, PI / 6.0))
 			body.box(Vector3(0.085, 0.34, 0.026), Vector3(0.05, neck_y - 0.17, back + 0.012), c.trim, {B.TAIL: 1.0}, Vector3(-4, 0, 5))

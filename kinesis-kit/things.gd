@@ -20,7 +20,8 @@ class Puddle extends Thermal:
 	var _water: StandardMaterial3D
 
 	func _ready() -> void:
-		title = "puddle"
+		if title == "something":
+			title = "puddle"
 		mass = 1.2
 		drift = 0.1
 		anchor = Vector3(0, 0.1, 0)
@@ -64,6 +65,14 @@ class Puddle extends Thermal:
 		_steam.mesh = puff
 		_steam.emitting = false
 		add_child(_steam)
+
+	## Gone, and gone before anyone came in: nothing is sent.
+	func dry_up() -> void:
+		amount = 0.0
+		live = false
+		heat = 0.0
+		state = "ambient"
+		steadied = 0.0
 
 	func is_wet() -> bool:
 		return amount > 0.02 and state != "frozen"
@@ -133,6 +142,14 @@ class Leak extends Thermal:
 		_ice = Look.part(self, cone, Vector3(0, -0.55, 0), Look.glow(Color("d6ecf5")))
 		_halo = Look.ball(self, Vector3.ONE * 0.6, Vector3.ZERO, Look.glow(Color(Jewel.AQUA, 0.0), true))
 
+	## Frozen for good: it neither thaws nor drips again, and nothing is sent.
+	func seal() -> void:
+		live = false
+		heat = -1.0
+		state = "frozen"
+		dripping = false
+		drift = 0.0
+
 	func _crossed(now: String) -> void:
 		dripping = now != "frozen"
 		# Thawing takes `usher.patience` seconds from fully frozen.
@@ -194,7 +211,7 @@ class Usher extends Node3D:
 	var _at: Array[Vector3] = []
 	var _slump := 0.0
 	var _roll := 0.0
-	var _label: Label3D
+	var _words := ""
 	var _words_left := 0.0
 
 	func _ready() -> void:
@@ -207,23 +224,14 @@ class Usher extends Node3D:
 			_build_porter()
 		else:
 			_build_mopper()
-		_label = Label3D.new()
-		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_label.no_depth_test = true
-		_label.fixed_size = false
-		_label.pixel_size = 0.0055
-		_label.font_size = 44
-		_label.outline_size = 16
-		_label.modulate = Jewel.PEARL
-		_label.outline_modulate = Color(Jewel.INK, 0.95)
-		_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_label.width = 620.0
-		_label.visible = false
-		add_child(_label)
 
 	func say(text: String, seconds := 4.5) -> void:
-		_label.text = text
+		_words = text
 		_words_left = seconds
+
+	## What it is saying, for the screen to show: {text, who, at}, or {}.
+	func words() -> Dictionary:
+		return {"text": _words, "who": "Porter" if porter else "Usher", "at": global_position + Vector3(0, height() + 0.4, 0)} if _words_left > 0.0 else {}
 
 	func height() -> float:
 		return lerpf(TALL, LOW, _lower) if porter else 2.0
@@ -431,8 +439,6 @@ class Usher extends Node3D:
 
 	func _physics_process(delta: float) -> void:
 		_words_left = maxf(0.0, _words_left - delta)
-		_label.visible = _words_left > 0.0
-		_label.position = Vector3(0, height() + 0.75, 0)
 		var was := seized
 		seized = joint.state == "frozen"
 		_lens.albedo_color = Color("7fb7c9") if seized else Jewel.AQUA
@@ -611,17 +617,25 @@ class Brittle extends Thermal:
 	func takes(skill: String) -> bool:
 		return skill == "shatter" and state == "frozen" and not broken
 
+	func _break() -> void:
+		broken = true
+		live = false
+		_body.queue_free()
+		_pane.visible = false
+		_shards.visible = true
+
+	## Broken before anyone came in: nothing is sent.
+	func put_broken() -> void:
+		if not broken:
+			_break()
+
 	func struck(skill: String, _by: Node3D, _strength: float) -> bool:
 		if skill != "shatter" or broken:
 			return false
 		if state != "frozen":
 			Variations.emit_event("thing.held", {"name": title, "node": self})
 			return false
-		broken = true
-		live = false
-		_body.queue_free()
-		_pane.visible = false
-		_shards.visible = true
+		_break()
 		Variations.emit_event("thing.broken", {"name": title, "node": self})
 		return true
 
@@ -855,6 +869,14 @@ class Gate extends Node3D:
 		var post := Look.surface(Look.paint(Color("2b2a34")), "iron")
 		for side in [-1.0, 1.0]:
 			Look.box(self, Vector3(0.3, size.y + 0.3, 0.24), Vector3(0, (size.y + 0.3) / 2.0, side * (size.z / 2.0 + 0.12)), post, Vector3(0, 0, 0.8 * side))
+		if Look.story():
+			# Brass at the head and foot of each post, and a rail over the bars.
+			var brass := Look.paint(Color("a57c42"))
+			for side in [-1.0, 1.0]:
+				for y in [0.12, size.y + 0.24]:
+					Look.box(self, Vector3(0.36, 0.16, 0.3), Vector3(0, y, side * (size.z / 2.0 + 0.12)), brass)
+				Look.box(self, Vector3(0.14, 0.1, 0.42), Vector3(0, size.y - 0.09, side * (size.z / 2.0 - 0.12)), post, Vector3(side * 45.0, 0, 0))
+			Look.box(self, Vector3(0.2, 0.12, size.z), Vector3(0, size.y + 0.06, 0), brass)
 		_bulb = Look.glow(Jewel.CITRINE)
 		Look.ball(self, Vector3.ONE * 0.09, Vector3(0, size.y + 0.42, size.z / 2.0 + 0.12), _bulb)
 		if seals > 0:
@@ -868,6 +890,11 @@ class Gate extends Node3D:
 					Look.ball(self, Vector3(0.08, 0.15, 0.15), Vector3(face * 0.42, size.y + 0.36, (i - (seals - 1) / 2.0) * 0.3), lamp)
 				_seal_lamps.append(lamp)
 			_light_seals()
+
+	## Open already when the room is built, with no waiting for the bars.
+	func put_open() -> void:
+		open = true
+		_lift = 1.0
 
 	func _light_seals() -> void:
 		for i in _seal_lamps.size():

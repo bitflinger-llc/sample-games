@@ -11,7 +11,7 @@ The rules of Kinesis and a practice hall: warm things, chill things, learn routi
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Kinesis Kit* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 0.5.1, the version in the catalogue |
+| Version here | 0.6.0, the version in the catalogue |
 | Rating | Ages 13 and up |
 | Games built on it | [Wrenfield](../wrenfield) |
 
@@ -38,14 +38,17 @@ Rules Kinesis Kit sets:
 | `kinesis.title` | Dictionary | The words on the title screen: {title, line, foot}. |
 | `kinesis.skills` | Dictionary | Spells a game adds or changes, by id: {name, about, strain}. |
 | `kinesis.spells` | Array | The ids of spells already taught when a new game starts. |
+| `kinesis.places` | Dictionary | What each room is called on screen, by zone id. |
+| `kinesis.revisit` | String | The room a finished story opens in, to look round in. Empty is the room it ended in. |
+| `kinesis.day` | String | The day it is in the story, shown with the place on the title screen and in the menu. |
 
 Events Kinesis Kit sends:
 
 | Event | When | What it carries |
 |---|---|---|
 | `start` | Sent by the runtime once every layer is loaded. The kit shows its title screen. |  |
-| `say` | Heard: start a conversation. The room stops until it ends. | `lines` (Array), `tag` (String) |
-| `said` | A conversation ended. | `tag` (String) |
+| `say` | Heard: start a conversation. The room stops until it ends. A line can ask with choices and then. | `lines` (Array), `tag` (String) |
+| `said` | A conversation ended. | `tag` (String), `picked` (int), `picks` (Array) |
 | `go` | Heard: move to another room through a fade. | `room` (String) |
 | `note` | Heard: add a line to the Notes tab. | `text` (String) |
 | `give` | Heard: put something in the Satchel. | `id` (String), `name` (String), `about` (String), `shed` (float) |
@@ -54,7 +57,7 @@ Events Kinesis Kit sends:
 | `toast` | Heard: show a short message. | `text` (String), `seconds` (float) |
 | `usher.say` | Heard: the Usher or droid nearest the student says this. | `text` (String), `seconds` (float) |
 | `title` | Heard: go back to the title screen. |  |
-| `student.chosen` | The player picked who to play. | `id` (String) |
+| `student.chosen` | The player picked who to play. | `id` (String), `resumed` (bool) |
 | `room.entered` | A room was built and the student put at its door. | `room` (String), `node` (Node3D), `first` (bool) |
 | `spot.used` | The player used a spot in the room. | `room` (String), `spot` (String) |
 | `student.winded` | Strain reached the top. The room is set back. |  |
@@ -84,6 +87,16 @@ Events Kinesis Kit sends:
 | `thing.steadied` | A Steady took hold of a thing, or let go of it. | `name` (String), `node` (Node3D), `heat` (float), `held` (bool) |
 | `vessel.changed` | A flask came into its band or left it. | `name` (String), `node` (Node3D), `held` (bool) |
 | `valve.changed` | A valve opened or shut. | `name` (String), `node` (Node3D), `open` (bool) |
+| `checkpoint` | Heard: take a checkpoint now. |  |
+| `checkpoint.taken` | A checkpoint was just copied. A layer with a save part of its own copies it now. |  |
+| `checkpoint.saved` | The last checkpoint has been written. | `label` (String) |
+| `finish` | Heard: the story has been played to its end. The title shows it as finished. | `label` (String) |
+| `unfinish` | Heard: a finished story goes on, and Continue comes back. |  |
+| `room.state` | Heard: sets what a room's restore will be given. | `room` (String), `state` (Dictionary) |
+| `rival.blocked` | A rival's Push was stopped by something solid. | `rival` (Node3D), `name` (String) |
+| `join` | Heard: puts another student from the cast in this room. | `id` (String), `at` (Vector3), `yaw` (float) |
+| `leave` | Heard: takes that student out of the player's hands. | `id` (String) |
+| `student.swapped` | The player became another student in the room. | `id` (String), `from` (String) |
 
 ## The files
 
@@ -99,10 +112,33 @@ Events Kinesis Kit sends:
 | [`hud.gd`](hud.gd) | What is on screen while playing: Strain, who you are, what is in the two slots, the next thing on the Planner, a prompt when something can be used, and passing remarks. |
 | [`layer.gd`](layer.gd) | Kinesis Kit: the rules and machinery of Kinesis, with no story in it. |
 | [`look.gd`](look.gd) | How Kinesis is drawn. |
-| [`menu.gd`](menu.gd) | The pause screen: six tabs, walked with a stick, the arrow keys or a finger. |
+| [`menu.gd`](menu.gd) | The pause screen: tabs, walked with a stick, the arrow keys or a finger, each a list that wraps its lines and scrolls, and two buttons under it that never move. |
 | [`player.gd`](player.gd) | The student the player walks around as, and the camera behind them. |
+| [`robots.gd`](robots.gd) | The drill droids as they look in a storybook room: a round-bellied warden, a small teapot of a chaser and a big slow kettle of a hauler. |
 | [`room.gd`](room.gd) | One room: its bounds, where the student comes in, and the spots that can be used. |
+| [`sculpted.gd`](sculpted.gd) | Real miniature meshes authored in Blender, imported as ordinary Godot assets. |
 | [`skills.gd`](skills.gd) | Spells: what Excite and Draw become once a student has been taught to put them together. |
+| [`storybook.gd`](storybook.gd) | The storybook miniature look: a room built from chunky shapes with soft corners, no two of them quite alike, as if cut and painted by hand for a model. |
+| [`storybook_assets/chaser.glb`](storybook_assets/chaser.glb) |  |
+| [`storybook_assets/chaser_low.glb`](storybook_assets/chaser_low.glb) |  |
+| [`storybook_assets/crate.glb`](storybook_assets/crate.glb) |  |
+| [`storybook_assets/hair_braid.glb`](storybook_assets/hair_braid.glb) |  |
+| [`storybook_assets/hair_crop.glb`](storybook_assets/hair_crop.glb) |  |
+| [`storybook_assets/hair_flop.glb`](storybook_assets/hair_flop.glb) |  |
+| [`storybook_assets/hair_long.glb`](storybook_assets/hair_long.glb) |  |
+| [`storybook_assets/hair_part.glb`](storybook_assets/hair_part.glb) |  |
+| [`storybook_assets/hair_puffs.glb`](storybook_assets/hair_puffs.glb) |  |
+| [`storybook_assets/hair_tail.glb`](storybook_assets/hair_tail.glb) |  |
+| [`storybook_assets/hauler.glb`](storybook_assets/hauler.glb) |  |
+| [`storybook_assets/hauler_low.glb`](storybook_assets/hauler_low.glb) |  |
+| [`storybook_assets/stones.glb`](storybook_assets/stones.glb) |  |
+| [`storybook_assets/student_angular.glb`](storybook_assets/student_angular.glb) |  |
+| [`storybook_assets/student_components.glb`](storybook_assets/student_components.glb) |  |
+| [`storybook_assets/student_tall.glb`](storybook_assets/student_tall.glb) |  |
+| [`storybook_assets/vik_hair.glb`](storybook_assets/vik_hair.glb) |  |
+| [`storybook_assets/vik_outfit.glb`](storybook_assets/vik_outfit.glb) |  |
+| [`storybook_assets/warden.glb`](storybook_assets/warden.glb) |  |
+| [`storybook_assets/warden_low.glb`](storybook_assets/warden_low.glb) |  |
 | [`students.gd`](students.gd) | What a student's scores mean in play. |
 | [`surfaces/brick.webp`](surfaces/brick.webp) |  |
 | [`surfaces/cloth.webp`](surfaces/cloth.webp) |  |
@@ -115,7 +151,8 @@ Events Kinesis Kit sends:
 | [`talk.gd`](talk.gd) | A conversation: one line at a time along the bottom of the screen. |
 | [`thermal.gd`](thermal.gd) | Something a student can warm or chill. |
 | [`things.gd`](things.gd) | The things in a room that react to heat, and the Ushers. |
-| [`title.gd`](title.gd) | The title screen: the name, and who to play. |
+| [`title.gd`](title.gd) | The title screen: the name, a way back to where you were, and who to start a new day as. |
+| [`ui.gd`](ui.gd) | What every screen in the kit draws with: text that grows on a small screen, wraps, and is measured before anything is laid out round it. |
 
 ## Making your own game from it
 

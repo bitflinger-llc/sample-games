@@ -26,6 +26,7 @@ const Look := preload("res://layers/kinesis-kit/look.gd")
 const Build := preload("res://layers/kinesis-kit/build.gd")
 const Things := preload("res://layers/kinesis-kit/things.gd")
 const Foes := preload("res://layers/kinesis-kit/foes.gd")
+const Art := preload("res://layers/wrenfield/drill_story.gd")
 
 const BRICK := Color("4b3f47")
 const BOARD := Color("6a5238")
@@ -34,19 +35,29 @@ const WALLS := [-12.0, -2.0, 12.0]
 const GAP := 3.0
 
 
+## A piece of a cross wall. It stops bodies, and thick stone stops Kinesis.
+static func _slab(room: Node3D, size: Vector3, at: Vector3) -> void:
+	if Look.story():
+		Look.solid(room, size, at, 1 | 16)
+	else:
+		Look.block(room, size, at, BRICK, 1 | 16, "blocks")
+
+
 ## A cross wall with a gap in the middle, and at `side_gap` a second,
 ## narrower one near the north wall.
 static func _wall(room: Node3D, x: float, side_gap := false) -> void:
 	var tall := 4.2
 	var south := 6.0 - GAP / 2.0
-	Look.block(room, Vector3(0.6, tall, south), Vector3(x, tall / 2.0, GAP / 2.0 + south / 2.0), BRICK, 1 | 16, "blocks")
+	_slab(room, Vector3(0.6, tall, south), Vector3(x, tall / 2.0, GAP / 2.0 + south / 2.0))
 	if side_gap:
 		# North of the middle gap: a pier, a gap of 1.6 m, and the rest.
-		Look.block(room, Vector3(0.6, tall, 1.3), Vector3(x, tall / 2.0, -GAP / 2.0 - 0.65), BRICK, 1 | 16, "blocks")
-		Look.block(room, Vector3(0.6, tall, 1.6), Vector3(x, tall / 2.0, -5.2), BRICK, 1 | 16, "blocks")
-		Look.block(room, Vector3(0.6, tall - 2.5, 1.6), Vector3(x, 2.5 + (tall - 2.5) / 2.0, -3.6), BRICK, 1 | 16, "blocks")
+		_slab(room, Vector3(0.6, tall, 1.3), Vector3(x, tall / 2.0, -GAP / 2.0 - 0.65))
+		_slab(room, Vector3(0.6, tall, 1.6), Vector3(x, tall / 2.0, -5.2))
+		_slab(room, Vector3(0.6, tall - 2.5, 1.6), Vector3(x, 2.5 + (tall - 2.5) / 2.0, -3.6))
 	else:
-		Look.block(room, Vector3(0.6, tall, south), Vector3(x, tall / 2.0, -GAP / 2.0 - south / 2.0), BRICK, 1 | 16, "blocks")
+		_slab(room, Vector3(0.6, tall, south), Vector3(x, tall / 2.0, -GAP / 2.0 - south / 2.0))
+	if Look.story():
+		return
 	# A coping along the top, laid by someone in a hurry.
 	Look.box(room, Vector3(0.8, 0.16, 12.0), Vector3(x, tall + 0.08, 0), Look.surface(Look.paint(Look.STONE), "stone"), Vector3(0.4, 0, 0))
 	Look.box(room, Vector3(0.7, tall - 2.7, GAP), Vector3(x, 2.7 + (tall - 2.7) / 2.0, 0), Look.built(Look.paint(BRICK.darkened(0.1)), "blocks"))
@@ -90,14 +101,8 @@ static func _truss(room: Node3D, x: float, lit: Color) -> void:
 	Build.lamp(room, Vector3(x, 4.9, 0.0), lit, 1.7, 11.0)
 
 
-static func drillhall() -> Node3D:
-	var room := Room.new()
-	room.id = "drillhall"
-	Build.shell(room, Vector3(-22, 0, -6), Vector3(22, 8.4, 6), Color("4a4038"), BRICK)
-	room.entrance = Vector3(-20.0, 0, 0)
-	room.entrance_yaw = -PI / 2.0
-	Build.air(room, Color("1a1820"), Color("7a7488"), 2.1, 0.006)
-	Build.sun(room, Vector3(-50, 168, 0), Look.DAYLIGHT, 1.5)
+## Everything in the hall that is not part of a bay's puzzle.
+static func _dress(room: Node3D) -> void:
 	# Boards over the flags, and the lines of three different games.
 	Look.box(room, Vector3(44, 0.03, 12), Vector3(0, 0.0, 0), Look.built(Look.paint(BOARD, false, 0.5), "planks"))
 	var paint_a := Look.paint(Color("b8b2a4"), false, 0.0)
@@ -136,6 +141,21 @@ static func drillhall() -> Node3D:
 	Look.box(room, Vector3(2.4, 1.1, 0.08), Vector3(5.0, 5.4, 5.92), Look.paint(Color("1c1a22")), Vector3(0, 0, -0.8))
 	for i in 2:
 		Look.box(room, Vector3(0.7, 0.7, 0.03), Vector3(4.3 + i * 1.4, 5.4, 5.87), Look.paint(Color("d8d2c0"), false, 0.2), Vector3(0, 0, 2.0 - 4.0 * i))
+
+
+static func drillhall() -> Node3D:
+	var room := Room.new()
+	room.id = "drillhall"
+	Build.shell(room, Vector3(-22, 0, -6), Vector3(22, 8.4, 6), Color("4a4038"), BRICK)
+	room.entrance = Vector3(-20.0, 0, 0)
+	room.entrance_yaw = -PI / 2.0
+	Build.air(room, Color("1a1820"), Color("7a7488"), 2.1, 0.006)
+	Build.sun(room, Vector3(-50, 168, 0), Look.DAYLIGHT, 1.5)
+	if Look.story():
+		Art.light(room, WALLS)
+		Art.dress(room, WALLS, GAP)
+	else:
+		_dress(room)
 
 	for i in WALLS.size():
 		_wall(room, WALLS[i], i == 1)
@@ -246,12 +266,18 @@ static func drillhall() -> Node3D:
 			Look.drum(room, 0.025, 0.025, 7.0, Vector3(17.0, height, side * 4.3), ropes, Vector3(0, 0, 90))
 	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		Look.box(room, Vector3(0.14, 1.15, 0.14), Vector3(17.0 + corner.x * 3.5, 0.57, corner.y * 4.3), Look.surface(Look.paint(Color("2b2a34")), "iron"), Vector3(corner.y * 1.5, 0, corner.x * -2.0))
-	Look.box(room, Vector3(7.0, 0.05, 8.6), Vector3(17.0, 0.03, 0), Look.surface(Look.paint(Color("3a4658")), "cloth"))
+	if not Look.story():
+		Look.box(room, Vector3(7.0, 0.05, 8.6), Vector3(17.0, 0.03, 0), Look.surface(Look.paint(Color("3a4658")), "cloth"))
 	var rival := Foes.Rival.new()
 	rival.title = "sparring partner"
 	rival.colours = {"skin": "c8a07a", "hair": "3a2a20", "coat": "2d5a3a", "trim": "d8d2e6", "legs": "22212b",
 		"tall": 1.78, "cut": "fringe", "wear": "varsity", "manner": "swagger",
 		"scores": {"focus": 12, "output": 14, "stamina": 13, "mass": 13, "read": 10, "rapport": 10}}
+	# Two crash mats stood on end: a shove doesn't come through one.
+	for pad in [Vector3(15.9, 0, -2.1), Vector3(17.3, 0, 2.2)]:
+		Look.block(room, Vector3(0.45, 1.5, 1.5), pad + Vector3(0, 0.78, 0), Color("7a5a2e"))
+		for strap in [0.4, 1.15]:
+			Look.box(room, Vector3(0.49, 0.07, 1.54), pad + Vector3(0, strap, 0), Look.surface(Look.paint(Color("2b2a34")), "cloth"))
 	rival.position = Vector3(19.0, 0, 0.6)
 	rival.rotation.y = PI / 2.0
 	rival.yard = AABB(Vector3(13.6, -1, -4.0), Vector3(6.8, 8, 8.0))
@@ -259,11 +285,19 @@ static func drillhall() -> Node3D:
 	var out := Build.door(room, Vector3(21.9, 0, 0), -1.0, false)
 
 	var seen := {"cleared": false, "bout": false, "done": false, "gate_1": false, "gate_2": false,
-		"bay_3": false, "bay_4": false, "at_3": false, "at_out": false}
+		"bay_3": false, "bay_4": false, "at_3": false, "at_out": false, "bay": 1, "side": false}
 	room.tick = func(_delta: float) -> void:
 		var you: Node3D = room.get_tree().get_first_node_in_group("student") if room.is_inside_tree() else null
 		if you != null:
 			var at := room.to_local(you.global_position)
+			# A bay someone has got through stays got through: its way on is
+			# left open behind them, and the game saves there.
+			for bay in [2, 3, 4]:
+				if seen.bay < bay and at.x > WALLS[bay - 2] + 1.0:
+					seen.bay = bay
+					if bay == 3:
+						seen.side = seen.side or gate_2.open
+					Variations.emit_event("checkpoint", {})
 			for bay in [3, 4]:
 				var key := "bay_%d" % bay
 				if not seen[key] and at.x > WALLS[bay - 2] + 0.6 and absf(at.z) < 5.5:
@@ -286,11 +320,11 @@ static func drillhall() -> Node3D:
 		gate_3.left = int(not warden.down) + int(not hunter.down)
 		if plate.down != seen.gate_1:
 			seen.gate_1 = plate.down
-			gate_1.open = plate.down
+			gate_1.open = plate.down or seen.bay >= 2
 			Variations.emit_event("drillhall.gate", {"bay": 1, "open": plate.down})
 		if plate_2.down != seen.gate_2:
 			seen.gate_2 = plate_2.down
-			gate_2.open = plate_2.down
+			gate_2.open = plate_2.down or seen.side
 			Variations.emit_event("drillhall.gate", {"bay": 2, "open": plate_2.down})
 		if not seen.cleared and warden.down and hunter.down:
 			seen.cleared = true
@@ -300,6 +334,44 @@ static func drillhall() -> Node3D:
 			seen.done = true
 			Build.open_door(out)
 			Variations.emit_event("drillhall.done", {})
+	room.keep = func() -> Dictionary:
+		return {"bay": seen.bay, "side": seen.side, "pane": pane.broken, "sweeper": sweeper.down, "warden": warden.down,
+			"chaser": hunter.down, "cleared": seen.cleared, "done": seen.done, "bay_3": seen.bay_3, "bay_4": seen.bay_4}
+	room.restore = func(was: Dictionary) -> void:
+		for key in ["side", "cleared", "done", "bay_3", "bay_4"]:
+			seen[key] = bool(was.get(key, false))
+		seen.bay = clampi(int(was.get("bay", 1)), 1, 4)
+		if seen.done:
+			seen.cleared = true
+			seen.bout = true
+		if seen.cleared:
+			seen.bay = maxi(seen.bay, 3)
+		if seen.bay >= 2:
+			gate_1.put_open()
+		if bool(was.get("pane", false)) or (seen.bay >= 3 and not seen.side):
+			pane.put_broken()
+		if seen.side:
+			gate_2.put_open()
+		for foe in [[sweeper, "sweeper"], [warden, "warden"], [hunter, "chaser"]]:
+			if bool(was.get(foe[1], false)) or (seen.cleared and foe[1] != "sweeper"):
+				foe[0].put_down()
+		if seen.cleared:
+			gate_3.put_open()
+		if seen.done:
+			rival.put_down()
+			Build.open_door(out, true)
+		if seen.bay >= 2:
+			room.entrance = Vector3(WALLS[seen.bay - 2] + 1.4, 0, 0)
+			room.moved_in = true
+	room.status = func() -> Dictionary:
+		if seen.done:
+			return {}
+		var says := "Bay %d of 4." % seen.bay
+		if seen.bay == 3 and not seen.cleared:
+			says += " Still up: %s." % ("the warden and the chaser" if not warden.down and not hunter.down else ("the warden" if not warden.down else "the chaser"))
+		elif seen.bay == 4:
+			says += " Win the bout." if seen.bout else " Step into the ring."
+		return {"detail": says}
 	room.set_meta("open", func() -> bool: return seen.done)
 	room.set_meta("rival", rival)
 	room.set_meta("bout", func() -> bool:

@@ -5,7 +5,10 @@ extends Node
 ## On its own it is a school to walk through on a quiet, wet morning.
 ##
 ## Sent: atrium.dried {left}, atrium.iced {left}, atrium.refilled {left},
-## atrium.opened, the same four for `enginehouse`, door.sealed {room},
+## atrium.opened, the same four for `enginehouse`, door.sealed {room, why}
+## where `why` is "wet" or "leak",
+## door.shut {room, door} for a way the story has not opened yet,
+## boathouse.warmed when its stove is brought up,
 ## and from the drill hall drillhall.gate {bay, open}, drillhall.cleared,
 ## drillhall.bout, drillhall.done and drillhall.left.
 
@@ -14,6 +17,7 @@ const Works := preload("res://layers/wrenfield/works.gd")
 const Drill := preload("res://layers/wrenfield/drill.gd")
 const Lessons := preload("res://layers/wrenfield/lessons.gd")
 const Dining := preload("res://layers/wrenfield/dining.gd")
+const Boathouse := preload("res://layers/wrenfield/boathouse.gd")
 const Boilers := preload("res://layers/wrenfield/boilers.gd")
 
 var _room: Node3D
@@ -26,11 +30,15 @@ func _ready() -> void:
 	Variations.register_zone("atrium", Rooms.atrium)
 	# The east corridor, and a porter waiting in the middle of it.
 	Variations.register_zone("corridor", Rooms.corridor)
+	# The boathouse at the far end of it: a stove, a table and eight bunks.
+	Variations.register_zone("boathouse", Boathouse.boathouse)
 	# The engine house, down the cellar steps: boilers, engines and six wet places.
 	Variations.register_zone("enginehouse", Works.enginehouse)
 	# The drill hall, through the atrium's west door: four bays, a plate, a
 	# pane, three droids and a bout.
 	Variations.register_zone("drillhall", Drill.drillhall)
+	# Offer the dressed drill hall, but don't replace a descendant's look.
+	Variations.set_rule("kinesis.storybook_providers", {"drillhall": "wrenfield"})
 	# Room 14: three benches, a flask on each, and a warmth each one wants.
 	Variations.register_zone("classroom", Lessons.classroom)
 	# Where the classroom door leads. "" leaves it to a game on top.
@@ -47,6 +55,12 @@ func _ready() -> void:
 	Variations.set_rule("wrenfield.after_boilers", "courtyard")
 	# Where the drill hall's far door leads. "" leaves it to a game on top.
 	Variations.set_rule("wrenfield.after_drill", "courtyard")
+	# Whether the atrium's west door, to the drill hall, may open once the
+	# floor is dry. A story that isn't there yet says false.
+	Variations.set_rule("wrenfield.west_open", true)
+	# Whether the boiler house pump starts only for a Spark. False lets heat
+	# start it too, for a game that never teaches Spark.
+	Variations.set_rule("wrenfield.pump_needs_spark", false)
 	Variations.set_rule("kinesis.start", "courtyard")
 	Variations.set_rule("kinesis.tasks", [{"id": "look", "text": "Look around the school"}])
 	Variations.set_rule("kinesis.title", {"title": "W R E N F I E L D", "line": "A school on a cold coast. Nobody has told you anything yet.", "foot": ""})
@@ -75,21 +89,32 @@ func _used(room: String, spot: String) -> void:
 				Variations.emit_event("go", {"room": "courtyard"})
 			else:
 				Variations.emit_event("door.sealed", {"room": "enginehouse"})
+		["corridor", "boathouse"]:
+			Variations.emit_event("go", {"room": "boathouse"})
+		["boathouse", "out"]:
+			Variations.emit_event("go", {"room": "corridor"})
 		["atrium", "flask"]:
-			(_room.get_meta("flask") as Node3D).visible = false
+			var flask: Node3D = _room.get_meta("flask")
+			if not flask.visible:
+				return
+			# Taken first and given second, and saved with both done.
+			flask.visible = false
 			Variations.emit_event("give", {"id": "flask", "name": "Warm flask", "shed": 40.0,
 				"about": "Someone's tea, still hot. Drink it to shed 40 Strain. One use."})
 			Variations.emit_event("toast", {"text": "Warm flask added to your Satchel"})
+			Variations.emit_event("checkpoint", {})
 		["atrium", "east"]:
 			if (_room.get_meta("open") as Callable).call():
 				Variations.emit_event("go", {"room": "corridor"})
 			else:
-				Variations.emit_event("door.sealed", {"room": "atrium"})
+				Variations.emit_event("door.sealed", {"room": "atrium", "why": (_room.get_meta("why") as Callable).call()})
 		["atrium", "west"]:
-			if (_room.get_meta("open") as Callable).call():
+			if (_room.get_meta("west_open") as Callable).call():
 				Variations.emit_event("go", {"room": "drillhall"})
+			elif not bool(Variations.rule("wrenfield.west_open", true)):
+				Variations.emit_event("door.shut", {"room": "atrium", "door": "west"})
 			else:
-				Variations.emit_event("door.sealed", {"room": "atrium"})
+				Variations.emit_event("door.sealed", {"room": "atrium", "why": (_room.get_meta("why") as Callable).call()})
 		["drillhall", "ring"]:
 			if (_room.get_meta("bout") as Callable).call():
 				Variations.emit_event("rival.begin", {})

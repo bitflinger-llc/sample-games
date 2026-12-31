@@ -35,6 +35,8 @@ const BREATH := 8.0
 ## its starter gets it going, and so does warming it right through.
 class Pump extends Thermal:
 	var fed := false
+	## True once someone has tried to start it some other way than a Spark.
+	var tried := false
 	var running := false
 	var _skeleton: Skeleton3D
 	var _spin := 0.0
@@ -76,6 +78,9 @@ class Pump extends Thermal:
 
 	func struck(skill: String, _by: Node3D, _strength: float) -> bool:
 		if skill != "spark" or running:
+			if fed and not running:
+				tried = true
+				Variations.emit_event("boiler.nospark", {})
 			return false
 		if fed:
 			_start()
@@ -86,7 +91,11 @@ class Pump extends Thermal:
 
 	func _crossed(now: String) -> void:
 		if now == "hot" and not running:
-			if fed:
+			if fed and bool(Variations.rule("wrenfield.pump_needs_spark", false)):
+				_spin = 1.5
+				tried = true
+				Variations.emit_event("boiler.nospark", {})
+			elif fed:
 				_start()
 			else:
 				_spin = 3.0
@@ -96,6 +105,11 @@ class Pump extends Thermal:
 		running = true
 		live = false
 		Variations.emit_event("boiler.pumping", {})
+
+	## Running before anyone came in: nothing is sent.
+	func put_running() -> void:
+		running = true
+		live = false
 
 	func _process(delta: float) -> void:
 		_spin = 5.0 if running else move_toward(_spin, 0.0, delta * 2.5)
@@ -321,9 +335,34 @@ static func boilerhouse() -> Node3D:
 		if pump.running and not seen.done:
 			seen.done = true
 			Build.open_door(out)
+	# Valves stay as they were left, unless all three were shut: the relief
+	# valve would have put those back.
+	room.keep = func() -> Dictionary:
+		var ways_open := []
+		for valve in valves:
+			ways_open.append(valve.open)
+		return {"done": seen.done, "routed": seen.routed, "open": ways_open if ways_open.has(true) else start.duplicate()}
+	room.restore = func(was: Dictionary) -> void:
+		var ways_open: Variant = was.get("open", start)
+		if ways_open is Array and ways_open.size() == valves.size() and ways_open.has(true):
+			for i in valves.size():
+				valves[i].put(bool(ways_open[i]))
+				seen.open[i] = valves[i].open
+		seen.routed = bool(was.get("routed", false))
+		seen.done = bool(was.get("done", false))
+		if seen.done:
+			pump.fed = true
+			pump.put_running()
+			Build.open_door(out, true)
+	room.status = func() -> Dictionary:
+		if seen.done:
+			return {}
+		if not pump.fed:
+			return {"detail": "Steam to the pump: no."}
+		return {"detail": "Steam to the pump: yes. " + ("Pump needs a spark." if pump.tried else "The pump isn't turning yet.")}
 	room.set_meta("open", func() -> bool: return seen.done)
 	room.spots = [
-		{"id": "card", "at": Vector3(9.4, 0, -4.9), "radius": 1.6, "prompt": "Read"},
+		{"id": "card", "at": Vector3(9.4, 0, -4.9), "radius": 1.6, "prompt": "Read the duty card"},
 		{"id": "out", "at": Vector3(15.0, 0, 0), "radius": 1.5, "prompt": "Go on",
 			"when": func() -> bool: return seen.done},
 	]

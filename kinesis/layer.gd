@@ -8,18 +8,44 @@ const Story := preload("res://layers/kinesis/story.gd")
 const Cast := preload("res://layers/kinesis/cast.gd")
 const Build := preload("res://layers/kinesis-kit/build.gd")
 
+## The shape of the story's part of a save.
+const SAVE_VERSION := 2
+## What each room is called on the title and in the save slot.
+const PLACES := {"courtyard": "Courtyard", "atrium": "Atrium", "corridor": "East corridor", "boathouse": "Boathouse", "enginehouse": "Engine house",
+	"drillhall": "Drill hall", "classroom": "Room 14", "dininghall": "Dining hall", "maproom": "Map room", "boilerhouse": "Boiler house"}
+## The Planner lines that belong to the first day of classes.
+const DAY_TWO := ["drill", "class", "lunch", "duty"]
+## What is said on first walking into a room, by the tag it is said with.
+const INTROS := {"courtyard": "opening", "atrium": "sealed", "boathouse": "boathouse", "enginehouse": "enginehouse", "drillhall": "drill", "classroom": "lesson",
+	"dininghall": "lunch", "maproom": "quiet", "boilerhouse": "duty"}
+
 const ABE_AT := Vector3(16.2, 0, 2.6)
 const COACH_AT := Vector3(-17.4, 0, -4.4)
 const WREN_AT := Vector3(12.6, 0, 4.4)
 const FERRANT_AT := Vector3(7.2, 0, 1.2)
+## Where Mr. Hollis stands in the engine house. He is there until his crew is
+## moved, on the first day of classes.
+const HOLLIS_AT := Vector3(-19.6, 0, 0.8)
+const HOLLIS_LOOK := {"skin": "cf9f82", "hair": "8f8a84", "coat": "3f4f5c", "trim": "a5452f", "legs": "3a4854", "cut": "bald", "wear": "jacket", "manner": "steady"}
+const ADE_AT := Vector3(13.55, 0, 0.1)
+const ADE_LOOK := {"skin": "5e3d2b", "hair": "17141a", "coat": "d8d2c4", "trim": "5a3f7a", "legs": "26242e", "cut": "crop", "wear": "overalls", "manner": "steady"}
+## A few people with somewhere else to be. Nobody has to walk round them.
+const PASSING := {
+	"courtyard": [[Vector3(9.6, 0, 6.4), 1.9, 1.7, "bob", "coat", "5a5148"], [Vector3(10.5, 0, 6.9), -1.2, 1.5, "fringe", "jacket", "7a3b2c"],
+		[Vector3(-1.2, 0, 7.2), 2.6, 1.8, "part", "coat", "3a4a5a"], [Vector3(-0.3, 0, 7.6), -2.2, 1.62, "curls", "hoodie", "55604a"]],
+	"dininghall": [[Vector3(-8.2, 0, 3.0), 2.4, 1.66, "bob", "cardigan", "1f4390"], [Vector3(-7.4, 0, 3.2), -2.0, 1.72, "crop", "sweater", "7d2746"],
+		[Vector3(-2.6, 0, -2.9), 0.5, 1.6, "tail", "blazer", "242038"], [Vector3(-1.8, 0, -3.2), 1.4, 1.75, "flop", "hoodie", "125c48"], [Vector3(-0.2, 0, 5.4), 3.0, 1.58, "curls", "vest", "b9832a"]],
+}
 const WREN_LOOK := {"skin": "dcb692", "hair": "8a8790", "coat": "2b2836", "trim": "7b4fe0", "legs": "1f1d27", "cut": "part", "wear": "coat", "manner": "steady"}
 
 ## Who else is in each room, and where they stand: a few at a time, as the
 ## story needs them, never all eight. Whoever the player is, is left out.
 const WITH := {
+	# The same three from the gate to the boathouse door: they get locked in
+	# together, and get out together.
 	"courtyard": {"who": ["imani", "teo", "june"], "at": [Vector3(-11.0, 0, 2.6), Vector3(-9.6, 0, -2.4)]},
-	"atrium": {"who": ["vik", "tamsin", "bo"], "at": [Vector3(-10.5, 0, -3.6), Vector3(-9.2, 0, 4.6), Vector3(-7.6, 0, -1.4)]},
-	"corridor": {"who": ["lali", "jonah", "bo"], "at": [Vector3(-12.2, 0, 0.6), Vector3(-13.2, 0, -0.6)]},
+	"atrium": {"who": ["imani", "teo", "june"], "at": [Vector3(-10.5, 0, -3.6), Vector3(-9.2, 0, 4.6)]},
+	"corridor": {"who": ["imani", "teo", "june"], "at": [Vector3(-12.2, 0, 0.6), Vector3(-13.2, 0, -0.6)]},
 	# First period. Coach picks the three who can move things, and each of
 	# them can get through the hall. `only` means the player is one of them:
 	# who a room offers is the hint to what it wants.
@@ -40,16 +66,29 @@ const WITH := {
 
 var _you := ""
 var _room := ""
+var _node: Node3D
 var _told: Dictionary = {}
+## "arrival" until the first night, then "day2".
+var _phase := "arrival"
+## The story's part of the last checkpoint, copied as the kit takes it, so
+## the two parts of a save are always from the same moment.
+var _taken: Dictionary = {}
+## The same, for the last checkpoint that is known to have been written.
+var _kept: Dictionary = {}
+## Things the others say in passing, waiting for the last one to be read.
+var _barks: Array = []
+var _hush := 0.0
 
 
 func _ready() -> void:
+	Variations.set_rule("kinesis.storybook", ["drillhall"])
 	Variations.set_rule("kinesis.cast", Cast.everyone())
 	Variations.set_rule("kinesis.tasks", [
 		{"id": "advisor", "text": "Find your pod advisor"},
 		{"id": "inside", "text": "Get in out of the rain"},
 		{"id": "atrium", "text": "Get through the atrium"},
 		{"id": "boathouse", "text": "Find Pod 8: the boathouse"},
+		{"id": "settle", "text": "Rest at your bunk until morning"},
 		{"id": "drill", "text": "First period: get through the drill hall"},
 		{"id": "class", "text": "Second period: hold three flasks for Dr. Ferrant"},
 		{"id": "lunch", "text": "Lunch: get your flask filled at the kitchen hatch"},
@@ -61,13 +100,26 @@ func _ready() -> void:
 	Variations.set_rule("wrenfield.after_dining", "")
 	Variations.set_rule("wrenfield.after_boilers", "")
 	Variations.set_rule("wrenfield.after_maproom", "")
-	Variations.set_rule("kinesis.pod", Story.POD)
+	# The duty card teaches Spark, and the pump wants it.
+	Variations.set_rule("wrenfield.pump_needs_spark", true)
 	Variations.set_rule("kinesis.title", {"title": "K I N E S I S",
 		"line": "Wrenfield Academy. Arrival day. Who are you?",
-		"foot": "Arrival day, and the first day of classes."})
+		"foot": "Arrival day, and the first day of classes.", "everyone": "The whole pod is yours to play."})
 	# The story keeps who you are and what has already been said to you.
-	Variations.save_part("kinesis-story", func() -> Dictionary: return {"you": _you, "told": _told.keys()})
+	Variations.set_rule("kinesis.places", PLACES)
+	# From the yard every room can be walked to again.
+	Variations.set_rule("kinesis.revisit", "courtyard")
+	_set_phase("arrival")
+	Variations.save_part("kinesis-story", func() -> Dictionary: return _taken)
 	Variations.event.connect(_on_event)
+	_tell_pod()
+
+
+func _process(delta: float) -> void:
+	_hush = maxf(0.0, _hush - delta)
+	if _hush <= 0.0 and not _barks.is_empty():
+		Variations.emit_event("toast", {"text": _barks.pop_front(), "seconds": 5.0})
+		_hush = 5.2
 
 
 func _on_event(event_name: String, payload: Dictionary) -> void:
@@ -75,18 +127,24 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 		"student.chosen":
 			_you = str(payload.get("id", ""))
 			_told = {}
+			_barks = []
+			_set_phase("arrival")
 			if bool(payload.get("resumed", false)):
-				for key in Variations.loaded("kinesis-story", {}).get("told", []):
-					_told[str(key)] = true
+				_pick_up(payload)
+			_tell_pod()
+		"checkpoint.taken":
+			_taken = {"version": SAVE_VERSION, "you": _you, "phase": _phase, "told": _told.keys()}
+		"checkpoint.saved":
+			_kept = _taken
 		"student.swapped":
 			# The story is told through whoever the player is now.
 			_you = str(payload.get("id", ""))
 		"room.entered":
-			_entered(str(payload.get("room", "")), payload.get("node"), bool(payload.get("first", false)))
+			_entered(str(payload.get("room", "")), payload.get("node"), not _told.has("heard:" + str(INTROS.get(str(payload.get("room", "")), ""))))
 		"spot.used":
 			_used(str(payload.get("spot", "")))
 		"said":
-			_said(str(payload.get("tag", "")))
+			_said(str(payload.get("tag", "")), payload.get("picks", []))
 		"student.winded":
 			_say(Story.WINDED_AGAIN if str(payload.get("room", "")) == "drillhall" else Story.WINDED)
 		"atrium.iced", "enginehouse.iced":
@@ -97,19 +155,40 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 			if _once("leak"):
 				_usher("The floor under the pipe is wet again. I don't think that's your fault.", 5.0)
 				_note("The puddle under the pipe comes back. Stop the drip first.")
+			if event_name == "atrium.refilled":
+				_aside("joint", Story.JOINT)
 		"atrium.dried", "enginehouse.dried":
 			_usher("Thank you. Wet places left: %d. The doors stay sealed for now." % int(payload.get("left", 0)), 4.0)
+			if event_name == "atrium.dried":
+				_aside("burst", Story.BURST)
+				_aside("joint", Story.JOINT)
+		"target.changed":
+			if _room == "atrium" and str(payload.get("name", "")) == "leaking joint" and str(payload.get("state", "")) == "frozen":
+				_aside("freeze", Story.FREEZE)
+		"boathouse.warmed":
+			if _you == "tamsin":
+				Variations.emit_event("toast", {"text": Story.WARMED_AS, "seconds": 5.0})
+			else:
+				Variations.emit_event("toast", {"text": Story.WARMED, "seconds": 5.0})
+			Variations.emit_event("checkpoint", {})
 		"atrium.opened":
 			Variations.emit_event("task.finish", {"id": "atrium"})
-			_say(Story.pick(Story.DRY, _you))
+			_barks = []
+			_say(Story.dry(_you))
 		"enginehouse.opened":
 			_usher("That's the whole floor dry. It hasn't been since I was switched on. The upper door is open.", 6.0)
 			_note("The engine house floor: dry, for the first time on record. The Usher checked the record.")
+		"door.shut":
+			Variations.emit_event("toast", {"text": "The drill hall opens tomorrow morning.", "seconds": 4.0})
 		"door.sealed":
-			_usher("I can't open that while the floor is wet. I'm sorry.", 3.5)
+			if str(payload.get("why", "")) == "leak":
+				_usher("The floor must be dry and the leak stopped. That pipe is still dripping. I'm sorry.", 4.5)
+			else:
+				_usher("I can't open that while the floor is wet. I'm sorry.", 3.5)
 		"usher.seized":
 			if bool(payload.get("porter", false)):
 				_usher("My lift has come down, and I'm not sure why. You should be able to get past.", 4.0)
+				_aside("lift", Story.LIFT_DOWN)
 			else:
 				_usher("I seem to have stopped. Give me a moment.", 4.0)
 		"usher.bumped":
@@ -163,6 +242,9 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 			var rival: Variant = payload.get("rival")
 			if rival != null and _once("pushed"):
 				rival.say("Too slow, boathouse.", 3.0)
+		"rival.blocked":
+			if _once("mat"):
+				Variations.emit_event("toast", {"text": "The mat took that one. He needs a moment before the next.", "seconds": 4.0})
 		"rival.hurt":
 			var hurt: Variant = payload.get("rival")
 			var left := int(payload.get("left", 0))
@@ -183,7 +265,7 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 				else:
 					_note("Imani has stopped trying to picture it. She's counting under her breath, and her flask isn't moving.")
 		"classroom.slipped":
-			Variations.emit_event("toast", {"text": "Dr. Ferrant: \"One has wandered. Begin again.\"", "seconds": 4.0})
+			Variations.emit_event("toast", {"text": "Dr. Ferrant: \"Number %d has wandered. Begin again.\"" % int(payload.get("flask", 1)), "seconds": 4.0})
 		"classroom.done":
 			Variations.emit_event("task.finish", {"id": "class"})
 			_say(Story.CLASS_DONE)
@@ -209,11 +291,13 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 			if _once("valve"):
 				_note("Hot opens a valve. Frozen shuts it. In between it stays how I left it.")
 		"boiler.blew":
-			Variations.emit_event("toast", {"text": "Every valve shut at once. The relief valve disagreed, and put them all back.", "seconds": 6.0})
+			Variations.emit_event("toast", {"text": "Pressure released. The relief valve put every valve back. Try again.", "seconds": 6.0})
 			if _once("blew"):
 				_note("Never shut all three. Open the feed before the last bypass goes cold.")
 		"boiler.dry":
 			Variations.emit_event("toast", {"text": "The pump turns over and stops. Nothing is reaching it yet.", "seconds": 5.0})
+		"boiler.nospark":
+			Variations.emit_event("toast", {"text": "Pump needs a spark. The duty card says how.", "seconds": 5.0})
 		"boiler.routed":
 			if _once("routed"):
 				_say(Story.ROUTED)
@@ -227,6 +311,8 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 
 func _entered(room: String, node: Variant, first: bool) -> void:
 	_room = room
+	_node = node as Node3D
+	_barks = []
 	# A few of the pod are in every room, never all of them. Who they are
 	# depends on where you are, and you are never one of them.
 	var here: Dictionary = WITH.get(room, {})
@@ -235,48 +321,68 @@ func _entered(room: String, node: Variant, first: bool) -> void:
 		# Not one of the students this room is for: walk in as the first.
 		Variations.emit_event("become", {"id": here.who[0]})
 	var placed := 0
+	# Coming back to a room partway through it: the others are at your
+	# side, and not back where the room begins.
+	var moved_in: bool = bool((node as Node3D).get("moved_in"))
 	for id in here.get("who", []):
 		if id != _you and placed < places.size():
 			var at: Vector3 = places[placed]
 			var door: Vector3 = (node as Node3D).get("entrance")
+			if moved_in:
+				at = door + Vector3(0.3, 0, 0.9 if placed == 0 else -0.9)
 			Variations.emit_event("join", {"id": id, "at": at, "yaw": atan2(-(door.x - at.x), -(door.z - at.z))})
 			placed += 1
+			if _phase == "day2":
+				_meet(id)
+	_meet(_you)
+	for one in PASSING.get(room, []):
+		Build.person(node, one[0], one[1], one[2], {"skin": ["c99a72", "8a5a3c", "e0b896", "5b3a29"][int(absf(one[0].x) * 10.0) % 4], "hair": "2a2420", "coat": one[5], "trim": "8a8790", "legs": "26242e", "cut": one[3], "wear": one[4]})
 	match room:
 		"courtyard":
 			# Abe waits under the porch every time the yard is built.
 			Build.person(node, ABE_AT, PI / 2.0, 1.82,
 				{"skin": "b98a66", "hair": "5a5148", "coat": "55604a", "trim": "c9772b", "legs": "2b2b33"})
-			node.spots.append({"id": "abe", "at": ABE_AT, "radius": 2.2, "prompt": "Talk"})
+			node.spots.append({"id": "abe", "at": ABE_AT, "radius": 2.2, "prompt": "Talk to Abe Falk"})
 			# The owner is on the steps, shaking hands, and his son is
 			# waiting four feet away with a trunk.
 			Build.person(node, WREN_AT, -2.2, 1.88, WREN_LOOK)
 			Build.person(node, WREN_AT + Vector3(1.3, 0, 0.9), -2.6, 0.0, Cast.ALL.jonah)
-			node.spots.append({"id": "wren", "at": WREN_AT + Vector3(-0.6, 0, -0.6), "radius": 1.8, "prompt": "Talk"})
+			node.spots.append({"id": "wren", "at": WREN_AT + Vector3(-0.6, 0, -0.6), "radius": 1.8, "prompt": "Talk to Mr. Wren"})
 			if first:
 				_say(Story.pick(Story.OPENING, _you), "opening")
+		"boathouse":
+			Variations.emit_event("task.finish", {"id": "boathouse"})
+			_settle_in(node)
+			if first:
+				_say(Story.boathouse(_you, _short(), Story.TRIO if Story.TRIO.has(_you) else []), "boathouse")
 		"enginehouse":
+			if _phase == "arrival":
+				Build.person(node, HOLLIS_AT, 1.9, 1.7, HOLLIS_LOOK)
+				node.spots.append({"id": "hollis", "at": HOLLIS_AT, "radius": 2.0, "prompt": "Talk to Mr. Hollis"})
 			if first:
 				_say(Story.ENGINE_HOUSE, "enginehouse")
 		"drillhall":
 			# Coach Tuala stands by the first bench every time.
 			Build.person(node, COACH_AT, 2.3, 1.74,
 				{"skin": "8a6248", "hair": "2a2422", "coat": "2e4a44", "trim": "d8d2e6", "legs": "26242e", "cut": "bun", "wear": "jacket", "manner": "steady"})
-			node.spots.append({"id": "coach", "at": COACH_AT, "radius": 2.2, "prompt": "Talk"})
+			node.spots.append({"id": "coach", "at": COACH_AT, "radius": 2.2, "prompt": "Talk to Coach Tuala"})
 			if first:
 				_say(Story.drill(_you, _short()), "drill")
 		"maproom":
 			Build.person(node, Vector3(1.6, 0, -2.3), 2.6, 0.0, Cast.ALL.tamsin)
-			node.spots.append({"id": "tamsin", "at": Vector3(1.4, 0, -1.6), "radius": 1.6, "prompt": "Talk"})
+			node.spots.append({"id": "tamsin", "at": Vector3(1.4, 0, -1.6), "radius": 1.6, "prompt": "Talk to Tamsin"})
 			if first:
 				_say(Story.QUIET, "quiet")
 		"boilerhouse":
 			if first:
-				_say(Story.duty(_you, _short()), "duty")
+				_say(Story.duty(_you, _short(), _wren_said()), "duty")
 		"dininghall":
 			# The owner eats with the first-years, and June is beside him.
 			Build.person(node, Vector3(-10.7, 0, -2.0), -PI / 2.0, 1.88, WREN_LOOK)
 			Build.person(node, Vector3(-10.4, 0, -3.3), -2.4, 0.0, Cast.ALL.june)
-			node.spots.append({"id": "wren", "at": Vector3(-11.4, 0, -1.6), "radius": 1.6, "prompt": "Talk"})
+			# Behind the counter, where anyone at the hatch can see him.
+			Build.person(node, ADE_AT, PI / 2.0, 1.78, ADE_LOOK)
+			node.spots.append({"id": "wren", "at": Vector3(-11.4, 0, -1.6), "radius": 1.6, "prompt": "Talk to Mr. Wren"})
 			if first:
 				_say(Story.lunch(_you, _short()), "lunch")
 		"classroom":
@@ -287,7 +393,7 @@ func _entered(room: String, node: Variant, first: bool) -> void:
 		"atrium":
 			Variations.emit_event("task.finish", {"id": "inside"})
 			if first:
-				_say(Story.pick(Story.SEALED, _you), "sealed")
+				_say(Story.sealed(_you), "sealed")
 
 
 func _used(spot: String) -> void:
@@ -323,18 +429,36 @@ func _used(spot: String) -> void:
 		"porter":
 			if _once("porter"):
 				_note("The porter is waiting for rooms to be assigned. It stands on a hydraulic lift.")
-			_say(Story.pick(Story.PORTER, _you))
+			_say(Story.porter(_you))
 		"coach":
 			_say(Story.COACH if _once("coach") else Story.COACH_AGAIN)
 		"ring":
 			if _once("ring"):
 				_say(Story.BOUT, "bout")
-		"boathouse":
-			Variations.emit_event("task.finish", {"id": "boathouse"})
-			_say(Story.boathouse(_you, str(Cast.ALL.get(_you, {}).get("short", "You"))), "boathouse")
+		"hollis":
+			if _once("hollis"):
+				_note("Mr. Hollis runs the boilers with three others. He started at nineteen. He calls them the girls.")
+				_say(Story.HOLLIS)
+			else:
+				_say(Story.HOLLIS_AGAIN)
+		"rest":
+			if _phase == "arrival":
+				_say(Story.night(_warm()), "night")
+		_:
+			if spot.begins_with("meet:"):
+				var id := spot.trim_prefix("meet:")
+				if _told.has("met:" + id):
+					_say([{"who": str(Cast.ALL[id].short), "text": Story.MET_AGAIN[id]}])
+				else:
+					_meet(id)
+					_say(Story.MEET_AGAIN[id] if Story.TRIO.has(id) and Story.TRIO.has(_you) else Story.MEET[id], "meet")
 
 
-func _said(tag: String) -> void:
+func _said(tag: String, picks: Array = []) -> void:
+	# Heard once it has been heard, not once it has begun: someone who stops
+	# playing in the middle of it hears it again.
+	if INTROS.values().has(tag):
+		_told["heard:" + tag] = true
 	match tag:
 		"opening":
 			Variations.emit_event("toast", {"text": "Others from your pod are here. Swap to walk as one of them. Each tires on their own.", "seconds": 7.0})
@@ -343,14 +467,22 @@ func _said(tag: String) -> void:
 		"sealed":
 			Variations.emit_event("toast", {"text": "Aim at a puddle and hold Excite to boil it away. Watch your Strain.", "seconds": 6.0})
 		"boathouse":
+			Variations.emit_event("toast", {"text": "Say hello, warm your hands at the stove, or find your bunk. Rest when you're ready.", "seconds": 7.0})
+		"meet":
+			if _met() >= Cast.ORDER.size() and _once("everyone"):
+				_note("Pod 8: all eight of us, in a boathouse. Worst room in the school.")
+				_say(Story.EVERYONE)
+		"night":
 			Variations.emit_event("prologue.done", {})
+			Variations.emit_event("task.finish", {"id": "settle"})
+			_set_phase("day2")
 			_say(Story.MORNING, "morning")
 		"morning":
 			Variations.emit_event("go", {"room": "drillhall"})
 		"drill":
 			Variations.emit_event("learn", {"id": "push"})
 			Variations.emit_event("learn", {"id": "pull"})
-			Variations.emit_event("toast", {"text": "Two slots. Put Push or Pull in one from the menu.", "seconds": 7.0})
+			Variations.emit_event("toast", {"text": "You carry two routines. Press {routines} to swap one for Push or Pull.", "seconds": 7.0})
 		"toclass":
 			Variations.emit_event("go", {"room": "classroom"})
 		"quiet":
@@ -362,13 +494,146 @@ func _said(tag: String) -> void:
 		"tolunch":
 			Variations.emit_event("go", {"room": "dininghall"})
 		"lunch":
+			# What June told him, for her to think about later.
+			if not picks.is_empty() and _wren_said() < 0:
+				_told["fix:%d" % int(picks[0])] = true
 			Variations.emit_event("toast", {"text": "A Push or a Pull moves a trolley out of its gap. The arms put them back.", "seconds": 7.0})
 		"lesson":
 			Variations.emit_event("toast", {"text": "Each flask has a brass band on its gauge. Get the bead inside it: all three, for ten seconds.", "seconds": 8.0})
 		"bout":
-			Variations.emit_event("toast", {"text": "When his hand glows, get behind something. Then Push.", "seconds": 6.0})
+			Variations.emit_event("toast", {"text": "When his hand glows, get behind a mat, or Push first and spoil it.", "seconds": 6.0})
 		"end":
+			# Kept as finished, so the title doesn't offer the boiler house
+			# as somewhere to carry on from.
+			Variations.emit_event("finish", {"label": "First day complete"})
 			Variations.emit_event("title", {})
+	if tag != "end":
+		Variations.emit_event("checkpoint", {})
+
+
+## Something one of the three says while the player is busy, once each, and
+## only while those three are who is there.
+func _aside(key: String, text: String) -> void:
+	if Story.TRIO.has(_you) and _once("aside:" + key):
+		_barks.append(text)
+
+
+## Everyone who isn't being played, somewhere in the boathouse and up for a
+## word, and the player's own bunk.
+func _settle_in(node: Node3D) -> void:
+	for id in Cast.ORDER:
+		if id == _you:
+			continue
+		var home: Dictionary = Story.AT_HOME[id]
+		Build.person(node, home.at, home.yaw, 0.0, Cast.ALL[id])
+		node.spots.append({"id": "meet:" + id, "at": home.at, "radius": 1.5, "prompt": "Talk to " + str(Cast.ALL[id].short) if _told.has("met:" + id) else "Say hello to " + str(Cast.ALL[id].short)})
+	# Boys to the left of the new wall and girls to the right of it, and
+	# Teo by the door.
+	var order: Array = ["teo", "vik", "bo", "jonah", "imani", "june", "tamsin", "lali"]
+	var bunks: Array = node.get_meta("bunks", [])
+	var mine := order.find(_you)
+	if mine >= 0 and mine < bunks.size():
+		node.spots.append({"id": "rest", "at": bunks[mine], "radius": 1.1, "prompt": "Rest until morning", "sign": "Your bunk", "when": func() -> bool: return _phase == "arrival"})
+	node.status = func() -> Dictionary:
+		return {"detail": "Past the curtains, on the %s. Say hello first if you like: %d/%d met." % ["left" if mine < 4 else "right", _met(), Cast.ORDER.size()]} if _phase == "arrival" else {}
+
+
+func _warm() -> bool:
+	return is_instance_valid(_node) and _node.has_meta("warm") and (_node.get_meta("warm") as Callable).call()
+
+
+## Which of the three answers June gave Mr. Wren, or -1.
+func _wren_said() -> int:
+	for i in Story.WREN_FIX.size():
+		if _told.has("fix:%d" % i):
+			return i
+	return -1
+
+
+func _meet(id: String) -> void:
+	if id != "" and _once("met:" + id):
+		_tell_pod()
+
+
+func _met() -> int:
+	return Cast.ORDER.filter(func(id: String) -> bool: return _told.has("met:" + id)).size()
+
+
+func _tell_pod() -> void:
+	Variations.set_rule("kinesis.pod", Story.pod(Cast.ALL, Cast.ORDER, func(id: String) -> bool: return _told.has("met:" + id)))
+
+
+## Moves the story on a day, and with it what the west door does.
+func _set_phase(phase: String) -> void:
+	_phase = phase
+	Variations.set_rule("kinesis.day", "Day 2" if phase == "day2" else "Day 1")
+	Variations.set_rule("wrenfield.west_open", phase == "day2")
+
+
+## Puts the story's own part back: from the last checkpoint written while
+## the game has been open, or from the save it was opened with.
+func _pick_up(kit: Dictionary) -> void:
+	var from: Variant = _kept if not _kept.is_empty() else Variations.loaded("kinesis-story", {})
+	var was: Dictionary = from if from is Dictionary else {}
+	_kept = was.duplicate(true)
+	var told: Variant = was.get("told", [])
+	if told is Array:
+		for key in told:
+			_told[str(key)] = true
+	if int(was.get("version", 1)) >= 2:
+		_set_phase("day2" if str(was.get("phase", "")) == "day2" else "arrival")
+	else:
+		_bring_up(kit)
+
+
+## A save from 0.5.1 or before says which tasks are done and which rooms
+## have been seen, and nothing about what was solved in them. This works out
+## the rest, so nobody has to dry a floor twice or is handed a second flask.
+func _bring_up(kit: Dictionary) -> void:
+	var done := {}
+	for task in kit.get("tasks", []):
+		if bool(task.get("done", false)):
+			done[str(task.id)] = true
+	var room := str(kit.get("room", ""))
+	var seen: Array = kit.get("seen", [])
+	for id in INTROS:
+		if seen.has(id):
+			_told["heard:" + str(INTROS[id])] = true
+	# What Coach teaches is taught at the end of her speech, so a save made
+	# during it has the hall seen and nothing learned. It is heard again.
+	if not (kit.get("spells", []) as Array).has("push"):
+		_told.erase("heard:drill")
+	var second := done.has("boathouse") or seen.has("drillhall")
+	for id in DAY_TWO:
+		second = second or done.has(id)
+	_set_phase("day2" if second else "arrival")
+	if second and not done.has("boathouse"):
+		# The west door used to let people through a day early, past the
+		# boathouse. They keep the place they reached.
+		Variations.emit_event("task.finish", {"id": "boathouse"})
+		_note("Pod 8 is the boathouse, at the far end of the east corridor.")
+	if second:
+		# They have slept in the same room as everyone.
+		Variations.emit_event("task.finish", {"id": "settle"})
+		for id in Cast.ORDER:
+			_told["met:" + id] = true
+	var holding: bool = (kit.get("items", []) as Array).any(func(item: Dictionary) -> bool: return str(item.get("id", "")) == "flask")
+	# Before lunch there was only one flask to have.
+	_room_state("atrium", {"open": done.has("atrium"), "flask": holding and not done.has("lunch")})
+	if done.has("boathouse"):
+		_room_state("corridor", {"past": true})
+	if done.has("drill"):
+		_room_state("drillhall", {"done": true})
+	if done.has("class"):
+		_room_state("classroom", {"done": true})
+	if done.has("lunch"):
+		_room_state("dininghall", {"served": true})
+	if done.has("duty"):
+		_room_state("boilerhouse", {"done": true, "routed": true})
+
+
+func _room_state(room: String, state: Dictionary) -> void:
+	Variations.emit_event("room.state", {"room": room, "state": state})
 
 
 func _short() -> String:

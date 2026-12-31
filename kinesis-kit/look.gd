@@ -6,6 +6,8 @@ extends RefCounted
 ## it is drawn, so it costs nothing to store until `picture` lays a
 ## painting over it.
 
+const Story := preload("res://layers/kinesis-kit/storybook.gd")
+
 const INK := Color("0f0d15")
 const STONE := Color("4a4654")
 const WALL := Color("34323f")
@@ -33,7 +35,9 @@ const LAMP := Color("f2c078")
 ##   line     one even line, flat bright colour, a single soft shadow
 ##   manga    black, white and grey, with shadows as fine dot tone
 ##   neon     dark colour, shadows that run teal to violet, a hot rim of light
-const LOOKS := ["jewel", "paint", "comic", "ink", "hatch", "line", "manga", "neon", "worn", "simple", "cartoon", "stark"]
+##   storybook  a model built by hand: chunky worn shapes, matte colour, soft
+##              light. Only rooms made for it use it (`kinesis.storybook`)
+const LOOKS := ["jewel", "paint", "comic", "ink", "hatch", "line", "manga", "neon", "worn", "simple", "cartoon", "stark", "storybook"]
 
 const HEAD := """
 shader_type spatial;
@@ -44,6 +48,7 @@ uniform float picture_size = 0.0;
 uniform vec3 picture_tint : source_color = vec3(1.0);
 uniform int built = 0;
 uniform sampler2D surface : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D miniature_grain : repeat_enable, filter_linear_mipmap;
 uniform vec2 surface_size = vec2(0.0);
 uniform float surface_depth = 0.0;
 uniform float body = 0.0;
@@ -192,7 +197,7 @@ void fragment() {
 	if (body > 0.5) {
 		// People and machines are cut from flat planes, and each plane
 		// takes the light on its own.
-		NORMAL = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
+		//FLAT
 	}
 	if (body > 0.5) {
 		// No two planes of a figure are quite the same shade, whatever
@@ -223,6 +228,13 @@ void light() {
 """
 
 const SURFACE := {
+	"storybook": """
+	// A restrained matte pigment grain; no normal or UV distortion.
+	float miniature = 0.975 + 0.05 * texture(miniature_grain, uv * 4.0).r;
+	ALBEDO = base * miniature;
+	// A little of the room's violet in the shade, and a pale edge.
+	EMISSION = base * vec3(0.075, 0.055, 0.10) + smoothstep(0.45, 1.0, rim) * base * vec3(0.07, 0.06, 0.10);
+""",
 	"jewel": """
 	// Painted by hand: long strokes laid one way and short ones across
 	// them, shifting the hue as well as the tone.
@@ -360,6 +372,13 @@ const SURFACE := {
 }
 
 const LIGHT := {
+	"storybook": """
+	// One soft wrap from light to shade, and no shine.
+	float soft = clamp(lit * 0.72 + 0.28, 0.0, 1.0);
+	DIFFUSE_LIGHT += soft * soft * 0.60 * ATTENUATION * LIGHT_COLOR / PI;
+	float sheen = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), 9.0);
+	SPECULAR_LIGHT += sheen * 0.005 * ATTENUATION * LIGHT_COLOR;
+""",
 	"jewel": """
 	// Three tones, and the edges between them are dragged by the brush.
 	// Only the angle to the light is banded: its fall-off stays smooth.
@@ -452,12 +471,16 @@ void fragment() {
 ## How much brighter lamps burn in each look. 1 where the look says nothing.
 const LAMPS := {"jewel": 1.6}
 
-const FILL := {"jewel": 2.0, "comic": 0.9, "ink": 0.26, "hatch": 0.4, "line": 0.75, "manga": 0.5, "neon": 0.3, "simple": 0.5, "cartoon": 0.62, "stark": 0.42}
+const FILL := {"storybook": 0.72, "jewel": 2.0, "comic": 0.9, "ink": 0.26, "hatch": 0.4, "line": 0.75, "manga": 0.5, "neon": 0.3, "simple": 0.5, "cartoon": 0.62, "stark": 0.42}
 
 ## How heavy the ink line is in each look. 0 is none.
-const LINE := {"jewel": 0.6, "paint": 1.0, "comic": 1.9, "ink": 2.4, "hatch": 1.3, "line": 1.1, "manga": 1.6, "neon": 1.2, "worn": 0.0, "simple": 0.0, "cartoon": 0.9, "stark": 0.0}
+const LINE := {"storybook": 0.0, "jewel": 0.6, "paint": 1.0, "comic": 1.9, "ink": 2.4, "hatch": 1.3, "line": 1.1, "manga": 1.6, "neon": 1.2, "worn": 0.0, "simple": 0.0, "cartoon": 0.9, "stark": 0.0}
 ## How round things are. Under 1, shapes show their flat sides.
-const ROUND := {"jewel": 0.26, "paint": 0.5, "comic": 0.4, "ink": 0.4, "hatch": 0.4, "line": 0.4, "manga": 0.4, "neon": 0.4, "worn": 0.6, "simple": 0.6, "cartoon": 0.4, "stark": 0.45}
+const ROUND := {"storybook": 0.45, "jewel": 0.26, "paint": 0.5, "comic": 0.4, "ink": 0.4, "hatch": 0.4, "line": 0.4, "manga": 0.4, "neon": 0.4, "worn": 0.6, "simple": 0.6, "cartoon": 0.4, "stark": 0.45}
+
+## The look of the room being made or played, where it differs from the
+## game's. The kit sets it as it makes each room.
+static var here := ""
 
 static var _shaders := {}
 static var _outline: Shader
@@ -465,8 +488,16 @@ static var _outline: Shader
 
 ## The look in use: one of LOOKS.
 static func look() -> String:
+	if here != "":
+		return here
 	var named := str(Variations.rule("kinesis.look", "jewel"))
-	return named if named in LOOKS else "jewel"
+	# A storybook room is made as one, so it is never the look of a whole game.
+	return named if named in LOOKS and named != "storybook" else "jewel"
+
+
+## Whether what is being made is for a storybook room.
+static func story() -> bool:
+	return here == "storybook"
 
 
 ## A colour as this look shows it: brighter and cleaner in the simple and
@@ -515,7 +546,7 @@ static func paint(colour: Color, inked := false, strokes := 1.0, grow := 0.012) 
 	var named := look()
 	if not _shaders.has(named):
 		var shader := Shader.new()
-		shader.code = HEAD.replace("WOBBLE", "0.5" if named == "jewel" else "0.0").replace("PLANE_LOW", "0.86" if named == "jewel" else "0.66").replace("PLANE_HIGH", "1.08" if named == "jewel" else "1.16").replace("BUMP", "2.5").replace("//SURFACE", SURFACE[named]).replace("//LIGHT", LIGHT[named])
+		shader.code = HEAD.replace("WOBBLE", "0.5" if named == "jewel" else "0.0").replace("PLANE_LOW", "0.94" if named == "storybook" else ("0.86" if named == "jewel" else "0.66")).replace("PLANE_HIGH", "1.04" if named == "storybook" else ("1.08" if named == "jewel" else "1.16")).replace("BUMP", "0.30" if named == "storybook" else "2.5").replace("//FLAT", "NORMAL = normalize(NORMAL);" if named == "storybook" else "NORMAL = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));").replace("//SURFACE", SURFACE[named]).replace("//LIGHT", LIGHT[named])
 		_shaders[named] = shader
 		_outline = Shader.new()
 		_outline.code = OUTLINE
@@ -524,6 +555,8 @@ static func paint(colour: Color, inked := false, strokes := 1.0, grow := 0.012) 
 	material.set_shader_parameter("colour", tone(colour, inked))
 	material.set_shader_parameter("strokes", strokes)
 	material.set_shader_parameter("body", 1.0 if inked else 0.0)
+	if named == "storybook":
+		material.set_shader_parameter("miniature_grain", Story.still().get_shader_parameter("grain"))
 	surface(material, "cloth" if inked else "plaster")
 	var weight: float = LINE[named]
 	if inked and weight > 0.0:
@@ -569,7 +602,7 @@ static var _maps := {}
 ## or flags. "" takes the map off. The `kinesis.surfaces` rule set to false
 ## turns every map off.
 static func surface(material: ShaderMaterial, of: String) -> ShaderMaterial:
-	if not SURFACES.has(of) or not bool(Variations.rule("kinesis.surfaces", true)):
+	if story() or not SURFACES.has(of) or not bool(Variations.rule("kinesis.surfaces", true)):
 		material.set_shader_parameter("surface_size", Vector2.ZERO)
 		return material
 	if not _maps.has(of):
@@ -732,6 +765,24 @@ static func pool(key: Vector3) -> ArrayMesh:
 ## unless `exact` says to leave it alone.
 static func part(parent: Node3D, mesh: Mesh, at: Vector3, material: Material, turn := Vector3.ZERO, exact := false) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
+	if story() and not exact and material is ShaderMaterial and material.get_shader_parameter("marks") == null:
+		# Kept as numbers until the room is whole, then gathered with the rest.
+		var tint: Color = material.get_shader_parameter("colour")
+		var shape := Story.soften(mesh, tint.lightened(0.1), hash(Vector3i((at * 97.0).round())))
+		instance.position = at
+		instance.rotation_degrees = turn
+		parent.add_child(instance)
+		if Story.gathering:
+			instance.set_meta("shape", shape)
+		else:
+			var alone := ArrayMesh.new()
+			alone.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shape)
+			instance.mesh = alone
+			instance.material_override = Story.moving()
+			instance.layers = 3
+		return instance
+	if story():
+		exact = true
 	if not exact:
 		var where := at + parent.position * 1.7
 		if parent.get_parent() is Node3D:
@@ -754,10 +805,25 @@ static func part(parent: Node3D, mesh: Mesh, at: Vector3, material: Material, tu
 	return instance
 
 
+## A storybook shape made ahead, put in the room to be gathered with the rest.
+static func _piled(parent: Node3D, pile: Story.Pile, at := Transform3D.IDENTITY) -> MeshInstance3D:
+	if not Story.gathering:
+		var alone := Story.put(parent, pile)
+		alone.transform = at
+		return alone
+	var instance := MeshInstance3D.new()
+	instance.set_meta("shape", pile.arrays())
+	instance.transform = at
+	parent.add_child(instance)
+	return instance
+
+
 static func box(parent: Node3D, size: Vector3, at: Vector3, material: Material, turn := Vector3.ZERO) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	# Cut into lengths, so a long board can bow and a wall can ripple.
+	if story():
+		return part(parent, mesh, at, material, turn)
 	mesh.subdivide_width = clampi(int(size.x / 0.45), 0, 36)
 	mesh.subdivide_height = clampi(int(size.y / 0.45), 0, 36)
 	mesh.subdivide_depth = clampi(int(size.z / 0.45), 0, 36)
@@ -957,6 +1023,11 @@ static func solid(parent: Node3D, size: Vector3, at: Vector3, layers := 1) -> St
 ## A solid box you can see.
 static func block(parent: Node3D, size: Vector3, at: Vector3, colour: Color, layers := 1, from := "") -> StaticBody3D:
 	var body := solid(parent, size, at, layers)
+	if story() and from == "blocks":
+		var pile := Story.Pile.new()
+		Story.masonry(pile, size, Transform3D.IDENTITY, hash(Vector3i((at * 10.0).round())) % 9973)
+		_piled(body, pile)
+		return body
 	box(body, size, Vector3.ZERO, built(paint(colour), from) if from != "" else surface(paint(colour), "stone"))
 	return body
 
@@ -965,6 +1036,11 @@ static func block(parent: Node3D, size: Vector3, at: Vector3, colour: Color, lay
 ## a brace across each side.
 static func crate(parent: Node3D, size: Vector3, at: Vector3, colour: Color, layers := 1) -> StaticBody3D:
 	var body := solid(parent, size, at, layers)
+	if story():
+		var pile := Story.Pile.new()
+		Story.crate(pile, size, colour)
+		_piled(body, pile)
+		return body
 	var board := surface(paint(colour), "timber")
 	var frame := surface(paint(colour.darkened(0.28)), "timber")
 	var beam := minf(size.x, minf(size.y, size.z)) * 0.09

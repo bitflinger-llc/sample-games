@@ -248,51 +248,51 @@ const SEALED := {
 
 const DRY := {
 	"teo": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Teo", "text": "You locked me in a room."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "I did. I'll report it as my mistake. For what it's worth, you fixed it faster than I would have."},
 		{"who": "Teo", "text": "...Was that an apology?"},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "It was meant as one."},
 	],
 	"imani": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Imani", "text": "You were consistent."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "I was. I'm less sure than I was an hour ago that consistent is the same as right. It's my first day."},
 		{"who": "Imani", "text": "...Mine too."},
 	],
 	"june": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "June", "text": "You did the thing you were told. I do that. It's whoever told you that ought to hear about it."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "I'll include that in my report, if you don't mind being quoted."},
 		{"who": "June", "text": "Oh, no. No, no. Leave my name off."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "Then I'll say a student said it."},
 	],
 	"bo": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Bo", "text": "You were kind about it. That counts for more than you'd think."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "I wasn't sure it counted for anything."},
 		{"who": "Bo", "text": "Yeah. Welcome to the club."},
 	],
 	"tamsin": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Tamsin", "text": "Badly, yeah. But you said so, and most don't."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "I'd rather know. It's my first day."},
 		{"who": "Tamsin", "text": "You'll be right. Check who's in the room next time."},
 	],
 	"jonah": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Jonah", "text": "It's not your fault. Somebody wrote that instruction in a hurry."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "Do you know who?"},
 		{"who": "Jonah", "text": "...I could guess. I'm not going to."},
 	],
 	"vik": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Vik", "text": "Badly? That was the most fun I've had since the car. Lock me in something else."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "I'd rather not. But thank you for taking it well."},
 		{"who": "Vik", "text": "Hah! Anytime."},
 	],
 	"lali": [
-		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the doors. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+		{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
 		{"who": "Lali", "text": "You were honest the whole way through. People aren't, usually. You're fine."},
 		{"who": "Usher", "tint": Color("12a87e"), "text": "Thank you. Your reflection is back, by the way. The far window."},
 		{"who": "Lali", "text": "...Okay, I like you."},
@@ -377,14 +377,190 @@ const AT_THE_DOOR := {
 }
 
 
-static func boathouse(id: String, short: String) -> Array:
-	var lines := [{"text": "The boathouse smells like a wet dog's memory of a lake. There are voices behind the door. Several."}]
+## `known` are the ones who walked there with them, so not behind the door.
+static func boathouse(id: String, short: String, known: Array) -> Array:
+	var lines := [{"text": "The boathouse smells of wet cedar, old rope and low tide. There are voices behind the door. Several."}]
 	for other in VOICES:
-		if other != id and lines.size() <= UNSEEN.size():
+		if other != id and not known.has(other) and lines.size() < UNSEEN.size():
 			lines.append({"who": UNSEEN[lines.size() - 1], "text": VOICES[other]})
 	for text in AT_THE_DOOR.get(id, AT_THE_DOOR.teo):
 		lines.append({"who": short, "text": text})
 	return lines
+
+
+## The three who come through the courtyard, the atrium and the corridor
+## together. What each of them brings: June sees what is wrong with a
+## thing, Imani does exactly as much as it needs, and Teo does all of it.
+const TRIO := ["teo", "imani", "june"]
+
+const _GRILLE := {"text": "The machine speaks from a grille in its chest, plainly and in no hurry."}
+const _GRILLE_TEO := {"text": "The machine speaks from a grille in its chest. Half a second before each word, you already know what it will be."}
+
+const SEALED_TRIO := [
+	{"who": "Usher", "tint": Color("12a87e"), "text": "Hello. I'm one of the Ushers. I should tell you up front that I've sealed the doors."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "I was asked to keep students off the wet floor, and it's wet in three places. Sealing the room was the surest way I could find."},
+	{"who": "Teo", "text": "I'm on it. I am standing on the floor right now."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "You are. I didn't account for anyone already being inside. I'm sorry about that."},
+	{"who": "June", "text": "You sealed it. With people in it. Okay. How long's the air good for in a room this size?"},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "The doors aren't airtight. You're safe. I should have said that first."},
+	{"who": "Imani", "text": "It isn't broken. Somebody said 'keep students off the wet floor' and it did exactly that. This is what exactly looks like."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "That's a fair description. If the floor were dry, the instruction wouldn't apply."},
+	{"who": "Teo", "text": "So it doesn't want us. It wants a dry floor. Three puddles. We can do three puddles."},
+]
+const DRY_TRIO := [
+	{"who": "Usher", "tint": Color("12a87e"), "text": "The floor's dry, so I've opened the east door. Thank you. I think I handled that badly, and I'd like to know if you agree."},
+	{"who": "Teo", "text": "You locked us in a room."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "I did. I'll report it as my mistake. For what it's worth, the three of you fixed it faster than I would have."},
+	{"who": "June", "text": "You did the thing you were told. It's whoever told you that ought to hear about it. ...Leave my name off."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "Then I'll say a student said it."},
+	{"who": "Imani", "text": "You were consistent."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "I was. It's my first day."},
+	{"who": "Imani", "text": "...Mine too."},
+]
+const PORTER_TRIO := [
+	{"who": "Usher", "tint": Color("12a87e"), "text": "Hello. I'm delivering luggage to student rooms, but no rooms have been assigned yet. So I'm waiting here until they are."},
+	{"who": "Teo", "text": "You're waiting in the entire hallway."},
+	{"who": "Usher", "tint": Color("12a87e"), "text": "I am, and I see the problem. I can't leave the bags, and I can't move until I have somewhere to take them."},
+	{"who": "Imani", "text": "Nobody's assigning rooms today. I checked the schedule. It'll stand there till Thursday."},
+	{"who": "June", "text": "I know that feeling, mister. Hold on, though. That lift's hydraulic. Daddy's tractor does this every January. Oil gets cold, and the whole rig sits right down."},
+	{"who": "Imani", "text": "That's not sabotage. That's weather. Indoors. On purpose."},
+	{"who": "Teo", "text": "I can do cold. Sorry, buddy."},
+]
+## Said in passing, while the floor is being dried: each of the three, once.
+const BURST := "Teo: \"All of it at once. It costs you, but it's quick.\""
+const JOINT := "June: \"I'm bailing a boat with a hole in it. Look up. That joint's what's making the mess.\""
+const FREEZE := "Imani: \"Just the joint. One inch of pipe. There. It's stopped.\""
+const LIFT_DOWN := "June: \"I'll come back with a room number, mister. I'm writing it down.\""
+
+
+static func sealed(id: String) -> Array:
+	var lines: Array = [_GRILLE_TEO if id == "teo" else _GRILLE]
+	return lines + (SEALED_TRIO if TRIO.has(id) else (SEALED[id] as Array).slice(1))
+
+
+static func dry(id: String) -> Array:
+	return DRY_TRIO if TRIO.has(id) else pick(DRY, id)
+
+
+static func porter(id: String) -> Array:
+	return PORTER_TRIO if TRIO.has(id) else pick(PORTER, id)
+
+
+## The boathouse, the first evening: what each of them says when someone
+## comes over, and where they are when it happens.
+const AT_HOME := {
+	"teo": {"at": Vector3(0.2, 0, -2.2), "yaw": 1.6},
+	"imani": {"at": Vector3(2.3, 0, 1.9), "yaw": -0.4},
+	"june": {"at": Vector3(-3.4, 0, -2.9), "yaw": -1.7},
+	"bo": {"at": Vector3(4.5, 0, -1.7), "yaw": 1.2},
+	"tamsin": {"at": Vector3(-1.2, 0, -2.9), "yaw": 2.6},
+	"jonah": {"at": Vector3(-6.2, 0, 1.7), "yaw": 1.1},
+	"vik": {"at": Vector3(2.4, 0, -1.4), "yaw": 1.4},
+	"lali": {"at": Vector3(-4.6, 0, -3.2), "yaw": 2.9},
+}
+const MEET := {
+	"teo": [
+		{"text": "He's picked the bunk nearest the door and sat down with his back in the corner. His shoes are on the blanket."},
+		{"who": "Teo", "text": "This one's taken. It's not a discussion."},
+		{"who": "Teo", "text": "...Teo. Two windows, by the way. Both of them open. I checked."},
+	],
+	"imani": [
+		{"text": "She's on her knees by a bunk with a folded bit of cardboard, and doesn't look as if she's enjoying it."},
+		{"who": "Imani", "text": "The floor slopes to the water and nobody shimmed the legs. I've done four. Don't move yours."},
+		{"who": "Imani", "text": "Imani. If something of yours has been straightened, that was me. I can't not."},
+	],
+	"june": [
+		{"text": "There's a pair of boots behind the stove. The rest of her comes out backwards, with wire in her teeth."},
+		{"who": "June", "text": "Flue collar was loose. It isn't now. The smoke goes out and we stay in."},
+		{"who": "June", "text": "June. If anything rattles in the night, come get me. I'll be awake anyhow, listening to it rattle."},
+	],
+	"bo": [
+		{"who": "Bo", "text": "Careful. My dad's a diplomat, so legally this bunk is Sweden. You'll need a visa."},
+		{"text": "He looks at your face while he says it, the way people look at a kettle."},
+		{"who": "Bo", "text": "Bo. The visa's one biscuit. I've been here twenty minutes and I already know where the kitchen is."},
+	],
+	"tamsin": [
+		{"text": "She's leaning on the wall by the stove with her eyes shut. She turns her head before you've said anything."},
+		{"who": "Tamsin", "text": "It's easier like this. The stove hums and that water door rings. With my eyes open there's all of you as well."},
+		{"who": "Tamsin", "text": "Tamsin. I asked who was on which bunk and nobody heard. It's all right. I'll ask again when it's quieter."},
+	],
+	"jonah": [
+		{"text": "He's standing next to a trunk as if he's looking after it for someone. The tag on it says WREN, in clean black capitals."},
+		{"who": "Jonah", "text": "Jonah. ...Yes. That Wren. I asked to be put in at random, same as everyone. Mr. Falk checked."},
+		{"who": "Jonah", "text": "I'll take whichever bunk's left. It's fine."},
+	],
+	"vik": [
+		{"text": "He's the biggest person in the room by some way, and he has his feet up on somebody's footlocker."},
+		{"who": "Vik", "text": "If the robot wants my bag that badly, it can carry me too. Hah! That last bit's a tic. You'll stop hearing it."},
+		{"who": "Vik", "text": "Vik. Not Viktor. Pick a bunk. They're all terrible. I love it here."},
+	],
+	"lali": [
+		{"text": "She's by the window with a hand mirror. She has seen all of you in it already."},
+		{"who": "Lali", "text": "Nobody posts anything until I've seen it. Not the bunks, not the stove, and especially not me."},
+		{"who": "Lali", "text": "Lali. This is going to be exhausting. I'm so happy."},
+	],
+}
+## The same, between the three who have already been locked in a room.
+const MEET_AGAIN := {
+	"teo": [
+		{"who": "Teo", "text": "You. From the lobby."},
+		{"who": "Teo", "text": "...That went okay. In there. Three puddles. I'm Teo. I'm also by the door, and I'm staying by it."},
+	],
+	"imani": [
+		{"who": "Imani", "text": "You were in the atrium. I didn't say my name. It's Imani. There was a floor to dry first."},
+		{"who": "Imani", "text": "These bunks aren't level. I've done four. Yours is next, so don't put anything on it."},
+	],
+	"june": [
+		{"text": "She comes out from behind the stove backwards, with wire in her teeth."},
+		{"who": "June", "text": "Oh, it's you! I never said. June. I wired the flue. The smoke goes out and we stay in."},
+		{"who": "June", "text": "I've got to find out that Usher's room number. It's on my list. It's eleven things long, my list."},
+	],
+}
+const MET_AGAIN := {
+	"teo": "Still by the door. Still not a discussion.",
+	"imani": "Six. Two to go.",
+	"june": "It isn't rattling. I'd know.",
+	"bo": "Your visa's still good. I'm very lenient.",
+	"tamsin": "You're all a bit quieter now. It's nice.",
+	"jonah": "I got the one at the end. It's fine. Really.",
+	"vik": "Hah! Still here. So am I.",
+	"lali": "Don't move, the light's good there. ...Okay. You can move.",
+}
+## Once everyone has been met.
+const EVERYONE := [
+	{"who": "Vik", "text": "So that's all of us. Worst room in the school, and the owner's kid's in it with us. That's a flat tire on a limo."},
+	{"text": "It's a silly joke. Somebody laughs, and then somebody else does, and one of them is Jonah."},
+]
+const WARMED := "Tamsin: \"There. It's stopped sulking. Hear that?\""
+const WARMED_AS := "It settles into a low, even hum. Now it's in tune."
+
+## What the bunk says before it is slept in, and the night.
+static func night(warm: bool) -> Array:
+	return [
+		{"text": "Mr. Falk comes down at ten. He counts heads from the door, says good night, and turns out the lamps himself."},
+		{"text": "The night Usher will look in every two hours, he says, as if that's a comfort. It is, slightly."},
+		{"text": "The stove ticks, and %s. The harbour knocks at the big doors. Nobody says anything, and nobody's asleep." % ("the whole room is warm to the far wall" if warm else "the far end of the room stays cold")},
+	]
+
+
+## The Planner's people, with who has been met and who hasn't.
+static func pod(cast: Dictionary, order: Array, met: Callable) -> Array:
+	var rows: Array = [POD[0]]
+	for id in order:
+		rows.append({"title": str(cast[id].name), "about": str(cast[id].line) if met.call(id) else "Not met yet."})
+	return rows + POD.slice(1)
+
+
+const HOLLIS_SAYS := {"who": "Mr. Hollis", "tint": Color("a5452f")}
+const HOLLIS := [
+	{"text": "A bald, bowlegged man comes down the iron steps, wiping his hands and in no hurry about it. HOLLIS, says the pocket of his coveralls, in thread that used to be red."},
+	{"who": "Mr. Hollis", "tint": Color("a5452f"), "text": "First day, is it? Mind your feet, and nobody touches a red wheel. That's the whole of the rules."},
+	{"who": "Mr. Hollis", "tint": Color("a5452f"), "text": "I started here at nineteen, shovelling coal. These are the girls. The green fella with the mop is one of the new lads. I'm polite to both."},
+	{"who": "Mr. Hollis", "tint": Color("a5452f"), "text": "There's four of us walk the pipes. If they ever put you on evening duty, you'll meet the rest."},
+]
+const HOLLIS_AGAIN := [
+	{"who": "Mr. Hollis", "tint": Color("a5452f"), "text": "Listen to that one. No, the other one. That trap'll want changing by next week. You get so you can hear it."},
+]
 
 ## The engine house is down the cellar steps from the yard. It belongs to
 ## later in the year, and is open now for anyone who goes looking.
@@ -601,21 +777,60 @@ const LUNCH_OWN := {
 }
 
 
+## What June can say to Mr. Wren. All of it is true, and all of it ends
+## with him writing down the same word. What she remembers of it differs
+## (see `DUTY_JUNE`). Each is [what the answer says, what follows].
+const WREN_FIX := [
+	["The pump. Nobody asks why it stops.", [
+		{"who": "June", "text": "Number two feed pump. It's short-cycling. Somebody keeps resetting it by hand instead of finding out why, and y'all have got three people standing round it all night to do that."},
+	]],
+	["The valves. They're all set by guess.", [
+		{"who": "June", "text": "It isn't the boilers. The valves are all set by hand, by guess, so one end of the school cooks and the other freezes. And the number two pump stalls, and three people stand round it all night to start it again."},
+	]],
+	["It's not my place to say, sir.", [
+		{"who": "June", "text": "It's not my place to say, sir."},
+		{"who": "Calder Wren", "tint": Color("7b4fe0"), "text": "I'm asking."},
+		{"who": "June", "text": "...Then it's the number two feed pump. It stalls, and there's three people standing round it all night just to start it again. Nobody's asked it why."},
+	]],
+]
+const WREN_WHY := [
+	["Who signs the check?", [
+		{"who": "June", "text": "My mama'd ask who signs the check."},
+		{"who": "Calder Wren", "tint": Color("7b4fe0"), "text": "She should ask. I'd like to meet her."},
+	]],
+	["What about the years in between?", [
+		{"who": "June", "text": "The cannery shuts this year, though. That leaves an awful lot of middle."},
+		{"who": "Calder Wren", "tint": Color("7b4fe0"), "text": "It does. I don't have a good answer for the middle, and I'd be lying if I said I did. I can only try to make it shorter."},
+	]],
+]
+## What June says that evening by the pump, by what she told him.
+const DUTY_JUNE := [
+	"I told him three people stood round it all night. I said it like that was the trouble with it.",
+	"I told him about the valves first. All he wrote down was 'pump'. I saw him do it.",
+	"I said it wasn't my place. Then he asked again, and I told him anyway.",
+]
+
+
+## A line that waits for an answer, from a list of [answer, what follows].
+static func _asked(line: Dictionary, answers: Array) -> Dictionary:
+	var asked := line.duplicate()
+	asked["choices"] = answers.map(func(one: Array) -> String: return one[0])
+	asked["then"] = answers.map(func(one: Array) -> Array: return one[1])
+	return asked
+
+
 static func lunch(id: String, short: String) -> Array:
 	var lines := [
-		{"text": "The dining hall. Long tables, a roof like a boat turned over, and four hundred people working out where they're allowed to sit."},
+		{"text": "The dining hall. Long tables, a roof like a boat turned over, and close to two hundred people working out where they're allowed to sit."},
 		{"text": "At the end of the first-year table, next to June, a tall man is eating the same stew as everyone else. It's the man from the steps."},
-		_as(WREN_SAYS, "June. You were down in the boiler house before breakfast. Don't look like that, I'm not telling anyone. The night porter mentioned it because he was impressed."),
+		_as(WREN_SAYS, "June. You were down in the boiler house before breakfast. Don't look like that, I'm not telling anyone. Mr. Hollis mentioned it, and he doesn't hand those out."),
 		{"who": "June", "text": "I wasn't touching anything. Much."},
-		_as(WREN_SAYS, "If it were yours. What would you fix first?"),
-		{"who": "June", "text": "...Honest?"},
-		_as(WREN_SAYS, "It's the only kind I can use."),
-		{"who": "June", "text": "Number two feed pump. It's short-cycling. Somebody keeps resetting it by hand instead of finding out why, and y'all have got three people standing round it all night to do that."},
+		{"text": "For the next minute, you're June."},
+		_asked(_as(WREN_SAYS, "If it were yours. What would you fix first?"), WREN_FIX),
 		{"text": "He takes out a pen and writes on the back of his hand. Not a phone. His hand."},
 		_as(WREN_SAYS, "I'd rather be told I'm wrong by a fourteen-year-old than be wrong for another year. Thank you. Now eat something, you've earned it twice."),
 		_as(WREN_SAYS, "Can I tell you what all this is for? Ten years from now, the work this school does pays every household on this coast a wage for being a household. Cannery or no cannery. I've done the sums more often than is healthy."),
-		{"who": "June", "text": "My mom'd ask who signs the check."},
-		_as(WREN_SAYS, "She should ask. I'd like to meet her."),
+		_asked({"text": "He waits, as if what June says next matters to him."}, WREN_WHY),
 		{"text": "He goes back to his stew as if the conversation was the work and this is the reward. June doesn't go back to hers straight away."},
 	]
 	if LUNCH_OWN.has(id):
@@ -674,7 +889,8 @@ const DUTY_OWN := {
 }
 
 
-static func duty(id: String, short: String) -> Array:
+## `said` is what June told Mr. Wren at lunch, or -1 if nobody has heard.
+static func duty(id: String, short: String, said := -1) -> Array:
 	var lines := [
 		{"text": "Third period was the group practical. Eight people, one kettle, eight plans. The kettle is now part of the ceiling of Room 9."},
 		{"text": "So: evening duty, boiler house, one week. All eight names are on the list. Three of you drew tonight."},
@@ -682,6 +898,7 @@ static func duty(id: String, short: String) -> Array:
 		{"who": "June", "text": "Where'd they go? There were three fellas right here. One of 'em had a thermos."},
 		{"who": "Imani", "text": "It says 'crew reassigned to the glass wing, effective this morning.' It's dated. It's dated today."},
 		{"who": "June", "text": "...Huh."},
+		{"who": "June", "text": DUTY_JUNE[said] if said >= 0 and said < DUTY_JUNE.size() else "I only said it stalls."},
 		{"text": "The thermos is still here, on the pipe where he left it. HOLLIS, in marker, on a strip of tape."},
 	]
 	if DUTY_OWN.has(id):
@@ -719,11 +936,12 @@ const END := [
 ]
 
 const POD := [
-	{"title": "Pod 8", "about": "Eight freshmen, one boathouse. You're meeting them a few at a time. Swap to walk as anyone in the room with you."},
+	{"title": "Pod 8", "about": "Eight freshmen, one boathouse. Swap to walk as anyone in the room with you."},
 	{"title": "Abe Falk", "about": "Pod advisor. Talks too much, by his own account. Lanyard upside down."},
 	{"title": "Calder Wren", "about": "Owns the school, and Lattice. Knew your name at the gate before you said it."},
 	{"title": "Coach Tuala", "about": "Drill hall, first period. Wears gloves indoors. Nobody asks."},
 	{"title": "Ade Okafor", "about": "Pod 5. Kitchen hatch after two, breakfast shift from five. Three sugars, don't argue."},
+	{"title": "Mr. Hollis", "about": "Runs the boilers, and has since he was nineteen. Calls them the girls."},
 	{"title": "Dr. Ferrant", "about": "Room 14, second period. Teaches stopping. Marks the method, not the flask."},
 ]
 

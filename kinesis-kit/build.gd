@@ -13,6 +13,15 @@ static func shell(room: Node3D, low: Vector3, high: Vector3, floor_colour: Color
 	var size := high - low
 	var mid := (low + high) / 2.0
 	room.bounds = AABB(low - Vector3(0.5, 3.0, 0.5), size + Vector3(1.0, 6.0, 1.0))
+	if Look.story():
+		# The same six boxes to be stopped by. What is seen is the room's to make.
+		Look.solid(room, Vector3(size.x + 2, 1, size.z + 2), Vector3(mid.x, low.y - 0.5, mid.z))
+		Look.solid(room, Vector3(1, size.y, size.z + 2), Vector3(low.x - 0.5, mid.y, mid.z))
+		Look.solid(room, Vector3(1, size.y, size.z + 2), Vector3(high.x + 0.5, mid.y, mid.z))
+		Look.solid(room, Vector3(size.x + 2, size.y, 1), Vector3(mid.x, mid.y, low.z - 0.5))
+		Look.solid(room, Vector3(size.x + 2, size.y, 1), Vector3(mid.x, mid.y, high.z + 0.5))
+		Look.solid(room, Vector3(size.x + 2, 1, size.z + 2), Vector3(mid.x, high.y + 0.5, mid.z))
+		return
 	var ground := Look.solid(room, Vector3(size.x + 2, 1, size.z + 2), Vector3(mid.x, low.y - 0.5, mid.z))
 	Look.box(ground, Vector3(size.x + 2, 1, size.z + 2), Vector3.ZERO, Look.built(Look.paint(floor_colour, false, 0.45), "tiles"))
 	Look.block(room, Vector3(1, size.y, size.z + 2), Vector3(low.x - 0.5, mid.y, mid.z), wall_colour, 1, "blocks")
@@ -50,6 +59,14 @@ static func sun(room: Node3D, turn: Vector3, colour: Color, energy: float) -> vo
 	# Two slices of shadow, not the usual four: every slice draws the room again.
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	light.directional_shadow_max_distance = 32.0
+	if Look.story():
+		# Only what moves throws a shadow, and only near by.
+		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		light.directional_shadow_max_distance = 16.0
+		light.shadow_blur = 1.3
+		light.shadow_opacity = 0.58
+		light.light_color = colour.lerp(Color("f4dcbd"), 0.15)
+		light.light_energy = energy * 0.94
 	room.add_child(light)
 
 
@@ -59,6 +76,9 @@ static func lamp(room: Node3D, at: Vector3, colour: Color, energy: float, reach:
 	light.light_color = colour
 	light.light_energy = energy * float(Look.LAMPS.get(Look.look(), 1.0))
 	light.omni_range = reach * (1.25 if Look.LAMPS.has(Look.look()) else 1.0)
+	if Look.story():
+		# Walls and floors have their lamplight already.
+		light.light_cull_mask = 2
 	room.add_child(light)
 	return light
 
@@ -121,10 +141,14 @@ static func door(room: Node3D, at: Vector3, facing: float, open: bool) -> Dictio
 	return {"shutter": skeleton, "bulb": bulb, "lamp": light}
 
 
-static func open_door(door: Dictionary) -> void:
+## `at_once` skips the shutter's rise, for a door that was opened before.
+static func open_door(door: Dictionary, at_once := false) -> void:
 	var skeleton: Skeleton3D = door.shutter
-	skeleton.create_tween().tween_method(func(lift: float) -> void:
-		skeleton.set_bone_pose_position(1, Vector3(0, lift, 0)), 0.0, 2.75, 1.4).set_trans(Tween.TRANS_SINE)
+	if at_once:
+		skeleton.set_bone_pose_position(1, Vector3(0, 2.75, 0))
+	else:
+		skeleton.create_tween().tween_method(func(lift: float) -> void:
+			skeleton.set_bone_pose_position(1, Vector3(0, lift, 0)), 0.0, 2.75, 1.4).set_trans(Tween.TRANS_SINE)
 	(door.bulb.material_override as StandardMaterial3D).albedo_color = Jewel.EMERALD
 	door.lamp.light_color = Jewel.EMERALD
 
