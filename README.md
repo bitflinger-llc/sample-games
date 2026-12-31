@@ -16,8 +16,8 @@ root opened and nothing below it sealed.
 | Game | Built on | What it is |
 |---|---|---|
 | [Boxborough](boxborough) | a root | A tiny town to grow: homes need farms, shops need people, parks keep everyone cheerful. |
-| [Brass Orchard](brass-orchard) | a root | A pinball table: two flippers, three bumpers, and lanes to light for a bonus. |
-| ↳ [Brass Orchard Night Garden](brass-orchard-night-garden) | [Brass Orchard](brass-orchard) | Brass Orchard's pinball table, redrawn as a garden under the moon. |
+| [Brass Orchard](brass-orchard) | a root | Classic three-ball pinball and a 23-stage orchard circuit with aimed serves, bumper combos, gate targets and a tournament cup. |
+| ↳ [Brass Orchard Night Garden](brass-orchard-night-garden) | [Brass Orchard](brass-orchard) | Brass Orchard classic pinball and its 23-stage circuit, redrawn as a moonlit garden. |
 | [Breachline](breachline) | a root | A tactical first-person shooter against bots: short rounds, few shots, and corners that matter. |
 | ↳ [Breachline Last Light](breachline-last-light) | [Breachline](breachline) | Breachline from late afternoon into night: each round is darker, and the bots react faster. |
 | [Burrowmate](burrowmate) | a root | Pet care in one sitting: feed, wash, play with and rest a small creature through a single day and see how it grows. |

@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Brass Orchard's pinball table, redrawn as a garden under the moon.
+Brass Orchard classic pinball and its 23-stage circuit, redrawn as a moonlit garden.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Brass Orchard Night Garden* |
 | Built on | [Brass Orchard](../brass-orchard) |
-| What it adds | new table art |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | Moonlit garden art and themed circuit stage names; inherits Brass Orchard gameplay and checkpoint progress. |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Change the look, keep the game](https://docs.godot.bitflinger.net/guide/ways-to-extend/change-the-look.html) |
 
@@ -40,6 +40,7 @@ Rules Brass Orchard sets:
 
 | Rule | Type | What it does |
 |---|---|---|
+| `table.theme` | String | Presentation theme. orchard or night (does not change game physics). |
 | `balls` | int, 1 to 9 | Balls in a game. |
 | `table.tilt` | float, 200 to 2500 | How hard the table pulls the ball down, in units a second squared. The table is 420 by 720. |
 | `flipper.speed` | float, 5 to 40 | How fast a flipper swings, in radians a second. |
@@ -64,14 +65,14 @@ Slots:
 
 | Name | What it is |
 |---|---|
-| `skin` | The table's art: a Node2D drawn on the 420 by 760 table, under the rails, bumpers, flippers and ball. Empty, the table is a plain shape. |
+| `skin` | The table's art: a Node2D drawn on the 420 by 720 playfield (art may extend to 760), under the rails, bumpers, flippers and ball. Empty, the table is a plain shape. |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`garden.gd`](garden.gd) | The night garden: a moon, hedges and flowers, drawn on Brass Orchard's 420 by 760 table. |
+| [`garden.gd`](garden.gd) | The root supplies physical rails, targets, ball and HUD. |
 | [`layer.gd`](layer.gd) | Brass Orchard Night Garden: the same pinball table, with new art. |
 
 ## Making your own game from it

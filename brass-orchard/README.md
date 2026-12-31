@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A pinball table: two flippers, three bumpers, and lanes to light for a bonus.
+Classic three-ball pinball and a 23-stage orchard circuit with aimed serves, bumper combos, gate targets and a tournament cup.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Brass Orchard* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Change the look, keep the game](https://docs.godot.bitflinger.net/guide/ways-to-extend/change-the-look.html) |
 | Games built on it | [Brass Orchard Night Garden](../brass-orchard-night-garden) |
@@ -25,6 +25,7 @@ Rules Brass Orchard sets:
 
 | Rule | Type | What it does |
 |---|---|---|
+| `table.theme` | String | Presentation theme. orchard or night (does not change game physics). |
 | `balls` | int, 1 to 9 | Balls in a game. |
 | `table.tilt` | float, 200 to 2500 | How hard the table pulls the ball down, in units a second squared. The table is 420 by 720. |
 | `flipper.speed` | float, 5 to 40 | How fast a flipper swings, in radians a second. |
@@ -49,15 +50,16 @@ Slots:
 
 | Name | What it is |
 |---|---|
-| `skin` | The table's art: a Node2D drawn on the 420 by 760 table, under the rails, bumpers, flippers and ball. Empty, the table is a plain shape. |
+| `skin` | The table's art: a Node2D drawn on the 420 by 720 playfield (art may extend to 760), under the rails, bumpers, flippers and ball. Empty, the table is a plain shape. |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`circuit.gd`](circuit.gd) | Each stage teaches a different target or table skill. |
 | [`layer.gd`](layer.gd) | Brass Orchard: a pinball root. |
-| [`table.gd`](table.gd) | The table is 420 by 720 units, scaled to the screen's height. |
+| [`table.gd`](table.gd) | Table-space physics and responsive screen-space HUD are kept separate. |
 
 ## Making your own game from it
 

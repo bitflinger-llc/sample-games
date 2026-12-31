@@ -1,15 +1,16 @@
 {
   "name": "Brass Orchard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A pinball table: two flippers, three bumpers, and lanes to light for a bonus.",
-  "added": "a ball that rolls and rebounds, flippers that throw it, bumpers that kick, lights that pay when all are lit",
+  "summary": "Classic three-ball pinball and a 23-stage orchard circuit with aimed serves, bumper combos, gate targets and a tournament cup.",
+  "added": "A responsive pinball table with a classic game, varied challenge layouts, gate targets, ball save, personal best and a saved circuit.",
   "genre": "arcade",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
+  "saving": "checkpoints",
   "difficulty": "moderate",
-  "controls": "Hold the left or right half of the screen to raise that flipper. Tap to serve a ball. Arrow keys and space work too.",
+  "controls": "Hold the left or right half to raise a flipper (arrows, A/D). Tap to serve in Classic. In Circuit, hold left, middle or right (or hold an arrow and Space) and release in the gold band. C switches Classic/Circuit between balls. Pause with P or the Pause button.",
   "cover": {"sky": "#1A1423", "ground": "#372549", "accent": "#EACDC2"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/brass-orchard",
@@ -19,6 +20,7 @@
   "seal": [],
   "offers": {
     "rules": {
+      "table.theme": {"type": "String", "about": "Presentation theme. orchard or night (does not change game physics)."},
       "balls": {"type": "int", "range": [1, 9], "about": "Balls in a game."},
       "table.tilt": {"type": "float", "range": [200, 2500], "about": "How hard the table pulls the ball down, in units a second squared. The table is 420 by 720."},
       "flipper.speed": {"type": "float", "range": [5, 40], "about": "How fast a flipper swings, in radians a second."},
@@ -30,7 +32,7 @@
       "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `table`, `rail`, `ball`, `flipper`, `bumper`, `lit` and `ink`."}
     },
     "slots": {
-      "skin": "The table's art: a Node2D drawn on the 420 by 760 table, under the rails, bumpers, flippers and ball. Empty, the table is a plain shape."
+      "skin": "The table's art: a Node2D drawn on the 420 by 720 playfield (art may extend to 760), under the rails, bumpers, flippers and ball. Empty, the table is a plain shape."
     },
     "events": {
       "world.ready": {"about": "The table is ready.", "payload": {"table": "Control"}},

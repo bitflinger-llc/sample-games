@@ -1,13 +1,14 @@
 extends Node
 ## Brass Orchard Night Garden: the same pinball table, with new art. The
-## child fills Brass Orchard's `skin` slot and changes nothing else, so the
-## ball, the flippers and the scoring all play exactly as before.
+## child fills Brass Orchard's `skin` slot and sets presentation rules only.
+## The ball, flippers, scoring and circuit mechanics are inherited.
 
 const Garden := preload("garden.gd")
 
 
 func _ready() -> void:
 	Variations.fill_slot("skin", func() -> Node2D: return Garden.new())
+	Variations.set_rule("table.theme", "night")
 	# Pale rails and moonlit bumpers to match.
 	var colours: Dictionary = Variations.rule("colours").duplicate()
 	colours.rail = "c9bfff"
