@@ -9,7 +9,7 @@
   "players": "1",
   "session": "under-5",
   "difficulty": "moderate",
-  "controls": "WASD/stick to move, drag to look. Two slots hold your routines and items: Excite and Draw at first. F or Y swaps, G or Back changes slots.",
+  "controls": "WASD/stick moves, drag looks. Two slots for routines and items. F or Y swaps, G or Back changes slots.",
   "cover": {
     "sky": "#17141F",
     "ground": "#2C2447",
