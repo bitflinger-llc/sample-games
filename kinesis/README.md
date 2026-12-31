@@ -12,7 +12,7 @@ Freshman year at a school where every mind bends heat its own way. Arrival day, 
 | Play it | Open **Bitflinger Games** and search for *Kinesis* |
 | Built on | [Wrenfield](../wrenfield) |
 | What it adds | the story: Pod 8, arrival day, an owner who knows every name, a drill hall, a class on stopping, lunch with kitchen arms, and evening duty in the boiler house |
-| Version here | 0.6.0, the version in the catalogue |
+| Version here | 0.6.1, the version in the catalogue |
 | Rating | Ages 13 and up |
 
 ## What you can change when you extend it
