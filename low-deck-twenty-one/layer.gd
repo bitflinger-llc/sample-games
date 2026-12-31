@@ -22,4 +22,4 @@ func _ready() -> void:
 	Variations.set_rule("target", 18)
 	Variations.set_rule("dealer.stands", 15)
 	Variations.set_rule("table.title", "Low Deck Twenty-One")
-	Variations.set_rule("colours", {"felt": "25425c", "card": "fff3dd", "red": "e3386b", "black": "17141f", "ink": "f0ecfa", "button": "355875"})
+	Variations.set_rule("colours", {"felt": "17141f", "card": "f0ecfa", "red": "e3386b", "black": "17141f", "ink": "f0ecfa", "button": "2b4a9e"})

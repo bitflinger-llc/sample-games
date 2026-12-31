@@ -11,7 +11,7 @@ A short fictional score-only card game, plus 80 offline arithmetic, pattern, mem
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Dealer's Table* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.2.0, the version in the catalogue |
+| Version here | 1.2.1, the version in the catalogue |
 | Rating | Ages 13 and up |
 | What it teaches | [A slot that returns data](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-returns-data.html) |
 | Games built on it | [Low Deck Twenty-One](../low-deck-twenty-one) |

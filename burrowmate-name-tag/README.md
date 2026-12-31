@@ -12,7 +12,7 @@ The Burrowmate journey and activity book, plus a persistent personal name that f
 | Play it | Open **Bitflinger Games** and search for *Burrowmate Name Tag* |
 | Built on | [Burrowmate](../burrowmate) |
 | What it adds | persistent name tag, responsive modal naming window with cancellation |
-| Version here | 1.2.0, the version in the catalogue |
+| Version here | 1.2.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Put your own buttons and windows over a game](https://docs.godot.bitflinger.net/guide/ways-to-extend/your-own-buttons-and-windows.html) |
 

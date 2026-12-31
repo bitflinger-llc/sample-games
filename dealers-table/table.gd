@@ -15,6 +15,10 @@ var _settled := false
 var _over := false
 var _note := ""
 var _tint := {}
+# The table's own jewel colours, from the look every Bitflinger demo shares.
+const EDGE := Color("7b4fe0")
+const GOLD := Color("f9d280")
+const SOFT := Color("cdc3ee")
 var _rng := RandomNumberGenerator.new()
 var _touches := {}
 var _keys := {}
@@ -457,8 +461,12 @@ func _wrap(at: Vector2, txt: String, px: int, tint: Color, width: float, center:
 
 func _btn(rect: Rect2, id: String, text: String, enabled := true) -> void:
 	var ink: Color=_tint.ink
-	draw_rect(rect, _tint.button if enabled else _tint.button.darkened(0.5))
-	draw_rect(rect,Color("d6b678") if enabled else Color("65756e"),false,1.5)
+	var box:=StyleBoxFlat.new()
+	box.bg_color=_tint.button if enabled else _tint.button.darkened(0.5)
+	box.set_corner_radius_all(9)
+	box.set_border_width_all(1)
+	box.border_color=Color(ink,0.16 if enabled else 0.08)
+	draw_style_box(box,rect)
 	_label(rect.position+Vector2(3,rect.size.y*0.5+5),text,14,ink if enabled else ink.darkened(0.45),rect.size.x-6,true)
 	_buttons.append({"rect":rect,"id":id,"enabled":enabled})
 
@@ -482,21 +490,21 @@ func _card_rects(count: int, area: Rect2, max_width: float=100.0, max_columns: i
 	return rects
 
 func _card(rect: Rect2, code: int, covered:=false, marked:=false, complete:=false) -> void:
-	var line:=Color("d6b678")
+	var line:=EDGE
 	draw_rect(Rect2(rect.position+Vector2(2,3),rect.size),Color(0.0,0.0,0.0,0.33))
 	var corner:=minf(4,rect.size.x*0.08)
 	var q:=rect.position
 	var h:=rect.size.y
 	var w0:=rect.size.x
 	var edge:=PackedVector2Array([q+Vector2(corner,0),q+Vector2(w0-corner,0),q+Vector2(w0,corner),q+Vector2(w0,h-corner),q+Vector2(w0-corner,h),q+Vector2(corner,h),q+Vector2(0,h-corner),q+Vector2(0,corner),q+Vector2(corner,0)])
-	draw_colored_polygon(edge,Color("355b65") if covered else _tint.card)
-	draw_polyline(edge,Color("e3bf69") if marked else (Color("71d3b6") if complete else line),3 if marked else 1.2,true)
+	draw_colored_polygon(edge,Color("3a2f6e") if covered else _tint.card)
+	draw_polyline(edge,GOLD if marked else (Color("2ee6c5") if complete else line),3 if marked else 1.2,true)
 	var w:=rect.size.x
 	if covered:
 		var inset:=rect.grow(-maxf(3.0,w*0.12))
-		draw_rect(inset,Color("94b4aa"),false,1)
-		draw_line(inset.position,inset.end,Color("6c928d"),1.5)
-		draw_line(Vector2(inset.end.x,inset.position.y),Vector2(inset.position.x,inset.end.y),Color("6c928d"),1.5)
+		draw_rect(inset,Color("9a7cf0"),false,1)
+		draw_line(inset.position,inset.end,Color("7b4fe0"),1.5)
+		draw_line(Vector2(inset.end.x,inset.position.y),Vector2(inset.position.x,inset.end.y),Color("7b4fe0"),1.5)
 		return
 	if code<0:
 		_label(rect.position+Vector2(0,rect.size.y*0.60),"?",maxi(12, int(w*0.5)),_tint.black,w,true)
@@ -510,17 +518,19 @@ func _card(rect: Rect2, code: int, covered:=false, marked:=false, complete:=fals
 	if w>=52:
 		_label(rect.position+Vector2(w-29,rect.size.y-7),rank_text,12,col,25,true)
 	if complete:
-		_label(rect.position+Vector2(w-17,15),"✓",13,Color("18725c"))
+		_label(rect.position+Vector2(w-17,15),"✓",13,Color("0b6b50"))
 
 func _table_back(s: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO,s),_tint.felt)
+	# The shared night sky stays visible behind every Bitflinger demo. The felt
+	# colour only quiets it a little, so the words stay easy to read.
+	draw_rect(Rect2(Vector2.ZERO,s),Color(_tint.felt,0.42))
 	var inset:=Rect2(Vector2(7,7),s-Vector2(14,14))
-	draw_rect(inset,Color("d6b678").darkened(0.4),false,1.0)
+	draw_rect(inset,Color(EDGE,0.45),false,1.0)
 	var mid:=s*Vector2(0.5,0.50)
 	var ring:=minf(s.x,s.y)*0.32
-	var subtle: Color=_tint.felt.lightened(0.10)
+	var subtle: Color=Color(EDGE,0.38)
 	draw_arc(mid,ring,0,TAU,64,subtle,1.0,true)
-	draw_arc(mid,ring+9,0,TAU,64,_tint.felt.lightened(0.045),1.0,true)
+	draw_arc(mid,ring+9,0,TAU,64,Color(EDGE,0.20),1.0,true)
 	# Four embossed leaf/compass motifs on the felt, not gameplay targets.
 	for a in [0.0,PI/2.0,PI,PI*1.5]:
 		var dir:=Vector2.from_angle(a)
@@ -531,22 +541,22 @@ func _table_back(s: Vector2) -> void:
 		draw_polyline(leaf,subtle,1.2,true)
 	for x in [18.0,s.x-18.0]:
 		for y in [s.y-18.0]:
-			draw_circle(Vector2(x,y),3,Color("d6b678").darkened(0.25))
+			draw_circle(Vector2(x,y),3,Color(GOLD,0.7))
 
 func _header(s: Vector2) -> void:
 	var ink: Color=_tint.ink
 	var title:=_title
-	_label(Vector2(14,26),title,17,Color("f4d99b"),s.x-144)
+	_label(Vector2(14,26),title,17,GOLD,s.x-144)
 	_btn(Rect2(s.x-124,10,110,36),"journey" if _mode=="quick" else "quick","Journey [J]" if _mode=="quick" else "Quick game [J]")
 	if _mode=="quick":
 		_label(Vector2(14,48),"Practice only · no money",13,ink)
 		_label(Vector2(14,68),"Hand %d/%d · %d points · hand value %d"%[_hand,int(Variations.rule("hands",8)),chips,_stake],14,ink,s.x-28)
-		_label(Vector2(14,87),"Dealer draws to %d · A = 1 or 11"%int(Variations.rule("dealer.stands",17)),13,Color("c7ddd0"),s.x-28)
+		_label(Vector2(14,87),"Dealer draws to %d · A = 1 or 11"%int(Variations.rule("dealer.stands",17)),13,SOFT,s.x-28)
 	else:
 		_label(Vector2(14,49),"%d/%d solved · %d mastery stars"%[_next_puzzle,Book.TOTAL,_mastery.size()],15,ink,s.x-28)
 		if _puzzle_index<Book.TOTAL:
 			var chapter:=_puzzle_index/Book.COUNT
-			_label(Vector2(14,71),"%s · %d/%d"%[Book.CHAPTERS[chapter],_puzzle_index%Book.COUNT+1,Book.COUNT],15,Color("f4d99b"),s.x-28)
+			_label(Vector2(14,71),"%s · %d/%d"%[Book.CHAPTERS[chapter],_puzzle_index%Book.COUNT+1,Book.COUNT],15,GOLD,s.x-28)
 
 func _quick_draw(s: Vector2) -> void:
 	var ink: Color=_tint.ink
@@ -559,13 +569,13 @@ func _quick_draw(s: Vector2) -> void:
 	var drect:=_card_rects(_dealers.size(),Rect2(16,dealer_top,s.x-32,cards_h),100,6 if narrow else 10)
 	for i in _dealers.size():_card(drect[i],_dealers[i],not _settled and i>0)
 	if _settled:
-		_wrap(Vector2(12,center-12),_note if not _mode_confirm else "Leave this sitting? Press Journey again.",14,Color("f4d99b"),s.x-24,true)
+		_wrap(Vector2(12,center-12),_note if not _mode_confirm else "Leave this sitting? Press Journey again.",14,GOLD,s.x-24,true)
 		if _over:
 			_label(Vector2(12,center+14),"Sitting complete · %d points · Best %d"%[chips,_best],13,ink,s.x-24,true)
 	else:
 		_label(Vector2(14,center-7),"You: %d · target %d"%[_total(_yours),_target()],17,ink,s.x-28,true)
 		if _mode_confirm:
-			_label(Vector2(14,center+10),_note,13,Color("f4d99b"),s.x-28,true)
+			_label(Vector2(14,center+10),_note,13,GOLD,s.x-28,true)
 	if _settled:_label(Vector2(14,center+32),"You: %d · target %d"%[_total(_yours),_target()],14,ink,s.x-28,true)
 	var ytop:=center+38
 	var yrect:=_card_rects(_yours.size(),Rect2(16,ytop,s.x-32,maxf(28,bottom-ytop-2)),100,6 if narrow else 10)
@@ -591,7 +601,7 @@ func _journey_draw(s: Vector2) -> void:
 		_btn(Rect2(s.x*0.5-125,326,250,40),"continue_journey","Continue at %d [Space]"%(_next_puzzle+1) if _next_puzzle<Book.TOTAL else "Journey complete [Space]")
 		return
 	if _puzzle_index>=Book.TOTAL:
-		_label(Vector2(14,s.y*0.35),"Festival complete!",26,Color("f4d99b"),s.x-28,true)
+		_label(Vector2(14,s.y*0.35),"Festival complete!",26,GOLD,s.x-28,true)
 		_wrap(Vector2(18,s.y*0.43),"All %d puzzles explored. Choose a chapter or replay at your pace. No timer or wager."%Book.TOTAL,16,ink,s.x-36,true)
 		_btn(Rect2(s.x*0.5-100,s.y*0.65,200,42),"replay_book","Replay journey")
 		return
@@ -607,7 +617,7 @@ func _journey_draw(s: Vector2) -> void:
 		var complete:=_matched.has(i)
 		var hidden:=kind=="memory" and not complete and not _revealed.has(i)
 		_card(rects[i],_puzzle.cards[i],hidden,marked,complete)
-		if interactive and not _solved and i==_cursor:draw_rect(rects[i].grow(2),Color("fff5b0"),false,2.0)
+		if interactive and not _solved and i==_cursor:draw_rect(rects[i].grow(2),Color("2ee6c5"),false,2.0)
 		if interactive and not _solved:_buttons.append({"rect":rects[i],"id":"card:%d"%i,"enabled":true})
 	var yy:=s.y-135
 	if interactive and not _solved:
@@ -616,9 +626,9 @@ func _journey_draw(s: Vector2) -> void:
 		_label(Vector2(12,yy),"Selected %d/%d · sum %d / %d"%[_selected.size(),int(_puzzle.pick),_sum_value(),int(_puzzle.goal)],14,ink,s.x-24,true)
 	elif kind=="memory" and not _solved:
 		_label(Vector2(12,yy),"Pairs %d/%d · turns %d/%d for star"%[_matched.size()/2,_puzzle.cards.size()/2,_turns,int(_puzzle.budget)],14,ink,s.x-24,true)
-	_wrap(Vector2(12,yy+18),_feedback if not _feedback.is_empty() else (_puzzle.hint if _hint else ""),13,Color("f4d99b"),s.x-24,true)
+	_wrap(Vector2(12,yy+18),_feedback if not _feedback.is_empty() else (_puzzle.hint if _hint else ""),13,GOLD,s.x-24,true)
 	if _hint and not _feedback.is_empty():
-		_wrap(Vector2(12,yy+36),_puzzle.hint,12,Color("b9d7c4"),s.x-24,true)
+		_wrap(Vector2(12,yy+36),_puzzle.hint,12,SOFT,s.x-24,true)
 	if _solved:
 		_btn(Rect2(maxf(169,s.x*0.5-55),s.y-92,110,34),"next_puzzle","Read result…" if not _ready_for_next() else "Next [Space]",_ready_for_next())
 	elif kind in ["total","pattern"]:
@@ -641,5 +651,5 @@ func _draw() -> void:
 	if _mode=="quick":_quick_draw(s)
 	else:_journey_draw(s)
 	if _save_for>0.0:
-		_label(Vector2(12,s.y-1),_save_status,11,Color("c7ddd0"),s.x-24,true)
+		_label(Vector2(12,s.y-1),_save_status,11,SOFT,s.x-24,true)
 	draw_set_transform(Vector2.ZERO)

@@ -45,7 +45,7 @@ func _build() -> void:
 	_tag.pressed.connect(_open)
 	_frame.add_child(_tag)
 	_shade = ColorRect.new()
-	_shade.color = Color(0.20,0.13,0.09,0.56)
+	_shade.color = Color(0.05,0.04,0.09,0.72)
 	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_frame.add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -58,7 +58,7 @@ func _build() -> void:
 	_ask.text = str(Variations.rule("name.ask"))
 	_ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ask.add_theme_color_override("font_color",Color("47352f"))
+	_ask.add_theme_color_override("font_color",Color("f0ecfa"))
 	_column.add_child(_ask)
 	_box = LineEdit.new()
 	_box.max_length = int(Variations.rule("name.longest"))
@@ -96,20 +96,22 @@ func _layout() -> void:
 	_tag.size = Vector2(s.x*0.43-12*u,maxf(54*u,touch))
 	_tag.add_theme_font_size_override("font_size",roundi(26*u))
 	var back := StyleBoxFlat.new()
-	back.bg_color = Color("fff8e9")
+	back.bg_color = Color("2a2150")
 	back.set_corner_radius_all(roundi(18*u))
+	back.set_border_width_all(maxi(1,roundi(2*u)))
+	back.border_color = Color("7b4fe0")
 	back.set_content_margin_all(20*u)
 	_window.add_theme_stylebox_override("panel",back)
 	_column.add_theme_constant_override("separation",roundi(14*u))
 	_ask.add_theme_font_size_override("font_size",roundi(28*u))
 	_box.add_theme_font_size_override("font_size",roundi(30*u))
-	_box.add_theme_color_override("font_color",Color("47352f"))
-	_box.add_theme_color_override("font_placeholder_color",Color("9b8d7c"))
+	_box.add_theme_color_override("font_color",Color("f0ecfa"))
+	_box.add_theme_color_override("font_placeholder_color",Color("a99fd0"))
 	var field := StyleBoxFlat.new()
-	field.bg_color = Color("f6e8d8")
+	field.bg_color = Color("17141f")
 	field.set_corner_radius_all(roundi(8*u))
 	field.set_border_width_all(maxi(1,roundi(2*u)))
-	field.border_color=Color("bca98f")
+	field.border_color=Color("7b4fe0")
 	field.set_content_margin_all(10*u)
 	_box.add_theme_stylebox_override("normal",field)
 	_box.add_theme_stylebox_override("focus",field)
@@ -175,16 +177,16 @@ func _button(words: String) -> Button:
 	button.text = words
 	button.clip_text = true
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.add_theme_color_override("font_color",Color("47352f"))
-	button.add_theme_color_override("font_hover_color",Color("47352f"))
-	button.add_theme_color_override("font_pressed_color",Color("47352f"))
-	button.add_theme_color_override("font_focus_color",Color("47352f"))
+	button.add_theme_color_override("font_color",Color("f0ecfa"))
+	button.add_theme_color_override("font_hover_color",Color("f0ecfa"))
+	button.add_theme_color_override("font_pressed_color",Color("f0ecfa"))
+	button.add_theme_color_override("font_focus_color",Color("f0ecfa"))
 	for state in ["normal","hover","pressed","focus"]:
 		var look := StyleBoxFlat.new()
-		look.bg_color = Color("dce5cc") if state != "pressed" else Color("a8c2a0")
+		look.bg_color = Color("4a3c96") if state != "pressed" else Color("3a2f6e")
 		look.set_corner_radius_all(12)
 		if state=="focus":
 			look.set_border_width_all(2)
-			look.border_color = Color("518c76")
+			look.border_color = Color("2ee6c5")
 		button.add_theme_stylebox_override(state,look)
 	return button

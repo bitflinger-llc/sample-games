@@ -13,7 +13,7 @@ const DAYS := [
 const FRUITS := ["Apple","Berry","Carrot"]
 const FRUIT_DETAIL := ["Apple • filling", "Berry • playful, messy", "Carrot • crisp, clean"]
 const RUGS := ["Rose", "Moss", "Sky"]
-const RUG_COLOURS := [Color("e4b1a3"),Color("a8c0a0"),Color("a2bfd6")]
+const RUG_COLOURS := [Color("c03a66"),Color("148a6c"),Color("2f62c9")]
 static func chapter(index: int) -> Dictionary:
 	return DAYS[clampi(index,0,DAYS.size()-1)]
 

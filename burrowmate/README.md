@@ -11,7 +11,7 @@ A cosy eight-chapter pet care journey with little games, keepsakes and 40 untime
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Burrowmate* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.2.0, the version in the catalogue |
+| Version here | 1.2.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Put your own buttons and windows over a game](https://docs.godot.bitflinger.net/guide/ways-to-extend/your-own-buttons-and-windows.html) |
 | Games built on it | [Burrowmate Name Tag](../burrowmate-name-tag) |

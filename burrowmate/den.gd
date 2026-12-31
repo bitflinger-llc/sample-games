@@ -18,6 +18,10 @@ var _time := 0.0
 var _over := false
 var _over_at := 0
 var _tint := {}
+# The den's own violets, from the look every Bitflinger demo shares.
+const WALL := Color("241c45")
+const PANEL := Color("2a2150")
+const EDGE := Color("7b4fe0")
 var _mode := "menu"
 var _replay_day := -1
 var _paused := false
@@ -832,12 +836,16 @@ func _paragraph(words: String, rect: Rect2, px: float = 23.0, colour: Color = Co
 	return h*lines.size()
 
 
+## Light or dark words, whichever reads better on `under`.
+func _on(under: Color) -> Color:
+	return _tint.back if under.get_luminance()>0.42 else _tint.ink
+
 func _button(action: String, label: String, rect: Rect2, enabled: bool=true, accent: bool=false) -> void:
 	var bg: Color = _tint.bar if accent else _tint.button
 	if not enabled:
 		bg = bg.lerp(_tint.back,0.62)
 	_round(rect,bg,15,Color(_tint.ink,0.16))
-	_text(label,rect.grow(-7*_u()),29,Color.WHITE if accent else _tint.ink,true)
+	_text(label,rect.grow(-7*_u()),29,_on(bg),true)
 	if enabled:
 		_buttons.append({"action":action,"rect":rect})
 
@@ -850,58 +858,58 @@ func _den_area() -> Rect2:
 
 func _room(area: Rect2) -> void:
 	var u := _u()
-	_round(area,Color("f3d2b7"),22)
+	_round(area,Color(WALL,0.72),22,Color(EDGE,0.55))
 	var floor := Rect2(area.position.x,area.position.y+area.size.y*0.63,area.size.x,area.size.y*0.37)
 	_round(floor,_tint.floor,18)
-	draw_line(Vector2(floor.position.x+4*u,floor.position.y),Vector2(floor.end.x-4*u,floor.position.y),Color("ae8b73"),5*u,true)
+	draw_line(Vector2(floor.position.x+4*u,floor.position.y),Vector2(floor.end.x-4*u,floor.position.y),EDGE,3*u,true)
 	for line in 3:
 		var ly := floor.position.y + floor.size.y*(line+1)/4.0
-		draw_line(Vector2(floor.position.x+9*u,ly),Vector2(floor.end.x-9*u,ly),Color("c2a184"),2*u,true)
+		draw_line(Vector2(floor.position.x+9*u,ly),Vector2(floor.end.x-9*u,ly),Color(_tint.ink,0.10),2*u,true)
 	var ww := area.size.x*0.23
 	var window := Rect2(area.position+Vector2(area.size.x*0.06,area.size.y*0.11),Vector2(ww,minf(ww*0.76,area.size.y*0.31)))
 	var night := _mode == "journey" and _day()>=6
-	_round(window.grow(6*u),Color("9c735c"),12)
-	_round(window,Color("31566e") if night else Color("8fc9ca"),9)
+	_round(window.grow(6*u),EDGE,12)
+	_round(window,Color("1b2450") if night else Color("2f6bea"),9)
 	var sun := window.position+window.size*Vector2(0.65,0.33)
-	draw_circle(sun,minf(window.size.x,window.size.y)*0.18,Color("fff1b3"),true,-1,true)
-	draw_line(Vector2(window.get_center().x,window.position.y),Vector2(window.get_center().x,window.end.y),Color("f9ead7"),5*u,true)
-	draw_line(Vector2(window.position.x,window.get_center().y),Vector2(window.end.x,window.get_center().y),Color("f9ead7"),5*u,true)
+	draw_circle(sun,minf(window.size.x,window.size.y)*0.18,Color("f9d280"),true,-1,true)
+	draw_line(Vector2(window.get_center().x,window.position.y),Vector2(window.get_center().x,window.end.y),Color("b9a6f2"),5*u,true)
+	draw_line(Vector2(window.position.x,window.get_center().y),Vector2(window.end.x,window.get_center().y),Color("b9a6f2"),5*u,true)
 	if _mode=="journey" and _day()==2:
 		for drop in 7:
 			var start := window.position+Vector2(window.size.x*(0.1+0.12*drop),window.size.y*fposmod(_time*0.3+drop*0.31,0.85))
-			draw_line(start,start+Vector2(-3*u,7*u),Color("e1f0f3"),2*u,true)
+			draw_line(start,start+Vector2(-3*u,7*u),Color("bfeff0"),2*u,true)
 	elif night:
 		for star in 4:
 			var center := window.position+Vector2(window.size.x*(0.15+0.18*star),window.size.y*(0.22+0.11*(star%2)))
-			draw_circle(center,2.5*u,Color("fff6c8"),true,-1,true)
+			draw_circle(center,2.5*u,Color("f0ecfa"),true,-1,true)
 	var shelf := Rect2(area.position+Vector2(area.size.x*0.70,area.size.y*0.25),Vector2(area.size.x*0.22,8*u))
-	_round(shelf,Color("986b52"),3)
+	_round(shelf,Color("6a55c2"),3)
 	for i in 3:
 		var pot := shelf.position+Vector2(shelf.size.x*(i+0.5)/3,-10*u)
-		var colour: Color = [Color("a86457"),Color("638a6a"),Color("d7a75c")][i]
+		var colour: Color = [Color("e3386b"),Color("12a87e"),Color("f6b93b")][i]
 		draw_circle(pot,12*u,colour,true,-1,true)
 		draw_rect(Rect2(pot-Vector2(9*u,0),Vector2(18*u,9*u)),colour.darkened(0.12))
 	# Den props: water bowl, a toy, a cosy bed and a window plant.
 	var bowl := area.position+Vector2(area.size.x*0.18,area.size.y*0.78)
-	_round(Rect2(bowl,Vector2(45*u,22*u)),Color("799d8c"),7)
-	_round(Rect2(bowl+Vector2(5*u,-4*u),Vector2(35*u,7*u)),Color("b4e0df"),3)
+	_round(Rect2(bowl,Vector2(45*u,22*u)),Color("2f6bea"),7)
+	_round(Rect2(bowl+Vector2(5*u,-4*u),Vector2(35*u,7*u)),Color("2ee6c5"),3)
 	var toy := area.position+Vector2(area.size.x*0.82,area.size.y*0.80)
-	draw_circle(toy,13*u,Color("d49c50"),true,-1,true)
-	draw_arc(toy,9*u,0,PI,12,Color("fff1c5"),3*u,true)
+	draw_circle(toy,13*u,Color("f6b93b"),true,-1,true)
+	draw_arc(toy,9*u,0,PI,12,Color("17141f"),3*u,true)
 	var bed := Rect2(area.position+Vector2(area.size.x*0.74,area.size.y*0.65),Vector2(area.size.x*0.18,25*u))
-	_round(bed,Color("98725e"),10)
-	_round(bed.grow(-4*u),Color("f0c5b1"),8)
+	_round(bed,Color("7b4fe0"),10)
+	_round(bed.grow(-4*u),Color("cbbcf7"),8)
 	var plant := area.position+Vector2(area.size.x*0.07,area.size.y*0.57)
-	_round(Rect2(plant,Vector2(28*u,24*u)),Color("a46e56"),5)
+	_round(Rect2(plant,Vector2(28*u,24*u)),Color("7b4fe0"),5)
 	for leaf in 3:
 		var tip := plant+Vector2((leaf-1)*14*u+14*u,-(12+leaf%2*10)*u)
-		draw_line(plant+Vector2(14*u,7*u),tip,Color("60856b"),3*u,true)
-		draw_circle(tip,7*u,Color("729f74"),true,-1,true)
+		draw_line(plant+Vector2(14*u,7*u),tip,Color("12a87e"),3*u,true)
+		draw_circle(tip,7*u,Color("12a87e"),true,-1,true)
 	var rug_center := area.position+Vector2(area.size.x*0.5,area.size.y*0.85)
 	var rug_w := area.size.x*0.24
 	var rug_y := minf(rug_w*0.30,area.size.y*0.135)
 	draw_set_transform(rug_center,0,Vector2(1.0,rug_y/maxf(rug_w,1)))
-	draw_circle(Vector2.ZERO,rug_w,Color("aa7667"),true,-1,true)
+	draw_circle(Vector2.ZERO,rug_w,Color("cbbcf7"),true,-1,true)
 	draw_circle(Vector2.ZERO,rug_w*0.88,Journey.RUG_COLOURS[_rug],true,-1,true)
 	draw_set_transform(Vector2.ZERO)
 	# Each keepsake appears in the den. They are lightweight drawn props.
@@ -913,25 +921,25 @@ func _room(area: Rect2) -> void:
 func _draw_keepsake(at: Vector2, id: int) -> void:
 	var u := _u()
 	match id:
-		0: _round(Rect2(at-Vector2(10*u,8*u),Vector2(20*u,16*u)),Color("d69888"),4)
+		0: _round(Rect2(at-Vector2(10*u,8*u),Vector2(20*u,16*u)),Color("e3386b"),4)
 		1:
-			_round(Rect2(at-Vector2(10*u,4*u),Vector2(20*u,12*u)),Color("bd925c"),4)
-			for j in 3: draw_circle(at+Vector2((j-1)*6*u,-5*u),4*u,Color("b85763"),true,-1,true)
+			_round(Rect2(at-Vector2(10*u,4*u),Vector2(20*u,12*u)),Color("7b4fe0"),4)
+			for j in 3: draw_circle(at+Vector2((j-1)*6*u,-5*u),4*u,Color("e3386b"),true,-1,true)
 		2:
-			draw_circle(at,9*u,Color("ebc65c"),true,-1,true)
-			draw_line(at,at+Vector2(0,17*u),Color("9c735c"),2*u,true)
-		3: _round(Rect2(at-Vector2(11*u,9*u),Vector2(22*u,18*u)),Color("8d9ab1"),4)
+			draw_circle(at,9*u,Color("f6b93b"),true,-1,true)
+			draw_line(at,at+Vector2(0,17*u),Color("cbbcf7"),2*u,true)
+		3: _round(Rect2(at-Vector2(11*u,9*u),Vector2(22*u,18*u)),Color("2f6bea"),4)
 		4:
-			_round(Rect2(at-Vector2(7*u,0),Vector2(14*u,12*u)),Color("af7357"),3)
-			draw_circle(at-Vector2(0,5*u),9*u,Color("7c9b72"),true,-1,true)
+			_round(Rect2(at-Vector2(7*u,0),Vector2(14*u,12*u)),Color("7b4fe0"),3)
+			draw_circle(at-Vector2(0,5*u),9*u,Color("12a87e"),true,-1,true)
 		5:
-			for j in 3: draw_line(at-Vector2(8*u-j*8*u,9*u),at+Vector2(-8*u+j*8*u,10*u),Color("d4a452"),3*u,true)
+			for j in 3: draw_line(at-Vector2(8*u-j*8*u,9*u),at+Vector2(-8*u+j*8*u,10*u),Color("f6b93b"),3*u,true)
 		6:
-			_round(Rect2(at-Vector2(8*u,11*u),Vector2(16*u,22*u)),Color("d7a452"),4)
-			draw_circle(at,4*u,Color("ffedb7"),true,-1,true)
+			_round(Rect2(at-Vector2(8*u,11*u),Vector2(16*u,22*u)),Color("f6b93b"),4)
+			draw_circle(at,4*u,Color("17141f"),true,-1,true)
 		7:
 			for j in 3:
-				draw_colored_polygon(PackedVector2Array([at+Vector2((j-1)*8*u-4*u,-6*u),at+Vector2((j-1)*8*u+4*u,-6*u),at+Vector2((j-1)*8*u,5*u)]),[Color("d69888"),Color("e4c96f"),Color("729f74")][j])
+				draw_colored_polygon(PackedVector2Array([at+Vector2((j-1)*8*u-4*u,-6*u),at+Vector2((j-1)*8*u+4*u,-6*u),at+Vector2((j-1)*8*u,5*u)]),[Color("e3386b"),Color("f6b93b"),Color("12a87e")][j])
 
 func _pet(at: Vector2, big: float) -> void:
 	var fur: Color = _tint.fur
@@ -943,20 +951,20 @@ func _pet(at: Vector2, big: float) -> void:
 	at.y -= bounce
 	# Ground shadow, rounded body, floppy shaped ears, front paws and cheeks.
 	draw_set_transform(at+Vector2(0,big*0.78+bounce),0,Vector2(1,0.22))
-	draw_circle(Vector2.ZERO,big*0.85,Color(0.25,0.12,0.1,0.20),true,-1,true)
+	draw_circle(Vector2.ZERO,big*0.85,Color(0.05,0.03,0.10,0.45),true,-1,true)
 	draw_set_transform(Vector2.ZERO)
 	for side: float in [-1.0,1.0]:
 		var ear := at+Vector2(side*big*0.62,-big*0.75)
 		draw_circle(ear,big*0.36,outline,true,-1,true)
 		draw_circle(ear,big*0.29,fur,true,-1,true)
-		draw_circle(ear+Vector2(-side*big*0.04,0),big*0.17,Color("f3b6a2"),true,-1,true)
+		draw_circle(ear+Vector2(-side*big*0.04,0),big*0.17,Color("f9a8bd"),true,-1,true)
 		draw_circle(at+Vector2(side*big*0.52,big*0.70),big*0.30,outline,true,-1,true)
 		draw_circle(at+Vector2(side*big*0.52,big*0.66),big*0.26,fur.lightened(0.12),true,-1,true)
 	draw_circle(at,big,outline,true,-1,true)
 	draw_circle(at-Vector2(0,big*0.025),big*0.95,fur,true,-1,true)
 	draw_circle(at+Vector2(0,big*0.35),big*0.60,belly,true,-1,true)
 	draw_circle(at+Vector2(0,-big*0.50),big*0.45,fur.lightened(0.10),true,-1,true)
-	var eye_ink := Color("422c26")
+	var eye_ink := Color("17141f")
 	for side: float in [-1.0,1.0]:
 		var eye := at+Vector2(side*big*0.35,-big*0.24)
 		if asleep:
@@ -964,13 +972,13 @@ func _pet(at: Vector2, big: float) -> void:
 		else:
 			draw_circle(eye,big*0.115,eye_ink,true,-1,true)
 			draw_circle(eye+Vector2(-big*0.03,-big*0.035),big*0.035,Color.WHITE,true,-1,true)
-		draw_circle(at+Vector2(side*big*0.48,big*0.04),big*0.12,Color("ee9a91"),true,-1,true)
+		draw_circle(at+Vector2(side*big*0.48,big*0.04),big*0.12,Color("f58aa6"),true,-1,true)
 	draw_circle(at+Vector2(0,-big*0.02),big*0.065,eye_ink,true,-1,true)
 	var mouth := at+Vector2(0,big*0.10)
 	draw_arc(mouth if mood>=0.45 else mouth+Vector2(0,big*0.20),big*0.16,0.15*PI if mood>=0.45 else 1.15*PI,0.85*PI if mood>=0.45 else 1.85*PI,14,eye_ink,maxf(3,big*0.035),true)
 	if _levels.has("clean"):
 		for i in int((1.0-float(_levels.clean))*7.0):
-			draw_circle(at+Vector2(cos(i*2.4)*big*0.66,0.28*big+sin(i*2.4)*big*0.48),big*0.045,Color("895d48"),true,-1,true)
+			draw_circle(at+Vector2(cos(i*2.4)*big*0.66,0.28*big+sin(i*2.4)*big*0.48),big*0.045,Color("5b2a4a"),true,-1,true)
 	# Little feet sit on the rug instead of hovering over the floor.
 	if _doing=="Wash":
 		for i in 8:
@@ -978,11 +986,11 @@ func _pet(at: Vector2, big: float) -> void:
 			draw_arc(at+Vector2(cos(i*1.9)*big*0.95,big*0.6-drift*big*1.8),big*0.09,0,TAU,16,Color.WHITE,3*_u(),true)
 	elif _doing=="Feed":
 		var bowl := Rect2(at+Vector2(big*0.9,big*0.54),Vector2(big*0.68,big*0.27))
-		_round(bowl,Color("879d8a"),7)
+		_round(bowl,Color("2f6bea"),7)
 		for i in 3:
-			draw_circle(bowl.position+Vector2(bowl.size.x*(i+0.5)/3,0),big*0.10,Color("b85848"),true,-1,true)
+			draw_circle(bowl.position+Vector2(bowl.size.x*(i+0.5)/3,0),big*0.10,Color("f6b93b"),true,-1,true)
 	elif _doing=="Play":
-		draw_circle(at+Vector2(sin(_time*4)*big*1.5,-absf(cos(_time*4))*big),big*0.22,Color("c79245"),true,-1,true)
+		draw_circle(at+Vector2(sin(_time*4)*big*1.5,-absf(cos(_time*4))*big),big*0.22,Color("2ee6c5"),true,-1,true)
 	elif asleep:
 		_text("z z",Rect2(at+Vector2(big*0.58,-big*1.28),Vector2(big,big*0.4)),29,_tint.ink)
 
@@ -1035,10 +1043,10 @@ func _draw_album() -> void:
 
 func _draw_fresh() -> void:
 	_buttons.clear()
-	draw_rect(Rect2(Vector2.ZERO,size),Color(0.2,0.12,0.08,0.48))
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0.05,0.04,0.09,0.72))
 	var top:=_touch()+8*_u()
 	var r:=Rect2(Vector2(16,top),size-Vector2(32,top+30))
-	_round(r,Color("fff9ed"),16)
+	_round(r,PANEL,16,EDGE)
 	_text("Start a fresh journey?",Rect2(r.position.x+10,r.position.y+15,r.size.x-20,40),34,_tint.ink,true)
 	_paragraph("This clears the current journey, album, activity book and chosen rug. Your pet's name and best quick-day score stay.",Rect2(r.position.x+18,r.position.y+65,r.size.x-36,90),24)
 	var w:=(r.size.x-36)/2
@@ -1071,7 +1079,7 @@ func _draw_club() -> void:
 	_text("%s • %d/5" % [Club.THEMES[_club.day],_club.stage+1],Rect2(side.position.x,side.position.y,side.size.x,38*u),31,_tint.ink,true)
 	_text(title,Rect2(side.position.x,side.position.y+38*u,side.size.x,35*u),28,_tint.ink,true)
 	var area:=Rect2(18*u,t+8*u,size.x*0.59-18*u,size.y-t-16*u) if landscape else Rect2(18*u,side.end.y+5*u,size.x-36*u,size.y-(side.end.y+5*u)-t-55*u)
-	_round(area,Color("f3d2b7"),18)
+	_round(area,Color(WALL,0.72),18,Color(EDGE,0.55))
 	match _club.stage:
 		0:
 			var rows := ceili(float(_club.pairs.size())/4)
@@ -1093,7 +1101,7 @@ func _draw_club() -> void:
 			var tile_w:=answer_area.size.x/n
 			for i in n:
 				var r:=Rect2(answer_area.position+Vector2(tile_w*i,0),Vector2(tile_w-3*u,t*0.7))
-				_round(r,Color("fff9ed"),8)
+				_round(r,PANEL,8,Color(EDGE,0.8))
 				_text(str(items[_club.arranged[i]]) if i<_club.arranged.size() else "–",r,25,_tint.ink,true)
 				var token:=int(_club.tokens[i])
 				var option_cols:=n if tile_w>=t else 3
@@ -1110,7 +1118,7 @@ func _draw_club() -> void:
 				var wall: bool = Club.BLOCKS[_club.day].has(i)
 				var words := "▦" if wall else ("You" if i==_club.cell else ("Den" if i==0 else "✦" if Club.TREATS[_club.day].has(i) and not _club.picked.has(i) else "·"))
 				if wall:
-					_round(r,Color("bc9178"),5)
+					_round(r,Color("17141f"),5)
 				else:
 					_button("club-pick:%d"%i,words,r,not _club.done,i==_club.cell)
 		3:
@@ -1150,7 +1158,9 @@ func _draw() -> void:
 	if _tint.is_empty() or size.x<=0 or size.y<=0:
 		return
 	var u := _u()
-	draw_rect(Rect2(Vector2.ZERO,size),_tint.back)
+	# The shared night sky stays visible behind every Bitflinger demo. This only
+	# quiets it a little, so the words above it stay easy to read.
+	draw_rect(Rect2(Vector2.ZERO,size),Color(_tint.back,0.38))
 	_text("Burrowmate",Rect2(18*u,5*u,size.x*0.43,60*u),35)
 	if _mode=="menu":
 		_draw_menu()
@@ -1203,19 +1213,19 @@ func _draw() -> void:
 		bubble = "Happy to see you!" if _pet_name=="" else "Hello from %s!" % _pet_name
 	var bubble_rect := Rect2(area.position+Vector2(area.size.x*0.30,area.size.y*0.05),Vector2(area.size.x*0.40,36*u))
 	if not (_mode=="journey" and _seen<12 and _doing=="" and not _over):
-		_round(bubble_rect,Color("fff9ed"),11)
+		_round(bubble_rect,PANEL,11,EDGE)
 		_text(bubble,bubble_rect.grow(-4*u),23,_tint.ink,true)
 	if _mode=="journey":
 		var goalwords := []
 		for name in _goal():
 			if names.has(name):
 				goalwords.append("%s %d/%d" % [name,int(_counts.get(name,0)),int(_goal()[name])])
-		_round(Rect2(area.position.x+5*u,area.end.y-59*u,area.size.x-10*u,54*u),Color("f7e2ca"),8)
+		_round(Rect2(area.position.x+5*u,area.end.y-59*u,area.size.x-10*u,54*u),Color(PANEL,0.92),8)
 		_text("Requests • "+"   ".join(goalwords),Rect2(area.position.x+8*u,area.end.y-55*u,area.size.x-16*u,28*u),24,_tint.ink,true)
 		_text("Bond games %d/%d • Workshop %s" % [_skill,_skill_goal(),"done" if _work_done else "ready"],Rect2(area.position.x+8*u,area.end.y-27*u,area.size.x-16*u,24*u),22,_tint.ink,true)
 		if _seen<12 and _doing=="" and not _over:
 			var storyrect := Rect2(area.position.x+12*u,area.position.y+12*u,area.size.x-24*u,(84 if portrait else 65)*u)
-			_round(storyrect,Color("fff6e7"),12)
+			_round(storyrect,PANEL,12,EDGE)
 			_paragraph(str(Journey.chapter(_day()).story),storyrect.grow(-8*u),22)
 	var bottom := area.end.y+5*u
 	if _toast_left>0:
@@ -1248,8 +1258,8 @@ func _draw() -> void:
 		var panel_w := minf(size.x-40*u,760*u)
 		var panel_h := 85*u+2*_touch()+20*u
 		var panel := Rect2((size.x-panel_w)/2,area.get_center().y-panel_h/2,panel_w,panel_h)
-		draw_rect(Rect2(Vector2.ZERO,size),Color(0.2,0.12,0.08,0.30))
-		_round(panel,Color("fff8e8"),22)
+		draw_rect(Rect2(Vector2.ZERO,size),Color(0.05,0.04,0.09,0.60))
+		_round(panel,PANEL,22,EDGE)
 		if _over:
 			_text("Bedtime • %d in 100" % _score(),Rect2(panel.position.x+10*u,panel.position.y+6*u,panel.size.x-20*u,34*u),34,_tint.ink,true)
 			_text("Care score is your day's average." if _mode=="classic" else ("Requests met • "+str(Journey.chapter(_day()).decoration)+" • "+["","Bronze","Silver","Gold"][_rating()] if _goals_done() else "Every day is a little progress."),Rect2(panel.position.x+10*u,panel.position.y+40*u,panel.size.x-20*u,32*u),25,_tint.ink,true)
@@ -1268,7 +1278,7 @@ func _draw_activity() -> void:
 	_buttons.clear()
 	var panel:=_activity_card()
 	var t:=_touch()
-	_round(panel,Color("fff9ed"),16,Color("c5a683"))
+	_round(panel,PANEL,16,EDGE)
 	_text(str(_activity.title),Rect2(panel.position.x+8,panel.position.y+5,panel.size.x-t*1.7,t),32)
 	_button("pause","Pause",Rect2(panel.end.x-t*1.55,panel.position.y+4,t*1.45,t))
 	var kind: String=_activity.kind
@@ -1307,22 +1317,22 @@ func _draw_activity() -> void:
 				var r:=Rect2(body.position.x+i*lane_w,y,lane_w-4,t)
 				_button("pick:%d"%i,"%d. %s"%[i+1,_activity.options[i]],r,ready,i==_catch_lane())
 			var pos:=body.position+Vector2(body.size.x*(sin((18.0-_activity_left)*(2.0+_day()*0.13))*0.5+0.5),12)
-			draw_circle(pos,11,Color("d49c50"),true,-1,true)
+			draw_circle(pos,11,Color("f6b93b"),true,-1,true)
 		_:
 			_draw_pulse(Rect2(body.position.x+12,body.position.y+12,body.size.x-24,22),fposmod((18.0-_activity_left)*(0.65+0.04*_day()),1))
 			_button("pick:0","1. Hum",Rect2(body.position.x,body.position.y+54,body.size.x,t),ready,true)
 	_text(_toast if _toast_left>0 else "Care continues after the activity.",Rect2(panel.position.x+8,panel.end.y-33,panel.size.x-16,28),24,_tint.ink,true)
 
 func _draw_pulse(r: Rect2, phase: float) -> void:
-	_round(r,Color("e5c9b0"),5)
-	_round(Rect2(r.position+Vector2(r.size.x*0.35,0),Vector2(r.size.x*0.30,r.size.y)),Color("518c76"),5)
-	draw_circle(r.position+Vector2(r.size.x*phase,r.size.y*0.5),10,Color("47352f"),true,-1,true)
+	_round(r,Color("17141f"),5,EDGE)
+	_round(Rect2(r.position+Vector2(r.size.x*0.35,0),Vector2(r.size.x*0.30,r.size.y)),Color("12a87e"),5)
+	draw_circle(r.position+Vector2(r.size.x*phase,r.size.y*0.5),10,Color("f0ecfa"),true,-1,true)
 
 func _draw_workshop() -> void:
 	var u:=_u()
 	var panel:=_activity_card()
 	var t:=_touch()
-	_round(panel,Color("fff9ed"),16,Color("c5a683"))
+	_round(panel,Color(PANEL,0.74),16,EDGE)
 	_text(str(Journey.chapter(_day()).workshop),Rect2(panel.position.x+8,panel.position.y+4*u,panel.size.x-16,40*u),32,_tint.ink,true)
 	_button("work-back","Return to care",Rect2(panel.position.x+8,panel.end.y-t-8,panel.size.x*0.54-10,t),true,true)
 	if _work_done:
@@ -1410,15 +1420,15 @@ func _draw_workshop() -> void:
 func _draw_fruit(at: Vector2, kind: int, r: float) -> void:
 	match kind:
 		0:
-			draw_circle(at+Vector2(-r*0.25,0),r*0.61,Color("c9675b"),true,-1,true)
-			draw_circle(at+Vector2(r*0.25,0),r*0.61,Color("dc8470"),true,-1,true)
-			draw_line(at-Vector2(0,r*0.35),at-Vector2(-r*0.12,r*0.95),Color("72553d"),maxf(2,r*0.10),true)
-			draw_circle(at+Vector2(r*0.32,-r*0.73),r*0.21,Color("729f74"),true,-1,true)
+			draw_circle(at+Vector2(-r*0.25,0),r*0.61,Color("e3386b"),true,-1,true)
+			draw_circle(at+Vector2(r*0.25,0),r*0.61,Color("f0668d"),true,-1,true)
+			draw_line(at-Vector2(0,r*0.35),at-Vector2(-r*0.12,r*0.95),Color("cbbcf7"),maxf(2,r*0.10),true)
+			draw_circle(at+Vector2(r*0.32,-r*0.73),r*0.21,Color("12a87e"),true,-1,true)
 		1:
 			for j in 5:
 				var a:=TAU*j/5
-				draw_circle(at+Vector2(cos(a),sin(a))*r*0.27,r*0.32,Color("b85a78"),true,-1,true)
-			draw_circle(at-Vector2(0,r*0.57),r*0.2,Color("6f9670"),true,-1,true)
+				draw_circle(at+Vector2(cos(a),sin(a))*r*0.27,r*0.32,Color("9a72f0"),true,-1,true)
+			draw_circle(at-Vector2(0,r*0.57),r*0.2,Color("12a87e"),true,-1,true)
 		2:
-			draw_colored_polygon(PackedVector2Array([at+Vector2(-r*0.5,-r*0.5),at+Vector2(r*0.5,-r*0.5),at+Vector2(0,r*0.9)]),Color("d99b51"))
-			for i in 3: draw_line(at-Vector2(0,r*0.42),at+Vector2((i-1)*r*0.4,-r*0.95),Color("77976d"),maxf(2,r*0.11),true)
+			draw_colored_polygon(PackedVector2Array([at+Vector2(-r*0.5,-r*0.5),at+Vector2(r*0.5,-r*0.5),at+Vector2(0,r*0.9)]),Color("f6b93b"))
+			for i in 3: draw_line(at-Vector2(0,r*0.42),at+Vector2((i-1)*r*0.4,-r*0.95),Color("12a87e"),maxf(2,r*0.11),true)

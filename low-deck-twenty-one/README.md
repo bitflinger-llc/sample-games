@@ -12,7 +12,7 @@ Dealer's Table with no face cards, a target of 18 and a eight-chapter card logic
 | Play it | Open **Bitflinger Games** and search for *Low Deck Twenty-One* |
 | Built on | [Dealer's Table](../dealers-table) |
 | What it adds | A shorter deck and lower target with the inherited card logic journey and responsive illustrated table. |
-| Version here | 1.2.0, the version in the catalogue |
+| Version here | 1.2.1, the version in the catalogue |
 | Rating | Ages 13 and up |
 | What it teaches | [A slot that returns data](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-returns-data.html) |
 
