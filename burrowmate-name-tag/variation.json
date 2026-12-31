@@ -1,16 +1,20 @@
 {
   "name": "Burrowmate Name Tag",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "Burrowmate, with a name for your pet that you type in yourself.",
-  "added": "a name tag, a window to type it in",
+  "summary": "The Burrowmate journey and activity book, plus a persistent personal name that follows your pet through care, growth and keepsakes.",
+  "added": "persistent name tag, responsive modal naming window with cancellation",
   "genre": "simulation",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "gentle",
-  "controls": "Tap Feed, Wash, Play or Nap when the creature asks. Keys: 1 to 4.",
-  "cover": {"sky": "#FFE5D9", "ground": "#D8E2DC", "accent": "#F28482"},
+  "controls": "Tap Name it to rename; tap puzzles. Number keys answer, arrows pick paths, W workshop, Esc pauses or cancels.",
+  "cover": {
+    "sky": "#FFE5D9",
+    "ground": "#D8E2DC",
+    "accent": "#F28482"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/burrowmate-name-tag",
   "parent": "burrowmate",
@@ -18,13 +22,41 @@
   "seal": [],
   "offers": {
     "rules": {
-      "name.unnamed": {"type": "String", "about": "What the tag says before you name your pet."},
-      "name.ask": {"type": "String", "about": "The question in the naming window."},
-      "name.example": {"type": "String", "about": "The name shown greyed in the empty box."},
-      "name.longest": {"type": "int", "range": [1, 40], "about": "The most letters a name can have."}
+      "name.unnamed": {
+        "type": "String",
+        "about": "What the tag says before you name your pet."
+      },
+      "name.ask": {
+        "type": "String",
+        "about": "The question in the naming window."
+      },
+      "name.example": {
+        "type": "String",
+        "about": "The name shown greyed in the empty box."
+      },
+      "name.longest": {
+        "type": "int",
+        "range": [
+          1,
+          40
+        ],
+        "about": "The most letters a name can have."
+      }
     },
     "events": {
-      "pet.named": {"about": "You named your pet.", "payload": {"name": "String"}}
+      "pet.named": {
+        "about": "You named your pet.",
+        "payload": {
+          "name": "String"
+        }
+      },
+      "pet.name.present": {
+        "about": "A saved name was restored (not a rename).",
+        "payload": {
+          "name": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

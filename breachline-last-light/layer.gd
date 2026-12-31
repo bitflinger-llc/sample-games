@@ -6,6 +6,7 @@ extends Node
 
 
 func _ready() -> void:
+	Variations.set_rule("tour.night", true)
 	Variations.set_rule("rounds.to_win", 3)
 	# The hour each round starts at. Past the end of the list, the last one.
 	Variations.set_rule("nightfall.hours", [15.0, 19.0, 21.5, 23.0, 23.5])

@@ -10,7 +10,7 @@
   "session": "15-30",
   "saving": "checkpoints",
   "difficulty": "moderate",
-  "controls": "Hold the left or right half to raise a flipper (arrows, A/D). Tap to serve in Classic. In Circuit, hold left, middle or right (or hold an arrow and Space) and release in the gold band. C switches Classic/Circuit between balls. Pause with P or the Pause button.",
+  "controls": "Hold left/right half or arrows/A/D for flippers. Circuit: hold, release in the gold band. C swaps mode, P pauses.",
   "cover": {"sky": "#1A1423", "ground": "#372549", "accent": "#EACDC2"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/brass-orchard",

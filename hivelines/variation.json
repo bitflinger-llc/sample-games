@@ -1,35 +1,96 @@
 {
   "name": "Hivelines",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "rating": "all",
-  "summary": "A real-time strategy game in glowing lines: grow your hives, send swarms, take the map.",
-  "added": "hives that grow, swarms you send by dragging, a rival that plans against you",
+  "summary": "Plan and grow a honeycomb colony across twelve themed gardens and 36 distinct trials, or play a classic match.",
+  "added": "36 strategy-puzzle trials, classic mode, replaceable garden projects, visible numbered colonies, bridge and delivery contracts, planning and checkpoints",
   "genre": "strategy",
   "perspective": "top-down",
   "players": "1",
-  "session": "5-15",
+  "session": "15-30",
   "difficulty": "moderate",
-  "controls": "Drag from one of your hives to another hive to send a swarm.",
-  "cover": {"sky": "#081226", "ground": "#12305A", "accent": "#35E0FF"},
+  "controls": "Drag or tap your teal hives to send bees. Plan freezes both colonies; arrows or Tab and Space also work. P pauses.",
+  "cover": {
+    "sky": "#081226",
+    "ground": "#12305A",
+    "accent": "#35E0FF"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/hivelines",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "map.nodes": {"type": "Array", "about": "Each hive as `[x, y, owner, units, size]` on a 1280 by 720 board. Owner 0 is nobody, 1 is you, 2 is the rival."},
-      "growth.rate": {"type": "float", "range": [0, 10], "about": "How fast an owned hive grows, in units a second for each point of size."},
-      "swarm.speed": {"type": "float", "range": [20, 1000], "about": "How fast a swarm flies, in pixels a second."},
-      "rival.pace": {"type": "float", "range": [0.2, 10], "about": "Seconds between the rival's moves. Smaller is harder."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `grid`, `nobody`, `you` and `rival`."}
+      "map.nodes": {
+        "type": "Array",
+        "about": "Each hive as `[x, y, owner, units, size]` on a 1280 by 720 board. Owner 0 is nobody, 1 is you, 2 is the rival."
+      },
+      "growth.rate": {
+        "type": "float",
+        "range": [
+          0,
+          10
+        ],
+        "about": "How fast an owned hive grows, in units a second for each point of size."
+      },
+      "swarm.speed": {
+        "type": "float",
+        "range": [
+          20,
+          1000
+        ],
+        "about": "How fast a swarm flies, in pixels a second."
+      },
+      "rival.pace": {
+        "type": "float",
+        "range": [
+          0.2,
+          10
+        ],
+        "about": "Seconds between the rival's moves. Smaller is harder."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `back`, `grid`, `nobody`, `you` and `rival`."
+      },
+      "campaign.enabled": {
+        "type": "bool",
+        "about": "Show the garden tour when the default map is used. A custom map stays playable in Classic."
+      }
     },
     "events": {
-      "world.ready": {"about": "The board is on screen.", "payload": {"board": "Node2D"}},
-      "swarm.sent": {"about": "A swarm left a hive.", "payload": {"from": "int", "to": "int", "count": "int"}},
-      "hive.taken": {"about": "A hive changed owner.", "payload": {"hive": "int", "owner": "int"}},
-      "match.over": {"about": "One side holds every hive.", "payload": {"won": "bool"}}
+      "world.ready": {
+        "about": "The board is on screen.",
+        "payload": {
+          "board": "Node2D"
+        }
+      },
+      "swarm.sent": {
+        "about": "A swarm left a hive.",
+        "payload": {
+          "from": "int",
+          "to": "int",
+          "count": "int"
+        }
+      },
+      "hive.taken": {
+        "about": "A hive changed owner.",
+        "payload": {
+          "hive": "int",
+          "owner": "int"
+        }
+      },
+      "match.over": {
+        "about": "The garden objective is completed or the match ends (win or loss).",
+        "payload": {
+          "won": "bool"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

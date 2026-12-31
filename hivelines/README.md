@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A real-time strategy game in glowing lines: grow your hives, send swarms, take the map.
+Plan and grow a honeycomb colony across twelve themed gardens and 36 distinct trials, or play a classic match.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Hivelines* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.1, the version in the catalogue |
 | Rating | All ages |
 
 ## What you can change when you extend it
@@ -28,6 +28,7 @@ Rules Hivelines sets:
 | `swarm.speed` | float, 20 to 1000 | How fast a swarm flies, in pixels a second. |
 | `rival.pace` | float, 0.2 to 10 | Seconds between the rival's moves. Smaller is harder. |
 | `colours` | Dictionary | Hex colours for `back`, `grid`, `nobody`, `you` and `rival`. |
+| `campaign.enabled` | bool | Show the garden tour when the default map is used. A custom map stays playable in Classic. |
 
 Events Hivelines sends:
 
@@ -36,15 +37,16 @@ Events Hivelines sends:
 | `world.ready` | The board is on screen. | `board` (Node2D) |
 | `swarm.sent` | A swarm left a hive. | `from` (int), `to` (int), `count` (int) |
 | `hive.taken` | A hive changed owner. | `hive` (int), `owner` (int) |
-| `match.over` | One side holds every hive. | `won` (bool) |
+| `match.over` | The garden objective is completed or the match ends (win or loss). | `won` (bool) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`board.gd`](board.gd) | The Hivelines board: state, rules, the rival and all the drawing. |
+| [`board.gd`](board.gd) | A lightweight strategy-puzzle game: the colonies/swarms are data, not hundreds of nodes. |
 | [`layer.gd`](layer.gd) | Hivelines: a 2D strategy root drawn entirely with lines and circles. |
+| [`missions.gd`](missions.gd) | A tour of twelve authored pollination puzzles, with progressively introduced map topology and different win conditions. |
 
 ## Making your own game from it
 

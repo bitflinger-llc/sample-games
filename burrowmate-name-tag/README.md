@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Burrowmate, with a name for your pet that you type in yourself.
+The Burrowmate journey and activity book, plus a persistent personal name that follows your pet through care, growth and keepsakes.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Burrowmate Name Tag* |
 | Built on | [Burrowmate](../burrowmate) |
-| What it adds | a name tag, a window to type it in |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | persistent name tag, responsive modal naming window with cancellation |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Put your own buttons and windows over a game](https://docs.godot.bitflinger.net/guide/ways-to-extend/your-own-buttons-and-windows.html) |
 
@@ -35,6 +35,7 @@ Events Burrowmate Name Tag sends:
 | Event | When | What it carries |
 |---|---|---|
 | `pet.named` | You named your pet. | `name` (String) |
+| `pet.name.present` | A saved name was restored (not a rename). | `name` (String) |
 
 From [Burrowmate](../burrowmate):
 
@@ -56,13 +57,17 @@ Events Burrowmate sends:
 | `pet.asked` | A need ran low. | `need` (String) |
 | `pet.cared` | You did something for it. | `care` (String) |
 | `day.ended` | The day is over. | `wellbeing` (float) |
+| `pet.care.completed` | A care action has finished. | `care` (String) |
+| `den.modal` | An overlay asks the den to pause and block its input until closed. Each overlay uses its own owner string. | `owner` (String), `open` (bool) |
+| `den.checkpoint` | An overlay requests a coordinated checkpoint. | `label` (String) |
+| `den.save.blocked` | An overlay found a newer incompatible save; prevent overwriting it. |  |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Burrowmate Name Tag: give your burrowmate a name. |
+| [`layer.gd`](layer.gd) | The child still creates its own native controls above the den. |
 
 ## Making your own game from it
 

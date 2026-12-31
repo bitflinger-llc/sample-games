@@ -1,15 +1,15 @@
 {
   "name": "Four Abreast Blocker",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Four in a row against a new bot that always blocks you first, and otherwise plays anywhere.",
-  "added": "a new bot",
+  "summary": "Four in a row against Blocker, a bot that always blocks you first. Beat it seven ways, on seven racks.",
+  "added": "a new bot, and a league of seven rounds against it",
   "genre": "board",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "moderate",
-  "controls": "Tap a column to drop your counter in it. Keys 1 to 7 work too.",
+  "controls": "Tap a column, or press, slide and let go. Keys: 1-9 or left/right + Enter. H hint, U undo, Esc menu.",
   "cover": {"sky": "#003049", "ground": "#1D4E89", "accent": "#FCBF49"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/four-abreast-blocker",
@@ -18,8 +18,8 @@
   "seal": [],
   "offers": {
     "rules": {
-      "blocker.wins_first": {"type": "bool", "about": "False: the bot blocks you before taking a win. True: it takes a win first."},
-      "blocker.slips": {"type": "float", "range": [0, 1], "about": "How often it forgets to block, from 0 (never) to 1 (always)."}
+      "blocker.wins_first": {"type": "bool", "about": "In quick games. False: the bot blocks you before taking a win. True: it takes a win first."},
+      "blocker.slips": {"type": "float", "range": [0, 1], "about": "In quick games, how often it forgets to block, from 0 (never) to 1 (always)."}
     },
     "slots": {
       "bot": "Filled: the blocker. Fill it again with your own function to play a different bot."

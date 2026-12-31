@@ -1,15 +1,16 @@
 {
   "name": "Four Abreast",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A board classic: drop counters in turn against a bot, and be first to line up four.",
-  "added": "a rack that counters fall down, a bot to play against, lines found across, down and aslant",
+  "summary": "Drop counters in turn and be first to line up four. Quick games, six lessons, thirty puzzles and a league of ten opponents.",
+  "added": "a rack that counters fall down, lessons, puzzles to win or hold, ten opponents who each play their own way, hints and undo, two players on one screen",
   "genre": "board",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
+  "saving": "checkpoints",
   "difficulty": "moderate",
-  "controls": "Tap a column to drop your counter in it. Keys 1 to 7 work too.",
+  "controls": "Tap a column, or press, slide and let go. Keys: 1-9 or left/right + Enter. H hint, U undo, Esc menu.",
   "cover": {"sky": "#003049", "ground": "#1D4E89", "accent": "#FCBF49"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/four-abreast",
@@ -19,18 +20,25 @@
   "seal": [],
   "offers": {
     "rules": {
-      "rack.size": {"type": "Array", "about": "Columns across and rows down."},
+      "rack.size": {"type": "Array", "about": "Columns across and rows down, 3 to 12 each. Lessons, puzzles and opponents may say their own."},
       "line.length": {"type": "int", "range": [3, 6], "about": "Counters in a row that win."},
-      "bot.care": {"type": "float", "range": [0, 1], "about": "How often the bot looks ahead before it plays. 0 plays anywhere, 1 never misses a win or a block."},
+      "bot.care": {"type": "float", "range": [0, 1], "about": "How often the bot looks before it plays, in a normal quick game. 0 plays anywhere, 1 never misses a win or a block. An easy game halves it."},
+      "bot.name": {"type": "String", "about": "What the quick game calls the bot."},
+      "bot.about": {"type": "String", "about": "A sentence about the bot, said as a game with it begins."},
+      "lessons": {"type": "Array", "about": "The lessons, each a Dictionary: `id`, `name`, `say`, `moves` (the columns played so far, as in \"4433\"; you play next) and either `wins_in` (win with this many counters) or `holds` (the other side must not be able to win with this many). `size`, `line` and `stones` change the rack. Empty for none."},
+      "puzzles": {"type": "Array", "about": "Sets of puzzles, each a Dictionary: `name`, `about`, `hint`, `wins_in` or `holds`, and `moves`, a list of positions. `each` instead of `moves` is a list of Dictionaries, for puzzles that differ in `size`, `line` or `stones`. Empty for none."},
+      "league": {"type": "Array", "about": "The opponents in order, each a Dictionary: `id`, `name`, `about`, `tip`, and either `style` (how the game's own bot plays it: see `mind.gd`) or `brain`, a function like the one in the `bot` slot. `size`, `line` and `stones` (how many at the foot of each column) change the rack, and `first` set to \"bot\" has the opponent begin every game. Empty for none."},
       "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `rack`, `hole`, `you`, `bot` and `ink`."}
     },
     "slots": {
-      "bot": "A function that returns the bot's brain: another function, handed the board, that answers with the column to play. The board has `open` (the columns not full), `across`, `down`, `cells` (0 empty, 1 you, 2 the bot, row by row from the top) and `would_win(column, side)`. Empty, Four Abreast uses its own bot, as careful as `bot.care` says."
+      "bot": "A function that returns the bot's brain: another function, handed the board, that answers with the column to play. The board has `open` (the columns not full), `across`, `down`, `cells` (0 empty, 1 you, 2 the bot, 3 a stone, row by row from the top) and `would_win(column, side)`. Filled, quick games are against this bot, and the three strengths go. Empty, Four Abreast uses its own bot, as careful as `bot.care` says."
     },
     "events": {
-      "world.ready": {"about": "The rack is empty.", "payload": {"rack": "Control"}},
-      "counter.dropped": {"about": "A counter landed.", "payload": {"by_you": "bool", "column": "int"}},
-      "game.ended": {"about": "Someone lined up, or the rack filled.", "payload": {"result": "String"}}
+      "world.ready": {"about": "The rack is on screen.", "payload": {"rack": "Control"}},
+      "counter.dropped": {"about": "A counter was dropped. In a game for two, `by_you` is true for player 1.", "payload": {"by_you": "bool", "column": "int"}},
+      "game.ended": {"about": "Someone lined up, or the rack filled: `you`, `bot` or `draw`. Not sent for lessons and puzzles.", "payload": {"result": "String"}},
+      "match.ended": {"about": "A league match was won or lost. `points` is games won by you and by them.", "payload": {"id": "String", "won": "bool", "points": "Array"}},
+      "puzzle.solved": {"about": "A puzzle or a lesson was solved. `medal` is `gold` or `silver`.", "payload": {"id": "String", "lesson": "bool", "medal": "String"}}
     }
   }
 }

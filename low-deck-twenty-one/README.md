@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Dealer's Table with no jacks, queens or kings: smaller hands, and a target of 18.
+Dealer's Table with no face cards, a target of 18 and a eight-chapter card logic journey.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Low Deck Twenty-One* |
 | Built on | [Dealer's Table](../dealers-table) |
-| What it adds | a deck with no picture cards, a lower target |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | A shorter deck and lower target with the inherited card logic journey and responsive illustrated table. |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | Ages 13 and up |
 | What it teaches | [A slot that returns data](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-returns-data.html) |
 
@@ -39,6 +39,7 @@ Rules Dealer's Table sets:
 
 | Rule | Type | What it does |
 |---|---|---|
+| `table.title` | String | Presentation title for the table. |
 | `hands` | int, 1 to 50 | Hands in a sitting. |
 | `chips.start` | int | Chips to begin with. They are only a score. |
 | `stake` | int | Chips staked on each hand. |

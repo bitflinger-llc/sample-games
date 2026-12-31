@@ -1,9 +1,7 @@
 extends Node
-## Burrowmate: a pet care root. The needs and the things you can do about
-## them are two rules, so a game built on this one can keep any creature.
-
+## Burrowmate: needs and care remain open data rules for variations.
 const Den := preload("den.gd")
-
+var _den: Control
 
 func _ready() -> void:
 	Variations.set_rule("day.seconds", 150.0)
@@ -20,12 +18,18 @@ func _ready() -> void:
 		"Nap": {"seconds": 3.5, "gives": {"rest": 0.55}},
 	})
 	Variations.set_rule("asks.below", 0.35)
-	Variations.set_rule("colours", {"back": "17141f", "floor": "3a2f6e", "fur": "e3386b", "belly": "f9d280", "ink": "f0ecfa", "bar": "2ee6c5", "low": "e3386b", "button": "4a3c96"})
+	Variations.set_rule("colours", {
+		"back":"f5e4d6", "floor":"d3b090", "fur":"d97c6f", "belly":"ffe4b0",
+		"ink":"47352f", "bar":"518c76", "low":"bd5e58", "button":"fdf3e3"
+	})
+	# Register with the actual layer owner, before start and child overlays.
+	Variations.save_part("burrowmate", func() -> Variant:
+		return _den.save_data() if is_instance_valid(_den) else Variations.loaded("burrowmate"))
 	Variations.event.connect(func(event_name: String, _payload: Dictionary) -> void:
 		if event_name == "start":
 			var layer := CanvasLayer.new()
 			add_child(layer)
-			var den := Den.new()
-			den.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			layer.add_child(den)
-			Variations.emit_event("world.ready", {"den": den}))
+			_den = Den.new()
+			_den.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			layer.add_child(_den)
+			Variations.emit_event("world.ready", {"den": _den}))

@@ -18,24 +18,24 @@ root opened and nothing below it sealed.
 | [Boxborough](boxborough) | a root | A tiny town to grow: homes need farms, shops need people, parks keep everyone cheerful. |
 | [Brass Orchard](brass-orchard) | a root | Classic three-ball pinball and a 23-stage orchard circuit with aimed serves, bumper combos, gate targets and a tournament cup. |
 | ↳ [Brass Orchard Night Garden](brass-orchard-night-garden) | [Brass Orchard](brass-orchard) | Brass Orchard classic pinball and its 23-stage circuit, redrawn as a moonlit garden. |
-| [Breachline](breachline) | a root | A tactical first-person shooter against bots: short rounds, few shots, and corners that matter. |
-| ↳ [Breachline Last Light](breachline-last-light) | [Breachline](breachline) | Breachline from late afternoon into night: each round is darker, and the bots react faster. |
-| [Burrowmate](burrowmate) | a root | Pet care in one sitting: feed, wash, play with and rest a small creature through a single day and see how it grows. |
-| ↳ [Burrowmate Name Tag](burrowmate-name-tag) | [Burrowmate](burrowmate) | Burrowmate, with a name for your pet that you type in yourself. |
-| [Cinder Road](cinder-road) | a root | A pocket role-playing game in four shades of amber: walk the road, fight by turns, face the Wyrm. |
+| [Breachline](breachline) | a root | A colorful robot arcade with quick pulse-tag matches, numbered station routes, light glyph matching and eight challenge courses. |
+| ↳ [Breachline Last Light](breachline-last-light) | [Breachline](breachline) | A vivid night robot arcade with numbered station routes, light glyph matching, glow stations and quick matches. |
+| [Burrowmate](burrowmate) | a root | A cosy eight-chapter pet care journey with little games, keepsakes and 40 untimed activity-book puzzles. Includes a classic 150-second day. |
+| ↳ [Burrowmate Name Tag](burrowmate-name-tag) | [Burrowmate](burrowmate) | The Burrowmate journey and activity book, plus a persistent personal name that follows your pet through care, growth and keepsakes. |
+| [Cinder Road](cinder-road) | a root | An amber RPG through Hearthwick, branching wood and marsh paths, working ruins and a two-phase Wyrm. |
 | [Coldharbour](coldharbour) | a root | A survival crafting game: gather, make a fire and a shelter, and last one night on the shore. |
 | ↳ [Coldharbour Flax](coldharbour-flax) | [Coldharbour](coldharbour) | Coldharbour with flax on the shore, and a basket made from it that doubles every berry you pick. |
 | [Crown Round](crown-round) | a root | A party board game for two to four players on one phone: spin, move, and win stars in quick minigames. |
 | ↳ [Crown Round: Steady Hands](crown-extras) | [Crown Round](crown-round) | Crown Round with a third minigame, four players and a longer game. |
-| [Dealer's Table](dealers-table) | a root | A card classic: twenty-one against the dealer, eight hands, and the chips you end with are your score. |
-| ↳ [Low Deck Twenty-One](low-deck-twenty-one) | [Dealer's Table](dealers-table) | Dealer's Table with no jacks, queens or kings: smaller hands, and a target of 18. |
+| [Dealer's Table](dealers-table) | a root | A short fictional score-only card game, plus 80 offline arithmetic, pattern, memory and logic puzzles. |
+| ↳ [Low Deck Twenty-One](low-deck-twenty-one) | [Dealer's Table](dealers-table) | Dealer's Table with no face cards, a target of 18 and a eight-chapter card logic journey. |
 | [Emberhand](emberhand) | a root | A deck-builder: play a hand of cards each turn, beat three foes, and add a card after each. |
 | ↳ [Emberhand Siphon](emberhand-siphon) | [Emberhand](emberhand) | Emberhand with a new kind of card: Siphon harms the foe and mends you by as much as got through. |
-| [Four Abreast](four-abreast) | a root | A board classic: drop counters in turn against a bot, and be first to line up four. |
-| ↳ [Four Abreast Blocker](four-abreast-blocker) | [Four Abreast](four-abreast) | Four in a row against a new bot that always blocks you first, and otherwise plays anywhere. |
+| [Four Abreast](four-abreast) | a root | Drop counters in turn and be first to line up four. Quick games, six lessons, thirty puzzles and a league of ten opponents. |
+| ↳ [Four Abreast Blocker](four-abreast-blocker) | [Four Abreast](four-abreast) | Four in a row against Blocker, a bot that always blocks you first. Beat it seven ways, on seven racks. |
 | [Glasswork](glasswork) | a root | A brick-breaker: keep the bead in the air and shatter every pane. |
 | ↳ [Glasswork Fireglass](glasswork-fireglass) | [Glasswork](glasswork) | Glasswork with a fire boon: for six seconds your beads melt through every pane they touch. |
-| [Hivelines](hivelines) | a root | A real-time strategy game in glowing lines: grow your hives, send swarms, take the map. |
+| [Hivelines](hivelines) | a root | Plan and grow a honeycomb colony across twelve themed gardens and 36 distinct trials, or play a classic match. |
 | [Hushwick](hushwick) | a root | A stealth game: slip past the wardens' lamplight, take the ledger and get out unseen. |
 | ↳ [Hushwick Heartbeat](hushwick-heartbeat) | [Hushwick](hushwick) | Hushwick with a heartbeat in place of the alarm bar: the closer the wardens come, the faster it beats. |
 | [Kettleworks](kettleworks) | a root | An idle clicker: tap to brew, buy machines that brew for you, and watch the numbers run away. |

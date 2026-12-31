@@ -6,12 +6,13 @@ const Table := preload("table.gd")
 
 
 func _ready() -> void:
+	Variations.set_rule("table.title", "Dealer's Table")
 	Variations.set_rule("hands", 8)
 	Variations.set_rule("chips.start", 100)
 	Variations.set_rule("stake", 10)
 	Variations.set_rule("target", 21)
 	Variations.set_rule("dealer.stands", 17)
-	Variations.set_rule("colours", {"felt": "17141f", "card": "f0ecfa", "red": "e3386b", "black": "17141f", "ink": "f0ecfa", "button": "4a3c96"})
+	Variations.set_rule("colours", {"felt": "173f36", "card": "f8efdc", "red": "e3386b", "black": "17141f", "ink": "f0ecfa", "button": "2e6257"})
 	# One of each card. A game built on this one can fill the slot with a
 	# different deck.
 	Variations.fill_slot("deck", func() -> Array:

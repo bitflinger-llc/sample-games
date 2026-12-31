@@ -1,190 +1,268 @@
 extends Control
-## The rack. 0 is empty, 1 is you, 2 is the bot.
+## The rack on screen: the counters behind its front, the marker over the
+## column you point at, and what a finger or a key means. It says what was
+## asked for and never plays a counter itself.
 
-var _across := 7
-var _down := 6
-var _cells: Array[int] = []
-var _your_turn := true
-var _think := 0.0
-var _line: Array = []          # the winning cells, to ring
-var _over := false
-var _over_at := 0
-var _note := ""
-var _wins := [0, 0]
+signal picked(column: int)
+signal refused(column: int)
+
+const FALL := 26.0                   # squares a second, a second
+
+var grid: RefCounted
+var live := false                    # whether a column can be picked now
+var side := 1                        # whose counter the marker shows
+var marks: Array = []                # columns to point out, such as a hint
 var _tint := {}
-var _rng := RandomNumberGenerator.new()
+var _cell := 90.0
+var _from := Vector2.ZERO            # the top left of the squares
+var _hover := -1
+var _finger := -1
+var _falling := {}                   # square -> [height above its place, speed]
+var _last := Vector2i(-1, -1)
+var _clock := 0.0
+var _back: Control
+var _front: Control
+var _top: Control
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var colours: Dictionary = Variations.rule("colours")
-	for key in colours:
-		_tint[key] = Color(str(colours[key]))
-	_rng.randomize()
-	_begin()
+	var colours: Dictionary = Variations.rule("colours", {})
+	var usual := {"back": "17141f", "rack": "4a3c96", "hole": "17141f", "you": "f6b93b", "bot": "e3386b", "ink": "f0ecfa"}
+	for key in usual:
+		_tint[key] = Color.from_string(str(colours.get(key, usual[key])), Color(usual[key]))
+	for layer in [["_back", _draw_back], ["_front", _draw_front], ["_top", _draw_top]]:
+		var sheet := Control.new()
+		sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		sheet.draw.connect(layer[1])
+		add_child(sheet)
+		set(layer[0], sheet)
 
 
-func _begin() -> void:
-	var grid: Array = Variations.rule("rack.size")
-	_across = int(grid[0])
-	_down = int(grid[1])
-	_cells.resize(_across * _down)
-	_cells.fill(0)
-	_line.clear()
-	_your_turn = true
-	_over = false
-	_note = "Your go"
+func tint(key: String) -> Color:
+	return _tint[key]
 
 
-## The row a counter would land on in a column, or -1 when it is full.
-func _landing(column: int) -> int:
-	for row in range(_down - 1, -1, -1):
-		if _cells[row * _across + column] == 0:
-			return row
-	return -1
+func show_grid(shown: RefCounted) -> void:
+	grid = shown
+	_falling.clear()
+	marks = []
+	_last = Vector2i(-1, -1)
+	if not grid.moves.is_empty():
+		var column: int = grid.moves[-1]
+		_last = Vector2i(column, grid.landing(column) + 1)
+	_hover = -1
+	_finger = -1
+	_refresh()
 
 
-## The cells of a line through a square for one side, or nothing.
-func _wins_at(column: int, row: int, side: int) -> Array:
-	var need := int(Variations.rule("line.length", 4))
-	for way in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]:
-		var found: Array = [Vector2i(column, row)]
-		for turn in [1, -1]:
-			var at: Vector2i = Vector2i(column, row) + way * turn
-			while at.x >= 0 and at.y >= 0 and at.x < _across and at.y < _down and _cells[at.y * _across + at.x] == side:
-				found.append(at)
-				at += way * turn
-		if found.size() >= need:
-			return found
-	return []
-
-
-func _drop(column: int, side: int) -> void:
-	var row := _landing(column)
-	if row < 0 or _over:
+## Fits the rack, its marker above and its numbers below into a space.
+func fit(space: Rect2) -> void:
+	if grid == null:
 		return
-	_cells[row * _across + column] = side
-	Variations.emit_event("counter.dropped", {"by_you": side == 1, "column": column})
-	_line = _wins_at(column, row, side)
-	if not _line.is_empty():
-		_wins[side - 1] += 1
-		_end("You line up %d. Touch to play again" % _line.size() if side == 1 else "The bot lines up %d. Touch to play again" % _line.size(), "you" if side == 1 else "bot")
-	elif not _cells.has(0):
-		_end("The rack is full. A draw. Touch to play again", "draw")
-	else:
-		_your_turn = side == 2
-		_note = "Your go" if _your_turn else "The bot is thinking"
-		_think = 0.5
+	_cell = minf(space.size.x / (grid.across + 0.3), space.size.y / (grid.down + 1.75))
+	var wide: float = _cell * grid.across
+	_from = Vector2(space.position.x + (space.size.x - wide) / 2.0, space.position.y + (space.size.y - _cell * (grid.down + 1.75)) / 2.0 + _cell * 1.05)
+	_refresh()
 
 
-func _end(words: String, result: String) -> void:
-	_over = true
-	_over_at = Time.get_ticks_msec()
-	_note = words
-	Variations.emit_event("game.ended", {"result": result})
+func _refresh() -> void:
+	for sheet in [_back, _front, _top]:
+		if sheet != null:
+			sheet.queue_redraw()
 
 
-## Would this side win by playing this column now?
-func _would_win(column: int, side: int) -> bool:
-	var row := _landing(column)
-	if row < 0:
-		return false
-	_cells[row * _across + column] = side
-	var wins := not _wins_at(column, row, side).is_empty()
-	_cells[row * _across + column] = 0
-	return wins
+## Shows the counter that has just been dropped into the grid falling.
+func fall(column: int, row: int) -> void:
+	_falling[Vector2i(column, row)] = [float(row) + 1.0, 0.0]
+	_last = Vector2i(column, row)
+	marks = []
+	_refresh()
 
 
-## The bot's column. A game built on this one can fill the `bot` slot with
-## a brain of its own: a function that is handed the board and answers with
-## a column. Empty, the slot leaves the bot below.
-func _choose() -> int:
-	var brain := Variations.slot("bot")
-	if brain.is_empty():
-		return _bot_move()
-	var open := []
-	for column in _across:
-		if _landing(column) >= 0:
-			open.append(column)
-	var board := {
-		"open": open,
-		"across": _across,
-		"down": _down,
-		"cells": _cells.duplicate(),
-		"would_win": _would_win,
-	}
-	var column := int((brain.build.call() as Callable).call(board))
-	# A column that is full or off the rack is never played.
-	return column if column in open else _bot_move()
+func settled() -> bool:
+	return _falling.is_empty()
 
 
-func _bot_move() -> int:
-	var open := []
-	for column in _across:
-		if _landing(column) >= 0:
-			open.append(column)
-	if _rng.randf() < float(Variations.rule("bot.care", 0.9)):
-		for side in [2, 1]:
-			for column in open:
-				if _would_win(column, side):
-					return column
-		# Do not play under a square that would hand you the win.
-		var safe := open.filter(func(column: int) -> bool:
-			var row := _landing(column)
-			_cells[row * _across + column] = 2
-			var gift := _would_win(column, 1)
-			_cells[row * _across + column] = 0
-			return not gift)
-		if not safe.is_empty():
-			open = safe
-	# Nearer the middle is better, with a little chance in it.
-	open.sort_custom(func(a: int, b: int) -> bool:
-		return absf(a - (_across - 1) / 2.0) < absf(b - (_across - 1) / 2.0))
-	return open[mini(open.size() - 1, _rng.randi_range(0, 1))]
+func on_screen(column: int, row := -1) -> Vector2:
+	return _from + (Vector2(column, row) + Vector2(0.5, 0.5)) * _cell
 
 
-func _cell() -> float:
-	return minf(size.x * 0.8 / _across, size.y * 0.76 / _down)
-
-
-func _origin() -> Vector2:
-	return Vector2((size.x - _cell() * _across) / 2.0, size.y * 0.17)
+## The column under a point, or -1 anywhere off the rack. The strip the
+## marker hangs in counts, and so do the numbers underneath.
+func column_at(point: Vector2) -> int:
+	if grid == null:
+		return -1
+	var to := (point - _from) / _cell
+	if to.x < 0.0 or to.x >= grid.across or to.y < -1.0 or to.y >= grid.down + 0.7:
+		return -1
+	return int(to.x)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var pressed: bool = (event is InputEventScreenTouch or event is InputEventKey) and event.pressed
-	if _over:
-		if pressed and Time.get_ticks_msec() - _over_at > 1200:
-			_begin()
+	if grid == null:
 		return
-	if not _your_turn:
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode >= KEY_1 and event.keycode < KEY_1 + _across:
-		_drop(event.keycode - KEY_1, 1)
-	elif event is InputEventScreenTouch and event.pressed:
-		var column := int(floor((event.position.x - _origin().x) / _cell()))
-		if column >= 0 and column < _across:
-			_drop(column, 1)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _finger == -1 and live and column_at(event.position) >= 0:
+				_finger = event.index
+				_point(column_at(event.position))
+		elif event.index == _finger:
+			_finger = -1
+			var column := column_at(event.position)
+			if live and column >= 0 and not event.canceled:
+				_pick(column)
+			if DisplayServer.is_touchscreen_available():
+				_point(-1)
+	elif event is InputEventScreenDrag:
+		if event.index == _finger:
+			_point(column_at(event.position))
+	elif event is InputEventMouseMotion:
+		if _finger == -1 and not DisplayServer.is_touchscreen_available():
+			_point(column_at(event.position))
+	elif live:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode >= KEY_1 and event.keycode < KEY_1 + mini(9, grid.across):
+			_pick(event.keycode - KEY_1)
+		elif event.is_action_pressed("ui_left", true):
+			_point(wrapi((_hover if _hover >= 0 else grid.across / 2 + 1) - 1, 0, grid.across))
+		elif event.is_action_pressed("ui_right", true):
+			_point(wrapi((_hover if _hover >= 0 else (grid.across - 1) / 2 - 1) + 1, 0, grid.across))
+		elif _hover >= 0 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_down")):
+			_pick(_hover)
+
+
+func _point(column: int) -> void:
+	if column != _hover:
+		_hover = column
+		_top.queue_redraw()
+
+
+func _pick(column: int) -> void:
+	if grid.landing(column) < 0:
+		refused.emit(column)
+	else:
+		picked.emit(column)
 
 
 func _process(delta: float) -> void:
-	if not _your_turn and not _over:
-		_think -= delta
-		if _think <= 0.0:
-			_drop(_choose(), 2)
-	queue_redraw()
+	_clock += delta
+	if not _falling.is_empty():
+		for square in _falling.keys():
+			var fall_: Array = _falling[square]
+			fall_[1] += FALL * delta
+			fall_[0] -= fall_[1] * delta * 2.0
+			if fall_[0] <= 0.0:
+				if fall_[1] > 3.0:
+					fall_[0] = 0.0
+					fall_[1] = -fall_[1] * 0.22
+				else:
+					_falling.erase(square)
+		_back.queue_redraw()
+	if grid != null and (not grid.won_by.is_empty() or not marks.is_empty() or (live and _hover >= 0)):
+		_top.queue_redraw()
 
 
-func _draw() -> void:
+# --- Drawing ----------------------------------------------------------------
+
+## A counter. Each side has its own shape in the middle as well as its
+## colour: a ring for you, a cross for the other side.
+static func counter(on: CanvasItem, middle: Vector2, size: float, whose: int, colour: Color) -> void:
+	on.draw_circle(middle, size, colour.darkened(0.28))
+	on.draw_circle(middle - Vector2(0, size * 0.05), size * 0.9, colour)
+	var mark := colour.darkened(0.5)
+	if whose == 1:
+		on.draw_arc(middle - Vector2(0, size * 0.05), size * 0.5, 0.0, TAU, 32, mark, size * 0.17, true)
+	else:
+		for way in [Vector2(1, 1), Vector2(1, -1)]:
+			on.draw_line(middle - Vector2(0, size * 0.05) - way * size * 0.36, middle - Vector2(0, size * 0.05) + way * size * 0.36, mark, size * 0.19, true)
+	on.draw_arc(middle - Vector2(0, size * 0.05), size * 0.78, PI * 1.1, PI * 1.6, 12, Color(1, 1, 1, 0.45), size * 0.08, true)
+
+
+func _colour_of(whose: int) -> Color:
+	return _tint.you if whose == 1 else _tint.bot
+
+
+func _draw_back() -> void:
+	if grid == null:
+		return
+	_back.draw_rect(Rect2(Vector2.ZERO, _back.size), _tint.back)
+	_back.draw_rect(Rect2(_from, Vector2(grid.across, grid.down) * _cell), _tint.hole)
+	for row in grid.down:
+		for column in grid.across:
+			var cell: int = grid.at(column, row)
+			var middle := on_screen(column, row)
+			if cell == 3:
+				_back.draw_circle(middle, _cell * 0.44, Color("6f6a80"))
+				_back.draw_circle(middle - Vector2(_cell, _cell) * 0.05, _cell * 0.34, Color("8a849d"))
+			elif cell != 0:
+				var up: float = _falling.get(Vector2i(column, row), [0.0])[0]
+				counter(_back, middle - Vector2(0, up * _cell), _cell * 0.44, cell, _colour_of(cell))
+
+
+func _draw_front() -> void:
+	if grid == null:
+		return
+	var rack: Color = _tint.rack
+	var wide: float = _cell * grid.across
+	var tall: float = _cell * grid.down
+	var edge := _cell * 0.13
+	# The frame and its feet.
+	for piece in [Rect2(-edge, 0, edge, tall + edge), Rect2(wide, 0, edge, tall + edge), Rect2(0, tall, wide, edge)]:
+		_front.draw_rect(Rect2(_from + piece.position, piece.size), rack.darkened(0.2))
+	for foot in [-edge * 1.6, wide - edge * 1.4]:
+		_front.draw_rect(Rect2(_from + Vector2(foot, tall + edge), Vector2(edge * 3.0, edge * 0.9)), rack.darkened(0.35))
+	# Each square is a plate with a round hole: four corners cut to an arc.
+	var hole := _cell * 0.4
+	for corner in 4:
+		var turned := corner * PI / 2.0
+		var shape := PackedVector2Array([Vector2(1, 0).rotated(turned) * _cell / 2.0, (Vector2(1, 0) + Vector2(0, 1)).rotated(turned) * _cell / 2.0, Vector2(0, 1).rotated(turned) * _cell / 2.0])
+		for i in 9:
+			shape.append(Vector2.from_angle(turned + PI / 2.0 - i * PI / 16.0) * hole)
+		for row in grid.down:
+			for column in grid.across:
+				var middle := on_screen(column, row)
+				var moved := shape.duplicate()
+				for i in moved.size():
+					moved[i] += middle
+				_front.draw_colored_polygon(moved, rack)
+	for row in grid.down:
+		for column in grid.across:
+			var middle := on_screen(column, row)
+			_front.draw_arc(middle, hole, 0.0, TAU, 40, rack.darkened(0.35), _cell * 0.045, true)
+			_front.draw_arc(middle, hole + _cell * 0.03, PI * 0.15, PI * 0.85, 16, rack.lightened(0.25), _cell * 0.02, true)
 	var font := ThemeDB.fallback_font
+	var size_ := roundi(_cell * 0.34)
+	for column in grid.across:
+		var ink: Color = _tint.ink
+		if grid.landing(column) < 0:
+			ink.a = 0.35
+		_front.draw_string(font, Vector2(_from.x + column * _cell, _from.y + tall + edge + _cell * 0.4), str(column + 1), HORIZONTAL_ALIGNMENT_CENTER, _cell, size_, ink)
+
+
+func _draw_top() -> void:
+	if grid == null:
+		return
 	var ink: Color = _tint.ink
-	var cell := _cell()
-	var origin := _origin()
-	draw_rect(Rect2(origin, Vector2(_across, _down) * cell).grow(cell * 0.12), _tint.rack)
-	for i in _cells.size():
-		var middle := origin + (Vector2(i % _across, i / _across) + Vector2(0.5, 0.5)) * cell
-		draw_circle(middle, cell * 0.4, [_tint.hole, _tint.you, _tint.bot][_cells[i]])
-	for square in _line:
-		draw_arc(origin + (Vector2(square) + Vector2(0.5, 0.5)) * cell, cell * 0.43, 0.0, TAU, 32, ink, 5.0)
-	draw_string(font, Vector2(size.x * 0.04, size.y * 0.08), _note, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, ink)
-	draw_string(font, Vector2(0, size.y * 0.08), "You %d   Bot %d" % [_wins[0], _wins[1]], HORIZONTAL_ALIGNMENT_RIGHT, size.x * 0.96, 28, ink)
+	var beat := 0.5 + 0.5 * sin(_clock * 5.0)
+	if _last.x >= 0 and grid.won_by.is_empty() and settled():
+		_top.draw_arc(on_screen(_last.x, _last.y), _cell * 0.42, 0.0, TAU, 40, Color(ink, 0.75), _cell * 0.035, true)
+	if not grid.won_by.is_empty() and settled():
+		var line: Array = grid.won_by
+		_top.draw_line(on_screen(line[0].x, line[0].y), on_screen(line[-1].x, line[-1].y), Color(ink, 0.55 + 0.35 * beat), _cell * 0.09, true)
+		for square in line:
+			_top.draw_arc(on_screen(square.x, square.y), _cell * 0.43, 0.0, TAU, 40, ink, _cell * (0.05 + 0.03 * beat), true)
+	for column in marks:
+		_top.draw_rect(Rect2(_from + Vector2(column * _cell, 0), Vector2(_cell, _cell * grid.down)), Color(ink, 0.12 + 0.12 * beat))
+		_arrow(on_screen(column) + Vector2(0, _cell * 0.1), ink)
+	if live and _hover >= 0 and _hover < grid.across:
+		var row: int = grid.landing(_hover)
+		if row < 0:
+			_top.draw_string(ThemeDB.fallback_font, on_screen(_hover) + Vector2(-_cell, _cell * 0.1), "Full", HORIZONTAL_ALIGNMENT_CENTER, _cell * 2.0, roundi(_cell * 0.3), ink)
+		else:
+			counter(_top, on_screen(_hover) - Vector2(0, _cell * 0.04 * beat), _cell * 0.4, side, _colour_of(side))
+			_top.draw_arc(on_screen(_hover, row), _cell * 0.34, 0.0, TAU, 32, Color(_colour_of(side), 0.7), _cell * 0.05, true)
+
+
+func _arrow(middle: Vector2, colour: Color) -> void:
+	_top.draw_colored_polygon(PackedVector2Array([middle + Vector2(-0.22, -0.2) * _cell, middle + Vector2(0.22, -0.2) * _cell, middle + Vector2(0, 0.15) * _cell]), colour)

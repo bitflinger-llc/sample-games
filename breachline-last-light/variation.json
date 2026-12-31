@@ -1,16 +1,20 @@
 {
   "name": "Breachline Last Light",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "10+",
-  "summary": "Breachline from late afternoon into night: each round is darker, and the bots react faster.",
-  "added": "nightfall between rounds, sharper bots",
+  "summary": "A vivid night robot arcade with numbered station routes, light glyph matching, glow stations and quick matches.",
+  "added": "twilight-to-night lighting, renamed tour courses, changed objective order, night wayfinding",
   "genre": "shooter",
   "perspective": "first-person",
   "players": "1",
-  "session": "5-15",
-  "difficulty": "tough",
-  "controls": "Drag on the left to move and on the right to look. Tap the right side to fire. WASD, arrows, space and R work too.",
-  "cover": {"sky": "#C9D6DF", "ground": "#52616B", "accent": "#F0A500"},
+  "session": "30-plus",
+  "difficulty": "moderate",
+  "controls": "WASD/arrows move, Q/E turn. Space pulse, R charge, M map, Esc pause. Touch: drag left moves, right turns, tap acts.",
+  "cover": {
+    "sky": "#C9D6DF",
+    "ground": "#52616B",
+    "accent": "#F0A500"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/breachline-last-light",
   "parent": "breachline",
@@ -18,8 +22,15 @@
   "seal": [],
   "offers": {
     "rules": {
-      "nightfall.hours": {"type": "Array", "about": "The hour each round starts at. Past the end of the list, the last one."},
-      "nightfall.reactions": {"type": "Array", "about": "The bots' reaction time each round, in seconds. Smaller is sharper."}
+      "nightfall.hours": {
+        "type": "Array",
+        "about": "The hour each round starts at. Past the end of the list, the last one."
+      },
+      "nightfall.reactions": {
+        "type": "Array",
+        "about": "The bots' reaction time each round, in seconds. Smaller is sharper."
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

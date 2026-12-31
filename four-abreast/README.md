@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A board classic: drop counters in turn against a bot, and be first to line up four.
+Drop counters in turn and be first to line up four. Quick games, six lessons, thirty puzzles and a league of ten opponents.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Four Abreast* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [A slot that holds a behaviour](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-holds-a-behaviour.html) |
 | Games built on it | [Four Abreast Blocker](../four-abreast-blocker) |
@@ -25,32 +25,44 @@ Rules Four Abreast sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `rack.size` | Array | Columns across and rows down. |
+| `rack.size` | Array | Columns across and rows down, 3 to 12 each. Lessons, puzzles and opponents may say their own. |
 | `line.length` | int, 3 to 6 | Counters in a row that win. |
-| `bot.care` | float, 0 to 1 | How often the bot looks ahead before it plays. 0 plays anywhere, 1 never misses a win or a block. |
+| `bot.care` | float, 0 to 1 | How often the bot looks before it plays, in a normal quick game. 0 plays anywhere, 1 never misses a win or a block. An easy game halves it. |
+| `bot.name` | String | What the quick game calls the bot. |
+| `bot.about` | String | A sentence about the bot, said as a game with it begins. |
+| `lessons` | Array | The lessons, each a Dictionary: `id`, `name`, `say`, `moves` (the columns played so far, as in "4433"; you play next) and either `wins_in` (win with this many counters) or `holds` (the other side must not be able to win with this many). `size`, `line` and `stones` change the rack. Empty for none. |
+| `puzzles` | Array | Sets of puzzles, each a Dictionary: `name`, `about`, `hint`, `wins_in` or `holds`, and `moves`, a list of positions. `each` instead of `moves` is a list of Dictionaries, for puzzles that differ in `size`, `line` or `stones`. Empty for none. |
+| `league` | Array | The opponents in order, each a Dictionary: `id`, `name`, `about`, `tip`, and either `style` (how the game's own bot plays it: see `mind.gd`) or `brain`, a function like the one in the `bot` slot. `size`, `line` and `stones` (how many at the foot of each column) change the rack, and `first` set to "bot" has the opponent begin every game. Empty for none. |
 | `colours` | Dictionary | Hex colours for `back`, `rack`, `hole`, `you`, `bot` and `ink`. |
 
 Events Four Abreast sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The rack is empty. | `rack` (Control) |
-| `counter.dropped` | A counter landed. | `by_you` (bool), `column` (int) |
-| `game.ended` | Someone lined up, or the rack filled. | `result` (String) |
+| `world.ready` | The rack is on screen. | `rack` (Control) |
+| `counter.dropped` | A counter was dropped. In a game for two, `by_you` is true for player 1. | `by_you` (bool), `column` (int) |
+| `game.ended` | Someone lined up, or the rack filled: `you`, `bot` or `draw`. Not sent for lessons and puzzles. | `result` (String) |
+| `match.ended` | A league match was won or lost. `points` is games won by you and by them. | `id` (String), `won` (bool), `points` (Array) |
+| `puzzle.solved` | A puzzle or a lesson was solved. `medal` is `gold` or `silver`. | `id` (String), `lesson` (bool), `medal` (String) |
 
 Slots:
 
 | Name | What it is |
 |---|---|
-| `bot` | A function that returns the bot's brain: another function, handed the board, that answers with the column to play. The board has `open` (the columns not full), `across`, `down`, `cells` (0 empty, 1 you, 2 the bot, row by row from the top) and `would_win(column, side)`. Empty, Four Abreast uses its own bot, as careful as `bot.care` says. |
+| `bot` | A function that returns the bot's brain: another function, handed the board, that answers with the column to play. The board has `open` (the columns not full), `across`, `down`, `cells` (0 empty, 1 you, 2 the bot, 3 a stone, row by row from the top) and `would_win(column, side)`. Filled, quick games are against this bot, and the three strengths go. Empty, Four Abreast uses its own bot, as careful as `bot.care` says. |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Four Abreast: a board game root against a bot. |
-| [`rack.gd`](rack.gd) | The rack. |
+| [`content.gd`](content.gd) | The lessons, the puzzles and the league, as data. |
+| [`grid.gd`](grid.gd) | The rack as numbers: who has a counter where, and the order they fell in. |
+| [`hud.gd`](hud.gd) | Everything beside the rack: whose go it is, the score, what was just said, the buttons, and the cards. |
+| [`layer.gd`](layer.gd) | Four Abreast: a board game root. |
+| [`mind.gd`](mind.gd) | A bot making up its mind. |
+| [`rack.gd`](rack.gd) | The rack on screen: the counters behind its front, the marker over the column you point at, and what a finger or a key means. |
+| [`think.gd`](think.gd) | Looks ahead. |
 
 ## Making your own game from it
 

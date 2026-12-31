@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Breachline from late afternoon into night: each round is darker, and the bots react faster.
+A vivid night robot arcade with numbered station routes, light glyph matching, glow stations and quick matches.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Breachline Last Light* |
 | Built on | [Breachline](../breachline) |
-| What it adds | nightfall between rounds, sharper bots |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | twilight-to-night lighting, renamed tour courses, changed objective order, night wayfinding |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | Ages 10 and up |
 | What it teaches | [Rules that change while playing](https://docs.godot.bitflinger.net/guide/ways-to-extend/rules-that-change-while-playing.html) |
 
@@ -50,6 +50,8 @@ Rules Breachline sets:
 | `weapon.magazine` | int, 1 to 99 | Shots before you must reload. |
 | `weapon.reload` | float | Seconds a reload takes. |
 | `colours` | Dictionary | Hex colours for `sky`, `floor`, `wall`, `bot` and `tracer`. |
+| `tour.night` | bool | Night-themed challenge goals and names. |
+| `tour.seed` | int | Seed for fixed tour station locations and glyphs; robot retries vary by attempt. |
 
 Events Breachline sends:
 

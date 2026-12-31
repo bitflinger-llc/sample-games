@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A tactical first-person shooter against bots: short rounds, few shots, and corners that matter.
+A colorful robot arcade with quick pulse-tag matches, numbered station routes, light glyph matching and eight challenge courses.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Breachline* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | Ages 10 and up |
 | What it teaches | [Rules that change while playing](https://docs.godot.bitflinger.net/guide/ways-to-extend/rules-that-change-while-playing.html) |
 | Games built on it | [Breachline Last Light](../breachline-last-light) |
@@ -41,6 +41,8 @@ Rules Breachline sets:
 | `weapon.magazine` | int, 1 to 99 | Shots before you must reload. |
 | `weapon.reload` | float | Seconds a reload takes. |
 | `colours` | Dictionary | Hex colours for `sky`, `floor`, `wall`, `bot` and `tracer`. |
+| `tour.night` | bool | Night-themed challenge goals and names. |
+| `tour.seed` | int | Seed for fixed tour station locations and glyphs; robot retries vary by attempt. |
 
 Events Breachline sends:
 
@@ -58,7 +60,7 @@ Events Breachline sends:
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Breachline: a tactical shooter root for one player against bots. |
+| [`layer.gd`](layer.gd) | A stylized robot arcade, with the original fast Quick Play and a guided tour. |
 
 ## Making your own game from it
 

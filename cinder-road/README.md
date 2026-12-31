@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A pocket role-playing game in four shades of amber: walk the road, fight by turns, face the Wyrm.
+An amber RPG through Hearthwick, branching wood and marsh paths, working ruins and a two-phase Wyrm.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Cinder Road* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.2, the version in the catalogue |
 | Rating | All ages |
 
 ## What you can change when you extend it
@@ -27,7 +27,7 @@ Rules Cinder Road sets:
 |---|---|---|
 | `screen.size` | Vector2i | The size of the pixel screen. Sealed. |
 | `palette` | Array | The four hex colours everything is drawn in, darkest first. |
-| `map.rows` | Array | The map, one row of text each. `T` is a tree, `~` water, `.` path, `,` grass where monsters wait, `=` road, `@` where you start, `H` your house, `N` someone to talk to, `P` a flask, `C` the boss's cave. |
+| `map.rows` | Array | The map, one row of text each. `T` is a tree, `~` water, `.` path, `,` grass where monsters wait, `=` road, `@` where you start, `H` your house, `N` someone to talk to, `P` a flask, `C` the boss's cave. The default trailhead is the first campaign map; a classic map without campaign markers remains a single-map variation. |
 | `hero.hp` | int | The hero's health. |
 | `hero.spirit` | int | The hero's spirit, spent on spells. |
 | `hero.attack` | int | How hard the hero hits. |
@@ -35,6 +35,10 @@ Rules Cinder Road sets:
 | `encounters.chance` | float, 0 to 1 | The chance of a fight on each step in grass. |
 | `encounters.boss` | String | The enemy waiting in the cave, by id. |
 | `enemy.*` | Dictionary | One rule for each enemy, such as `enemy.mossling`: its `name`, `hp`, `attack`, `xp` and `shape` (`blob`, `bat` or `wyrm`). |
+| `campaign.enabled` | bool | Enable the authored five-chapter journey. Disable for an independent single-map variation. |
+| `campaign.areas` | Dictionary | Area definitions: name, chapter, rows, spawn, points and doors; points hold requirements, flags and rewards, and doors lead to named areas. |
+| `campaign.puzzles` | Dictionary | Named landmark puzzles: ordered symbols, vector controls, weighted selections, clue-matching answers or crate-and-socket map puzzles; each has a flag, requirements and reward. |
+| `campaign.objectives` | Array | Ordered [flag, hint] pairs giving the next quest hint. |
 
 Events Cinder Road sends:
 
@@ -48,8 +52,10 @@ Events Cinder Road sends:
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`game.gd`](game.gd) | The whole of Cinder Road: the map, walking, talking and turn-based battles. |
-| [`layer.gd`](layer.gd) | Cinder Road: a 2D root with nothing 3D in it. |
+| [`campaign.gd`](campaign.gd) | Authored five-chapter journey: distinct rooms, branches and puzzle mechanics. |
+| [`game.gd`](game.gd) | Cinder Road: a sealed 320x180 picture, with a data-driven five-chapter journey. |
+| [`layer.gd`](layer.gd) | Data in rules is the extension seam; the pixel screen remains sealed. |
+| [`pixel_font.gd`](pixel_font.gd) | Original hand-drawn 5x7 variable-width glyph strip. |
 
 ## Making your own game from it
 

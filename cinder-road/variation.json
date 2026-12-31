@@ -1,38 +1,107 @@
 {
   "name": "Cinder Road",
-  "version": "1.1.0",
+  "version": "1.2.2",
   "rating": "all",
-  "summary": "A pocket role-playing game in four shades of amber: walk the road, fight by turns, face the Wyrm.",
-  "added": "a tile map, turn-based battles, levels, a boss, all drawn at 320 by 180",
+  "summary": "An amber RPG through Hearthwick, branching wood and marsh paths, working ruins and a two-phase Wyrm.",
+  "added": "21 authored areas, fourteen puzzles including push-and-socket rooms, reserve choices, a real ward, reactive combat, readable pixel art and portrait controls",
   "genre": "rpg",
   "perspective": "top-down",
   "players": "1",
   "session": "15-30",
   "difficulty": "moderate",
-  "controls": "Walk with the arrow pad and press A to talk or fight. Battles are by turns.",
-  "cover": {"sky": "#2B1B0E", "ground": "#7A4A21", "accent": "#F6DFA4"},
+  "controls": "Walk with arrows/WASD or touch. A/Space interacts. Tap combat choices twice or confirm with A. Pause saves.",
+  "cover": {
+    "sky": "#2B1B0E",
+    "ground": "#7A4A21",
+    "accent": "#F6DFA4"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/cinder-road",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
-  "seal": ["rules.screen.*"],
+  "open": [
+    "rules.*"
+  ],
+  "seal": [
+    "rules.screen.*"
+  ],
   "offers": {
     "rules": {
-      "screen.size": {"type": "Vector2i", "about": "The size of the pixel screen. Sealed."},
-      "palette": {"type": "Array", "about": "The four hex colours everything is drawn in, darkest first."},
-      "map.rows": {"type": "Array", "about": "The map, one row of text each. `T` is a tree, `~` water, `.` path, `,` grass where monsters wait, `=` road, `@` where you start, `H` your house, `N` someone to talk to, `P` a flask, `C` the boss's cave."},
-      "hero.hp": {"type": "int", "about": "The hero's health."},
-      "hero.spirit": {"type": "int", "about": "The hero's spirit, spent on spells."},
-      "hero.attack": {"type": "int", "about": "How hard the hero hits."},
-      "encounters.grass": {"type": "Array", "about": "The enemies that can jump out of the grass, by id."},
-      "encounters.chance": {"type": "float", "range": [0, 1], "about": "The chance of a fight on each step in grass."},
-      "encounters.boss": {"type": "String", "about": "The enemy waiting in the cave, by id."},
-      "enemy.*": {"type": "Dictionary", "about": "One rule for each enemy, such as `enemy.mossling`: its `name`, `hp`, `attack`, `xp` and `shape` (`blob`, `bat` or `wyrm`)."}
+      "screen.size": {
+        "type": "Vector2i",
+        "about": "The size of the pixel screen. Sealed."
+      },
+      "palette": {
+        "type": "Array",
+        "about": "The four hex colours everything is drawn in, darkest first."
+      },
+      "map.rows": {
+        "type": "Array",
+        "about": "The map, one row of text each. `T` is a tree, `~` water, `.` path, `,` grass where monsters wait, `=` road, `@` where you start, `H` your house, `N` someone to talk to, `P` a flask, `C` the boss's cave. The default trailhead is the first campaign map; a classic map without campaign markers remains a single-map variation."
+      },
+      "hero.hp": {
+        "type": "int",
+        "about": "The hero's health."
+      },
+      "hero.spirit": {
+        "type": "int",
+        "about": "The hero's spirit, spent on spells."
+      },
+      "hero.attack": {
+        "type": "int",
+        "about": "How hard the hero hits."
+      },
+      "encounters.grass": {
+        "type": "Array",
+        "about": "The enemies that can jump out of the grass, by id."
+      },
+      "encounters.chance": {
+        "type": "float",
+        "range": [
+          0,
+          1
+        ],
+        "about": "The chance of a fight on each step in grass."
+      },
+      "encounters.boss": {
+        "type": "String",
+        "about": "The enemy waiting in the cave, by id."
+      },
+      "enemy.*": {
+        "type": "Dictionary",
+        "about": "One rule for each enemy, such as `enemy.mossling`: its `name`, `hp`, `attack`, `xp` and `shape` (`blob`, `bat` or `wyrm`)."
+      },
+      "campaign.enabled": {
+        "type": "bool",
+        "about": "Enable the authored five-chapter journey. Disable for an independent single-map variation."
+      },
+      "campaign.areas": {
+        "type": "Dictionary",
+        "about": "Area definitions: name, chapter, rows, spawn, points and doors; points hold requirements, flags and rewards, and doors lead to named areas."
+      },
+      "campaign.puzzles": {
+        "type": "Dictionary",
+        "about": "Named landmark puzzles: ordered symbols, vector controls, weighted selections, clue-matching answers or crate-and-socket map puzzles; each has a flag, requirements and reward."
+      },
+      "campaign.objectives": {
+        "type": "Array",
+        "about": "Ordered [flag, hint] pairs giving the next quest hint."
+      }
     },
     "events": {
-      "world.ready": {"about": "The game is on screen.", "payload": {"game": "Node2D"}},
-      "quest.done": {"about": "The boss was beaten.", "payload": {"quest": "String"}}
+      "world.ready": {
+        "about": "The game is on screen.",
+        "payload": {
+          "game": "Node2D"
+        }
+      },
+      "quest.done": {
+        "about": "The boss was beaten.",
+        "payload": {
+          "quest": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

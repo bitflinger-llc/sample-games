@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A card classic: twenty-one against the dealer, eight hands, and the chips you end with are your score.
+A short fictional score-only card game, plus 80 offline arithmetic, pattern, memory and logic puzzles.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Dealer's Table* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | Ages 13 and up |
 | What it teaches | [A slot that returns data](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-returns-data.html) |
 | Games built on it | [Low Deck Twenty-One](../low-deck-twenty-one) |
@@ -25,6 +25,7 @@ Rules Dealer's Table sets:
 
 | Rule | Type | What it does |
 |---|---|---|
+| `table.title` | String | Presentation title for the table. |
 | `hands` | int, 1 to 50 | Hands in a sitting. |
 | `chips.start` | int | Chips to begin with. They are only a score. |
 | `stake` | int | Chips staked on each hand. |
@@ -52,7 +53,8 @@ Slots:
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
 | [`layer.gd`](layer.gd) | Dealer's Table: a card game root. |
-| [`table.gd`](table.gd) | A card is a number from 0 to 51: its rank is the number modulo 13 (0 is the ace) and its suit the number divided by 13. |
+| [`puzzle_book.gd`](puzzle_book.gd) | Offline, deterministic card-logic book. |
+| [`table.gd`](table.gd) | The short score-only game and an offline puzzle journey share the cards, palette, input and layout. |
 
 ## Making your own game from it
 

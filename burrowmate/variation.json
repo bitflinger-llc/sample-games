@@ -1,35 +1,108 @@
 {
   "name": "Burrowmate",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "Pet care in one sitting: feed, wash, play with and rest a small creature through a single day and see how it grows.",
-  "added": "a creature with four needs that run down, four things to do for it, a face that shows how it feels, one day",
+  "summary": "A cosy eight-chapter pet care journey with little games, keepsakes and 40 untimed activity-book puzzles. Includes a classic 150-second day.",
+  "added": "eight linked chapters, 40 matching, shelf logic, route, picture logic and lantern puzzles, care choice and skill games, chapter workshops, rated keepsakes, checkpoints, responsive controls and a warm illustrated den",
   "genre": "simulation",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "gentle",
-  "controls": "Tap Feed, Wash, Play or Nap when the creature asks. Keys: 1 to 4.",
-  "cover": {"sky": "#FFE5D9", "ground": "#D8E2DC", "accent": "#F28482"},
+  "controls": "Tap care, choices and puzzles. Number keys answer, arrows pick paths, W workshop, Enter advances, Esc pauses.",
+  "cover": {
+    "sky": "#FFE5D9",
+    "ground": "#D8E2DC",
+    "accent": "#F28482"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/burrowmate",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "day.seconds": {"type": "float", "range": [30, 900], "about": "How long the day lasts."},
-      "needs": {"type": "Dictionary", "about": "Each need by name: `falls` is how much of it goes each second, `asks` is what the creature says when it runs low."},
-      "care": {"type": "Dictionary", "about": "Each thing you can do by name: `seconds` it takes, and `gives`, how much each need changes."},
-      "asks.below": {"type": "float", "range": [0, 1], "about": "A need below this makes the creature ask."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `floor`, `fur`, `belly`, `ink`, `bar`, `low` and `button`."}
+      "day.seconds": {
+        "type": "float",
+        "range": [
+          30,
+          900
+        ],
+        "about": "How long the day lasts."
+      },
+      "needs": {
+        "type": "Dictionary",
+        "about": "Each need by name: `falls` is how much of it goes each second, `asks` is what the creature says when it runs low."
+      },
+      "care": {
+        "type": "Dictionary",
+        "about": "Each thing you can do by name: `seconds` it takes, and `gives`, how much each need changes."
+      },
+      "asks.below": {
+        "type": "float",
+        "range": [
+          0,
+          1
+        ],
+        "about": "A need below this makes the creature ask."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `back`, `floor`, `fur`, `belly`, `ink`, `bar`, `low` and `button`."
+      }
     },
     "events": {
-      "world.ready": {"about": "The creature is awake.", "payload": {"den": "Control"}},
-      "pet.asked": {"about": "A need ran low.", "payload": {"need": "String"}},
-      "pet.cared": {"about": "You did something for it.", "payload": {"care": "String"}},
-      "day.ended": {"about": "The day is over.", "payload": {"wellbeing": "float"}}
+      "world.ready": {
+        "about": "The creature is awake.",
+        "payload": {
+          "den": "Control"
+        }
+      },
+      "pet.asked": {
+        "about": "A need ran low.",
+        "payload": {
+          "need": "String"
+        }
+      },
+      "pet.cared": {
+        "about": "You did something for it.",
+        "payload": {
+          "care": "String"
+        }
+      },
+      "day.ended": {
+        "about": "The day is over.",
+        "payload": {
+          "wellbeing": "float"
+        }
+      },
+      "pet.care.completed": {
+        "about": "A care action has finished.",
+        "payload": {
+          "care": "String"
+        }
+      },
+      "den.modal": {
+        "about": "An overlay asks the den to pause and block its input until closed. Each overlay uses its own owner string.",
+        "payload": {
+          "owner": "String",
+          "open": "bool"
+        }
+      },
+      "den.checkpoint": {
+        "about": "An overlay requests a coordinated checkpoint.",
+        "payload": {
+          "label": "String"
+        }
+      },
+      "den.save.blocked": {
+        "about": "An overlay found a newer incompatible save; prevent overwriting it.",
+        "payload": {}
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

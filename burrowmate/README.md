@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Pet care in one sitting: feed, wash, play with and rest a small creature through a single day and see how it grows.
+A cosy eight-chapter pet care journey with little games, keepsakes and 40 untimed activity-book puzzles. Includes a classic 150-second day.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Burrowmate* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Put your own buttons and windows over a game](https://docs.godot.bitflinger.net/guide/ways-to-extend/your-own-buttons-and-windows.html) |
 | Games built on it | [Burrowmate Name Tag](../burrowmate-name-tag) |
@@ -39,14 +39,20 @@ Events Burrowmate sends:
 | `pet.asked` | A need ran low. | `need` (String) |
 | `pet.cared` | You did something for it. | `care` (String) |
 | `day.ended` | The day is over. | `wellbeing` (float) |
+| `pet.care.completed` | A care action has finished. | `care` (String) |
+| `den.modal` | An overlay asks the den to pause and block its input until closed. Each overlay uses its own owner string. | `owner` (String), `open` (bool) |
+| `den.checkpoint` | An overlay requests a coordinated checkpoint. | `label` (String) |
+| `den.save.blocked` | An overlay found a newer incompatible save; prevent overwriting it. |  |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`den.gd`](den.gd) | The den: the creature in the middle, its needs along the top and the things you can do for it along the bottom. |
-| [`layer.gd`](layer.gd) | Burrowmate: a pet care root. |
+| [`club.gd`](club.gd) | A separate, untimed activity book. |
+| [`den.gd`](den.gd) | The den uses ordinary input and a safe per-layer save part. |
+| [`journey.gd`](journey.gd) | A chapter is a short care session plus a distinct, untimed workshop. |
+| [`layer.gd`](layer.gd) | Burrowmate: needs and care remain open data rules for variations. |
 
 ## Making your own game from it
 
