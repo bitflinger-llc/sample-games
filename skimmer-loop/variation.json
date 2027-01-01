@@ -1,0 +1,41 @@
+{
+  "name": "Skimmer Loop",
+  "version": "1.0.0",
+  "rating": "all",
+  "summary": "Hover-craft races round a short glowing loop, for up to eight players online, or against bots.",
+  "added": "hover-craft, a loop with boost pads, laps, bots, and races with other players online",
+  "genre": "racing",
+  "perspective": "third-person",
+  "players": "1-8",
+  "session": "5-15",
+  "difficulty": "gentle",
+  "controls": "Hold the left or right side of the screen to steer; hold both to brake. Arrow keys or A and D work too.",
+  "cover": {"sky": "#2C2360", "ground": "#241C3D", "accent": "#2EE6C5"},
+  "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/skimmer-loop",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": [],
+  "network": {
+    "players": "2-8",
+    "messages": {
+      "craft": {"at": {"position": [-400, 400]}, "heading": {"number": [-4, 4]}, "speed": {"number": [-20, 80]}, "lap": {"int": [0, 9]}},
+      "race": {"round": {"int": [0, 9999]}, "phase": {"pick": ["wait", "count", "go", "done"]}, "clock": {"number": [0, 999]}, "laps": {"int": [1, 9]},
+               "racers": {"ints": [0, 7], "max": 8}, "order": {"ints": [0, 7], "max": 8}, "times": {"ints": [0, 9999], "max": 8}},
+      "finish": {"round": {"int": [0, 9999]}, "seconds": {"number": [0, 999]}}
+    }
+  },
+  "offers": {
+    "rules": {
+      "loop.laps": {"type": "int", "range": [1, 9], "about": "Laps in a race."},
+      "loop.speed": {"type": "float", "range": [10, 40], "about": "Top speed on the track, in metres a second. Off the track is half that; a boost pad gives half as much again."},
+      "loop.bots": {"type": "int", "range": [0, 7], "about": "How many bots race you when nobody else is in the room."},
+      "sky.hour": {"type": "float", "range": [0, 24], "about": "The hour the shared jewel sky shows. 22 and later is night."}
+    },
+    "events": {
+      "world.ready": {"about": "The loop is built. The sky material and the two lights come with it.", "payload": {"game": "Node", "world": "Node3D", "environment": "Environment", "sky": "ShaderMaterial", "sun": "DirectionalLight3D", "fill": "DirectionalLight3D"}},
+      "race.finished": {"about": "You crossed the line after the last lap.", "payload": {"place": "int", "seconds": "float"}}
+    }
+  }
+}

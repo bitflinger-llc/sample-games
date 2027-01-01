@@ -73,6 +73,7 @@ root opened and nothing below it sealed.
 | ↳ [Rinkside Slapshot](rinkside-slapshot) | [Rinkside](rinkside) | Rinkside with a slapshot: hold to wind up, aim, and let go. Six rivals and four drills of its own, and all of Rinkside's. |
 | [Seedbed Lane](seedbed-lane) | a root | A cosy farming puzzle: eight gardens round the year, each with its own ground, weather, crops and neighbours to feed, or one quick season for a score. |
 | ↳ [Seedbed Berries](seedbed-berries) | [Seedbed Lane](seedbed-lane) | Seedbed Lane with strawberries in the quick season, and a Berry Festival of eight gardens where the crops come back. |
+| [Skimmer Loop](skimmer-loop) | a root | Hover-craft races round a short glowing loop, for up to eight players online, or against bots. |
 | [Skylark Volley](skylark-volley) | a root | Fly a magic kite up ten skies: weave through the raiders' shots, keep the lanterns lit, and beat five guardians. |
 | ↳ [Skylark Volley Swarm](skylark-volley-swarm) | [Skylark Volley](skylark-volley) | Seven skies into a hornets' hive: read the outline of each swarm, find the way out, and face a queen who never shoots. |
 | [Slabwise](slabwise) | a root | Build a town one tap at a time: stop each sliding slab, keep what overlaps, and see every tower stand as you built it. |
