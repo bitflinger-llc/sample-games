@@ -7,7 +7,7 @@
   "genre": "adventure",
   "perspective": "top-down",
   "players": "1",
-  "session": "30-60",
+  "session": "30-plus",
   "difficulty": "tough",
   "controls": "Drag on the left to walk, tap the right to swing. WASD or arrows and Space work too. Esc pauses.",
   "cover": {
