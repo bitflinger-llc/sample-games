@@ -8,8 +8,8 @@ extends Control
 ## Nothing takes a press made before it showed: each new line, choice and card
 ## waits a moment, and a press has to start after that.
 
-const Ferry := preload("res://layers/night-ferry/ferry.gd")
-const Art := preload("res://layers/night-ferry/art.gd")
+const Ferry := preload("ferry.gd")
+const Art := preload("art.gd")
 const SAVE_VERSION := 2
 const GUARD := 0.35
 const ENDING_GUARD := 0.9

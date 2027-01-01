@@ -4,8 +4,8 @@ extends Node
 ## can tell a different story with no code. It saves where you are, what you
 ## have found out, the lines you've read and every ending you've reached.
 
-const Stage := preload("res://layers/night-ferry/stage.gd")
-const Story := preload("res://layers/night-ferry/story.gd")
+const Stage := preload("stage.gd")
+const Story := preload("story.gd")
 
 var stage: Control
 
