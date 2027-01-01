@@ -11,7 +11,7 @@ The rules of Kinesis and a practice hall: warm things, chill things, learn routi
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Kinesis Kit* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 0.6.0, the version in the catalogue |
+| Version here | 0.6.2, the version in the catalogue |
 | Rating | Ages 13 and up |
 | Games built on it | [Wrenfield](../wrenfield) |
 

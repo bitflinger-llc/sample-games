@@ -14,7 +14,10 @@ static func shell(room: Node3D, low: Vector3, high: Vector3, floor_colour: Color
 	var mid := (low + high) / 2.0
 	room.bounds = AABB(low - Vector3(0.5, 3.0, 0.5), size + Vector3(1.0, 6.0, 1.0))
 	if Look.story():
-		# The same six boxes to be stopped by. What is seen is the room's to make.
+		# The same six boxes to be stopped by. What is seen is drawn once the
+		# room is whole, so its windows and doors can be left open.
+		Look.Story.Lay.room = {"low": low, "high": high, "floor": floor_colour, "wall": wall_colour, "roof": roof}
+		Look.Story.Lay.bounds = AABB(low, size)
 		Look.solid(room, Vector3(size.x + 2, 1, size.z + 2), Vector3(mid.x, low.y - 0.5, mid.z))
 		Look.solid(room, Vector3(1, size.y, size.z + 2), Vector3(low.x - 0.5, mid.y, mid.z))
 		Look.solid(room, Vector3(1, size.y, size.z + 2), Vector3(high.x + 0.5, mid.y, mid.z))
@@ -79,6 +82,8 @@ static func lamp(room: Node3D, at: Vector3, colour: Color, energy: float, reach:
 	if Look.story():
 		# Walls and floors have their lamplight already.
 		light.light_cull_mask = 2
+		if Look.Story.gathering and not Look.Story.Lay.dressed:
+			Look.Story.Lay.lights.append([at, colour, energy * 1.2, reach])
 	room.add_child(light)
 	return light
 
@@ -86,6 +91,8 @@ static func lamp(room: Node3D, at: Vector3, colour: Color, energy: float, reach:
 ## A tall window on a wall that faces +Z: glass that glows, glazing bars, a
 ## sill, and a shaft of daylight leaning into the room.
 static func window(room: Node3D, at: Vector3, size: Vector2, shaft := true) -> void:
+	if Look.story():
+		Look.Story.Lay.openings.append([at, size.x + 0.44, size.y + 0.44])
 	# The glass stands proud of the wall, which is never quite flat.
 	Look.quad(room, size, at + Vector3(0, 0, 0.06), Look.glow(Color("9db2c4")))
 	Look.quad(room, Vector2(size.x, size.y * 0.45), at + Vector3(0, size.y * 0.27, 0.065), Look.glow(Color(0.82, 0.88, 0.93, 0.5)))
@@ -111,6 +118,8 @@ static func window(room: Node3D, at: Vector3, size: Vector2, shaft := true) -> v
 ## which. The shutter is slats on two bones, so it gathers upward as it
 ## opens. Returns what `open_door` needs.
 static func door(room: Node3D, at: Vector3, facing: float, open: bool) -> Dictionary:
+	if Look.story():
+		Look.Story.Lay.openings.append([at + Vector3(0, 1.6, 0), 2.5, 3.2])
 	var frame := Look.paint(Color("23212b"))
 	Look.box(room, Vector3(0.3, 3.0, 2.2), at + Vector3(0, 1.5, 0), Look.paint(Look.INK, false, 0.2))
 	Look.box(room, Vector3(0.4, 3.2, 0.25), at + Vector3(0, 1.6, -1.2), frame)

@@ -77,7 +77,7 @@ var move := Vector2.ZERO
 ## or the right stick. A finger dragged across the screen comes through
 ## `take_look_drag` instead, in pixels.
 var look := Vector2.ZERO
-var device := "keys"
+var device := "touch" if DisplayServer.get_name() in ["Android", "iOS"] else "keys"
 ## True while a menu, a conversation or the title is up.
 var menu_mode := false
 ## Shown on the Use button. Empty hides it.

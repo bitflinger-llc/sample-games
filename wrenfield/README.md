@@ -12,7 +12,7 @@ A school on a cold coast to walk through: a wet courtyard, a sealed atrium, a bo
 | Play it | Open **Bitflinger Games** and search for *Wrenfield* |
 | Built on | [Kinesis Kit](../kinesis-kit) |
 | What it adds | ten places for the Kinesis Kit: the courtyard, atrium, east corridor, boathouse, engine house and drill hall, a classroom with three flasks to hold, a dining hall with kitchen arms, a quiet map room, and a boiler house with valves, steam and a pump |
-| Version here | 0.6.1, the version in the catalogue |
+| Version here | 0.6.2, the version in the catalogue |
 | Rating | Ages 13 and up |
 | Games built on it | [Kinesis](../kinesis) |
 

@@ -81,7 +81,8 @@ var _hush := 0.0
 
 
 func _ready() -> void:
-	Variations.set_rule("kinesis.storybook", ["drillhall"])
+	# Every room of the academy is drawn as a storybook miniature.
+	Variations.set_rule("kinesis.storybook", ["hall", "courtyard", "atrium", "corridor", "boathouse", "enginehouse", "drillhall", "classroom", "dininghall", "maproom", "boilerhouse"])
 	Variations.set_rule("kinesis.cast", Cast.everyone())
 	Variations.set_rule("kinesis.tasks", [
 		{"id": "advisor", "text": "Find your pod advisor"},

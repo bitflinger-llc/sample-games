@@ -92,7 +92,9 @@ static func boathouse() -> Node3D:
 	room.entrance_yaw = -PI / 2.0
 	Build.air(room, Color("14131a"), Color("8a7a72"), 1.8, 0.006)
 	Build.sun(room, Vector3(-40, 160, 0), Color("a8b4c4"), 0.7)
-	Look.box(room, Vector3(18, 0.03, 8.4), Vector3(0, 0, 0), Look.built(Look.paint(Color("5a4a3c"), false, 0.5), "planks"))
+	# A storybook room is given its boards with its walls.
+	if not Look.story():
+		Look.box(room, Vector3(18, 0.03, 8.4), Vector3(0, 0, 0), Look.built(Look.paint(Color("5a4a3c"), false, 0.5), "planks"))
 	var cedar := Look.surface(Look.paint(CEDAR.darkened(0.25)), "timber")
 	for i in 7:
 		var x := -8.0 + i * 2.7

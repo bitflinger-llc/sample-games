@@ -37,8 +37,6 @@ func _ready() -> void:
 	# The drill hall, through the atrium's west door: four bays, a plate, a
 	# pane, three droids and a bout.
 	Variations.register_zone("drillhall", Drill.drillhall)
-	# Offer the dressed drill hall, but don't replace a descendant's look.
-	Variations.set_rule("kinesis.storybook_providers", {"drillhall": "wrenfield"})
 	# Room 14: three benches, a flask on each, and a warmth each one wants.
 	Variations.register_zone("classroom", Lessons.classroom)
 	# Where the classroom door leads. "" leaves it to a game on top.
@@ -53,6 +51,12 @@ func _ready() -> void:
 	# The boiler house: three bays, three valves, two vents and a pump.
 	Variations.register_zone("boilerhouse", Boilers.boilerhouse)
 	Variations.set_rule("wrenfield.after_boilers", "courtyard")
+	# Offer every room in the storybook look, but don't change a descendant's
+	# look: only a game that asks for a room by name gets it drawn that way.
+	var offered: Dictionary = Variations.rule("kinesis.storybook_providers", {}).duplicate()
+	for id in ["courtyard", "atrium", "corridor", "boathouse", "enginehouse", "drillhall", "classroom", "dininghall", "maproom", "boilerhouse"]:
+		offered[id] = "wrenfield"
+	Variations.set_rule("kinesis.storybook_providers", offered)
 	# Where the drill hall's far door leads. "" leaves it to a game on top.
 	Variations.set_rule("wrenfield.after_drill", "courtyard")
 	# Whether the atrium's west door, to the drill hall, may open once the

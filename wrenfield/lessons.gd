@@ -63,7 +63,9 @@ static func classroom() -> Node3D:
 	room.entrance_yaw = -PI / 2.0
 	Build.air(room, Color("1b1a22"), Color("7d7a8c"), 2.1, 0.005)
 	Build.sun(room, Vector3(-44, 150, 0), Look.DAYLIGHT, 1.4)
-	Look.box(room, Vector3(18, 0.03, 12), Vector3(0, 0.0, 0), Look.built(Look.paint(OAK.darkened(0.3), false, 0.5), "planks"))
+	# A storybook room is given its boards with its walls.
+	if not Look.story():
+		Look.box(room, Vector3(18, 0.03, 12), Vector3(0, 0.0, 0), Look.built(Look.paint(OAK.darkened(0.3), false, 0.5), "planks"))
 	# Tall windows down the north wall, and the rain still on them.
 	for i in 4:
 		Build.window(room, Vector3(-6.0 + i * 4.0, 3.0, -5.98), Vector2(1.8, 3.4), i != 2)

@@ -280,7 +280,9 @@ static func maproom() -> Node3D:
 	Build.air(room, Color("17151c"), Color("8a8494"), 2.0, 0.006)
 	Build.sun(room, Vector3(-40, 150, 0), Look.DAYLIGHT, 1.2)
 	var wood := Look.surface(Look.paint(Color("5c452f")), "timber")
-	Look.box(room, Vector3(10, 0.03, 7), Vector3(0, 0.0, 0), Look.built(Look.paint(Color("3f2f24"), false, 0.5), "planks"))
+	# A storybook room is given its boards with its walls.
+	if not Look.story():
+		Look.box(room, Vector3(10, 0.03, 7), Vector3(0, 0.0, 0), Look.built(Look.paint(Color("3f2f24"), false, 0.5), "planks"))
 	# One deep window with a seat in it.
 	Build.window(room, Vector3(1.2, 2.0, -3.48), Vector2(2.4, 2.2))
 	var seat := Look.solid(room, Vector3(2.6, 0.5, 0.7), Vector3(1.2, 0.25, -3.1))

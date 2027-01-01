@@ -150,7 +150,9 @@ static func dininghall() -> Node3D:
 	room.entrance_yaw = -PI / 2.0
 	Build.air(room, Color("1c1a22"), Color("807a8c"), 2.1, 0.005)
 	Build.sun(room, Vector3(-48, 160, 0), Look.DAYLIGHT, 1.4)
-	Look.box(room, Vector3(28, 0.03, 14), Vector3(0, 0.0, 0), Look.built(Look.paint(OAK.darkened(0.35), false, 0.5), "planks"))
+	# A storybook room is given its boards with its walls.
+	if not Look.story():
+		Look.box(room, Vector3(28, 0.03, 14), Vector3(0, 0.0, 0), Look.built(Look.paint(OAK.darkened(0.35), false, 0.5), "planks"))
 	# The roof: ribs like the inside of a boat turned over.
 	var beam := Look.surface(Look.paint(Color("3b2c22")), "timber")
 	for i in 7:

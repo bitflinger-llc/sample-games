@@ -148,7 +148,8 @@ func _ready() -> void:
 	Variations.set_rule("kinesis.look", "jewel")
 	# The rooms drawn as a storybook miniature instead, by zone.
 	Variations.set_rule("kinesis.storybook", [])
-	Variations.set_rule("kinesis.storybook_providers", {})
+	# The kit's own hall can be drawn in the storybook look too.
+	Variations.set_rule("kinesis.storybook_providers", {"hall": "kinesis-kit"})
 	# The practice hall. A game replaces it by registering its own zones.
 	Variations.register_zone("hall", Hall.build)
 	# The room a finished story opens in, to look round in. Empty is wherever

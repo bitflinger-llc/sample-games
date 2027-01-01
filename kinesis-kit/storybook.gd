@@ -85,6 +85,15 @@ class Lay:
 	static var lights: Array = []
 	## Walls across the room that lamplight doesn't pass: their x.
 	static var walls: Array = []
+	## The room's own floor, walls and ceiling, as `Build.shell` asked for
+	## them: low, high, floor, wall, roof. Empty when there is none.
+	static var room := {}
+	## Windows and doors in those walls: [centre, width, height].
+	static var openings: Array = []
+	## True when the room draws its own walls, as the drill hall does.
+	static var dressed := false
+	## Inside of the walls, for the dark in the corners by the floor.
+	static var bounds := AABB(Vector3(-22, 0, -6), Vector3(44, 8.4, 12))
 
 	## A number from 0 to 1 that is always the same for the same three.
 	static func chance(a: int, b: int, c := 0) -> float:
@@ -102,6 +111,10 @@ class Lay:
 	static func start() -> void:
 		lights = []
 		walls = []
+		room = {}
+		openings = []
+		dressed = false
+		bounds = AABB(Vector3(-22, 0, -6), Vector3(44, 8.4, 12))
 		_slices = {}
 
 	## Lamplight and dimness at `p` on a plane facing `n`.
@@ -110,8 +123,8 @@ class Lay:
 		# Corners by the floor hold the dark.
 		var low := lerpf(0.63, 1.0, smoothstep(0.0, 0.95, p.y)) if absf(n.y) < 0.6 else 1.0
 		# Baked contact shade at the floor beside the masonry, not a moving shadow.
-		if n.y > 0.7 and p.y < 0.08:
-			var edge := maxf(0.0, 6.0 - absf(p.z))
+		if n.y > 0.7 and p.y < bounds.position.y + 0.08:
+			var edge := maxf(0.0, minf(minf(p.z - bounds.position.z, bounds.end.z - p.z), minf(p.x - bounds.position.x, bounds.end.x - p.x)))
 			# Contact shading where the bay walls meet the planks. Keep the
 			# archway clear so the path remains visually legible.
 			if absf(p.z) > 1.6:
@@ -810,6 +823,13 @@ static func settle(room: Node3D) -> void:
 			var at: Transform3D = _within(room, part)
 			var box := at * _box(arrays[Mesh.ARRAY_VERTEX])
 			var clear := solid or box.size.y < 0.12 or box.position.y > 4.4 or box.end.z > 5.7 or box.position.z < -5.7
+			if not Lay.dressed:
+				# In a room the kit walls, only what lies flat against a wall,
+				# lies flat, or is up out of the way can't come between the
+				# camera and the student. The rest can still be moved aside.
+				var inside := Lay.bounds.grow(-0.6)
+				var against := box.end.z < inside.position.z or box.position.z > inside.end.z or box.end.x < inside.position.x or box.position.x > inside.end.x
+				clear = solid or box.size.y < 0.12 or box.position.y > Lay.bounds.end.y - 1.2 or against
 			if clear:
 				for distant in [false, true]:
 					shell.pile(box.get_center().x, distant).take(arrays, at)
@@ -846,6 +866,8 @@ static func settle(room: Node3D) -> void:
 			(key[0] as Node3D).add_child(one)
 			for part: MeshInstance3D in parts:
 				part.free()
+	if not Lay.dressed and not Lay.room.is_empty():
+		Shell.mount(room, still(), _walls_for(str(room.get("id"))), "RoomShell")
 	shell.place(room, still())
 	shell = null
 
@@ -873,3 +895,123 @@ static func _box(points: PackedVector3Array) -> AABB:
 	for p in points:
 		box = box.expand(p)
 	return box
+
+
+# Rooms that leave their walls to the kit: what was baked for each, kept
+# while the room is asked for the same way. No nodes or game state.
+static var _walls_key := {}
+static var _walls_baked := {}
+
+
+## The floor, walls and ceiling of a room that `Build.shell` made, in hand-cut
+## stone, boards or flags, with its windows and doors left open.
+static func _walls_for(id: String) -> Array:
+	var key := [Lay.room.duplicate(), Lay.openings.duplicate(true), Lay.lights.duplicate(true)]
+	if _walls_baked.has(id) and _walls_key[id] == key:
+		return _walls_baked[id]
+	var out := Shell.new()
+	var low: Vector3 = Lay.room.low
+	var high: Vector3 = Lay.room.high
+	var size := high - low
+	var seed := posmod(hash(id), 997)
+	# Each wall: its lower corner, the way it runs, the way it faces, length.
+	var sides := [
+		[Vector3(low.x, low.y, low.z), Vector3.RIGHT, Vector3.BACK, size.x],
+		[Vector3(low.x, low.y, high.z), Vector3.RIGHT, Vector3.FORWARD, size.x],
+		[Vector3(low.x, low.y, low.z), Vector3.BACK, Vector3.RIGHT, size.z],
+		[Vector3(high.x, low.y, low.z), Vector3.BACK, Vector3.LEFT, size.z],
+	]
+	var dark := Color("5a4a61")
+	for i in sides.size():
+		var side: Array = sides[i]
+		var from: Vector3 = side[0]
+		var along: Vector3 = side[1]
+		var facing: Vector3 = side[2]
+		var gaps := []
+		for one: Array in Lay.openings:
+			var at: Vector3 = one[0]
+			if absf((at - from).dot(facing)) > 0.7:
+				continue
+			var x := (at - from).dot(along)
+			if x < -0.5 or x > side[3] + 0.5:
+				continue
+			gaps.append(Rect2(x - one[1] / 2.0, at.y - low.y - one[2] / 2.0, one[1], one[2]))
+		# Mortar: the dark between the stones, and in every way through.
+		var step := 0.0
+		while step < side[3] - 0.01:
+			var long := minf(STRETCH, side[3] - step)
+			var a := from + along * step - facing * 0.02
+			var b := from + along * (step + long) - facing * 0.02
+			for distant in [false, true]:
+				var p := out.pile((a.x + b.x) / 2.0, distant)
+				if along.cross(Vector3.UP).dot(facing) < 0.0:
+					p.plane(a, a + Vector3(0, size.y, 0), b + Vector3(0, size.y, 0), b, dark)
+				else:
+					p.plane(b, b + Vector3(0, size.y, 0), a + Vector3(0, size.y, 0), a, dark)
+			step += long
+		out.wall(from, along, facing, Vector2(side[3], size.y), seed + i * 13, gaps)
+	var floor_colour: Color = Lay.room.floor
+	if floor_colour.r > floor_colour.b + 0.02:
+		out.boards(Vector3(low.x, low.y + 0.012, low.z), Vector3(high.x, low.y + 0.012, high.z), seed)
+	else:
+		_flags(out, low, high, seed)
+	if Lay.room.roof:
+		_ceiling(out, low, high, seed)
+	_walls_key[id] = key
+	_walls_baked[id] = out.bake()
+	return _walls_baked[id]
+
+
+## Flagstones: big worn stones over a dark bed, none quite square.
+static func _flags(out: Shell, low: Vector3, high: Vector3, seed: int) -> void:
+	var y := low.y + 0.012
+	var bed := Color("4a3f4f")
+	var x := low.x
+	while x < high.x - 0.01:
+		var long := minf(STRETCH, high.x - x)
+		for distant in [false, true]:
+			out.pile(x + long / 2.0, distant).plane(Vector3(x, y - 0.01, low.z), Vector3(x + long, y - 0.01, low.z), Vector3(x + long, y - 0.01, high.z), Vector3(x, y - 0.01, high.z), bed)
+		x += long
+	var z := low.z
+	var row := 0
+	while z < high.z - 0.01:
+		var wide := lerpf(0.75, 1.15, Lay.chance(seed, row, 51))
+		if high.z - z - wide < 0.4:
+			wide = high.z - z
+		x = low.x - 0.6 * Lay.chance(seed, row, 52)
+		var n := 0
+		while x < high.x - 0.01:
+			var long := lerpf(0.8, 1.5, Lay.chance(seed, row * 89 + n, 53))
+			var from := maxf(x, low.x) + 0.025
+			var to := minf(x + long, high.x) - 0.025
+			if to - from > 0.1:
+				var tone: Color = STONES[int(Lay.chance(seed, row * 89 + n, 54) * 9.99)].darkened(0.12)
+				var lift := 0.006 * Lay.chance(seed, n, row + 7)
+				var skew := (Lay.chance(seed, row * 89 + n, 55) - 0.5) * 0.05
+				var a := Vector3(from + skew, y + lift, z + 0.025)
+				var b := Vector3(to, y + lift, z + 0.025 - skew * 0.5)
+				var c := Vector3(to - skew, y + lift, z + wide - 0.025)
+				var d := Vector3(from, y + lift, z + wide - 0.025 + skew * 0.5)
+				out.pile((from + to) / 2.0).plane(a, b, c, d, tone)
+				out.pile((from + to) / 2.0, true).plane(a, b, c, d, tone)
+			x += long
+			n += 1
+		z += wide
+		row += 1
+
+
+## A boarded ceiling on fat beams that run across the room.
+static func _ceiling(out: Shell, low: Vector3, high: Vector3, seed: int) -> void:
+	var top := high.y - 0.01
+	var x := low.x
+	while x < high.x - 0.01:
+		var long := minf(STRETCH, high.x - x)
+		for distant in [false, true]:
+			out.pile(x + long / 2.0, distant).plane(Vector3(x, top, high.z), Vector3(x + long, top, high.z), Vector3(x + long, top, low.z), Vector3(x, top, low.z), TIMBER.darkened(0.45))
+		x += long
+	var count := maxi(2, int((high.x - low.x) / 3.2))
+	for i in count:
+		var at := lerpf(low.x, high.x, (i + 0.5) / count)
+		var lean := (Lay.chance(seed, i, 61) - 0.5) * 0.04
+		for distant in [false, true]:
+			out.pile(at, distant).block(Vector3(0.34, 0.4, high.z - low.z), Transform3D(Basis(Vector3.UP, lean), Vector3(at, top - 0.2, (low.z + high.z) / 2.0)), TIMBER.darkened(0.1 * Lay.chance(seed, i, 62)), 0.05, seed + i)

@@ -29,6 +29,7 @@ static func _at(x: float, y: float, z: float, turn := 0.0) -> Transform3D:
 
 static func light(room: Node3D, walls: Array) -> void:
 	Story.Lay.walls = walls
+	Story.Lay.dressed = true
 	for x: float in TRUSSES:
 		Story.Lay.lights.append([Vector3(x, 5.1, 0.0), Color("ffc891"), 2.0, 9.5])
 	for one: Array in LANTERNS:
