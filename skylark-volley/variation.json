@@ -1,39 +1,188 @@
 {
   "name": "Skylark Volley",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A shoot-'em-up: your kite fires on its own, so all you do is fly through what comes down.",
-  "added": "a kite that follows your finger, flights of raiders on a timetable, shots to weave through, charms that widen your fire",
+  "summary": "Fly a magic kite up ten skies: weave through the raiders' shots, keep the lanterns lit, and beat five guardians.",
+  "added": "a ten-sky journey with wind, clouds, gates and lightning, five guardians, six kite tails, three kites, stars, checkpoints, saving, and the classic flight with its old numbers",
   "genre": "shooter",
   "perspective": "top-down",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "moderate",
-  "controls": "Drag anywhere to fly. The kite fires by itself. Arrow keys or WASD work too.",
-  "cover": {"sky": "#14213D", "ground": "#1F3A5F", "accent": "#FCA311"},
+  "controls": "Drag anywhere to fly; the kite fires by itself. Button or second finger: tail. Keys: arrows or WASD, Space, P.",
+  "cover": {
+    "sky": "#14213D",
+    "ground": "#1F3A5F",
+    "accent": "#FCA311"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/skylark-volley",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "raiders": {"type": "Dictionary", "about": "Each raider by name: `health`, `speed` down the screen, `sway` side to side, seconds between its `shots` (0 for none), `points`, `size` and a hex `colour`."},
-      "flights": {"type": "Array", "about": "The timetable. Each flight is `[second, raider, how many, x from 0 to 1]`. The game is won when the last flight is gone."},
-      "kite.lives": {"type": "int", "range": [1, 9], "about": "Hits the kite can take."},
-      "kite.pace": {"type": "float", "range": [0.05, 2], "about": "Seconds between the kite's shots."},
-      "kite.harm": {"type": "int", "about": "What each of the kite's shots does."},
-      "charm.every": {"type": "int", "about": "A charm drops from every so many raiders. Each charm adds a line of fire, up to five."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `star`, `kite`, `shot`, `their_shot`, `charm` and `ink`."}
+      "raiders": {
+        "type": "Dictionary",
+        "about": "Each raider by name: `health`, `speed` down the screen, `sway` side to side, seconds between its `shots` (0 for none), `points`, `size` and a hex `colour`. Optional: `art` (a shape's name), `one` (as in \"a gnat\"), and `fire` for the journey's skies."
+      },
+      "flights": {
+        "type": "Array",
+        "about": "The classic level's timetable. Each flight is `[second, raider, how many, x from 0 to 1]`, and may add how they fly together and which way they come. The level is won when the last flight is gone."
+      },
+      "kite.lives": {
+        "type": "int",
+        "range": [
+          1,
+          9
+        ],
+        "about": "Hits the kite can take in the classic level. In the journey, every one over 3 is a heart more."
+      },
+      "kite.pace": {
+        "type": "float",
+        "range": [
+          0.05,
+          2
+        ],
+        "about": "Seconds between the kite's shots."
+      },
+      "kite.harm": {
+        "type": "int",
+        "about": "What each of the kite's shots does."
+      },
+      "charm.every": {
+        "type": "int",
+        "about": "A charm drops from every so many raiders. Each charm adds a line of fire, up to five."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `sky`, `star`, `kite`, `shot`, `their_shot`, `charm` and `ink`."
+      },
+      "journey": {
+        "type": "Dictionary",
+        "about": "The skies: `id` (its save part), `game`, `title`, `start`, `regions`, `picks` (after how many skies a tail is offered), `second` (when two tails fit), `wear` (what its tails are called), `ending` and `skies`. A sky has `id`, `name`, `goal`, `tip`, `aims`, `flights`, and may have `guardian`, `balloon`, `need`, `guard`, `dark`, `mirror`, `opening`, and `swarms` or anything else of your own. The top of journey.gd lists what a line of `flights` can say."
+      },
+      "raiders.more": {
+        "type": "Dictionary",
+        "about": "The journey's own raiders, and what it adds to `raiders`: a kind in both takes its numbers from `raiders`."
+      },
+      "guardians": {
+        "type": "Dictionary",
+        "about": "Captains and guardians: `name`, `size`, `colour`, `art`, `points`, `y`, `roam`, `rate`, `say`, `last`, and `phases`, each with `health`, `rest`, `attacks`, and if you like `dip` (how far it swoops) and `armour` (`kind`, `many`, `reach`, `spin`: raiders that circle it and have to go first). An attack has `do` (fan, ring, spiral, curtain, rise, beam, charge, walls, bolts, gust, clouds, call, send), `tell` in seconds, and its numbers, or a `run`: a Callable `(flight, guardian, attack, seconds)` that gives back true when it is over."
+      },
+      "kites": {
+        "type": "Dictionary",
+        "about": "Each kite: `name`, `short`, `about`, `hearts`, `speed`, `harm`, `body` (how near a shot may come) and `after` how many skies it opens."
+      },
+      "tails": {
+        "type": "Dictionary",
+        "about": "What a kite can wear: `name`, `short`, `about`, and one of `side`, `needle`, `spark`, `shield`, `ribbon` or `act` with `wait` and `button`. `act` is \"bell\", or a Callable given the flight."
+      },
+      "shapes": {
+        "type": "Dictionary",
+        "about": "Shapes of your own for `send_flight`: each a Callable `(flight, raider, how many, x)` that calls the flight's `warn`, `arrow` and `spawn`."
+      },
+      "art": {
+        "type": "Dictionary",
+        "about": "Shapes to draw raiders with, by name: a list of facets, `[tone, [x, y, ...], mirrored]`, about one unit across. See art.gd."
+      }
     },
     "events": {
-      "world.ready": {"about": "The sky is ready.", "payload": {"sky": "Control"}},
-      "raider.downed": {"about": "A raider was shot down.", "payload": {"raider": "String", "points": "int"}},
-      "charm.caught": {"about": "The kite caught a charm.", "payload": {"lines": "int"}},
-      "kite.hit": {"about": "The kite was hit.", "payload": {"lives": "int"}},
-      "clock.tick": {"about": "Once a second while the game runs. `send_flight` calls in raiders: a name from `raiders`, how many (up to 30) and where across the sky from 0 to 1. `note` shows a line of text for three seconds.", "payload": {"seconds": "int", "send_flight": "Callable", "note": "Callable"}},
-      "game.ended": {"about": "The timetable ran out, or the kite's lives did.", "payload": {"won": "bool", "points": "int"}}
+      "world.ready": {
+        "about": "The sky is ready.",
+        "payload": {
+          "sky": "Control"
+        }
+      },
+      "raider.downed": {
+        "about": "A raider was shot down.",
+        "payload": {
+          "raider": "String",
+          "points": "int"
+        }
+      },
+      "charm.caught": {
+        "about": "The kite caught a charm.",
+        "payload": {
+          "lines": "int"
+        }
+      },
+      "kite.hit": {
+        "about": "The kite was hit.",
+        "payload": {
+          "lives": "int"
+        }
+      },
+      "clock.tick": {
+        "about": "Once a second while a flight runs; the clock waits while a captain or guardian is in the sky. `send_flight` calls in raiders: a name from `raiders`, how many (up to 30) and where across the sky from 0 to 1, and if you like how they fly together: file, row, vee, stair, pair, rain, or a name from `shapes`. `note` shows a line of text for three seconds. `sky` is the sky being flown, as the `journey` rule has it.",
+        "payload": {
+          "seconds": "int",
+          "send_flight": "Callable",
+          "note": "Callable",
+          "sky": "Dictionary"
+        }
+      },
+      "game.ended": {
+        "about": "A flight was won or lost.",
+        "payload": {
+          "won": "bool",
+          "points": "int"
+        }
+      },
+      "sky.ended": {
+        "about": "A sky of the journey was won or lost.",
+        "payload": {
+          "sky": "String",
+          "won": "bool",
+          "stars": "int"
+        }
+      },
+      "sky.checkpoint": {
+        "about": "A sky can be taken up again from here.",
+        "payload": {
+          "sky": "String"
+        }
+      },
+      "guardian.arrived": {
+        "about": "A captain or guardian came in.",
+        "payload": {
+          "guardian": "String"
+        }
+      },
+      "guardian.downed": {
+        "about": "A captain or guardian was beaten.",
+        "payload": {
+          "guardian": "String"
+        }
+      },
+      "lantern.out": {
+        "about": "A raider got past and a lantern went out.",
+        "payload": {
+          "lit": "int"
+        }
+      },
+      "seed.caught": {
+        "about": "The kite caught a star seed.",
+        "payload": {
+          "seeds": "int"
+        }
+      },
+      "gate.passed": {
+        "about": "The kite went through a gate.",
+        "payload": {
+          "gates": "int"
+        }
+      },
+      "balloon.hit": {
+        "about": "A hooked raider tore the balloon.",
+        "payload": {
+          "hearts": "int"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

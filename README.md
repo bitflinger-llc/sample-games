@@ -15,7 +15,7 @@ root opened and nothing below it sealed.
 
 | Game | Built on | What it is |
 |---|---|---|
-| [Boxborough](boxborough) | a root | A tiny town to grow: homes need farms, shops need people, parks keep everyone cheerful. |
+| [Boxborough](boxborough) | a root | A tiny town to grow, over six chapters: homes need farms, shops need people, and what stands beside what matters. |
 | [Brass Orchard](brass-orchard) | a root | Classic three-ball pinball and a 23-stage orchard circuit with aimed serves, bumper combos, gate targets and a tournament cup. |
 | ↳ [Brass Orchard Night Garden](brass-orchard-night-garden) | [Brass Orchard](brass-orchard) | Brass Orchard classic pinball and its 23-stage circuit, redrawn as a moonlit garden. |
 | [Breachline](breachline) | a root | A colorful robot arcade with quick pulse-tag matches, numbered station routes, light glyph matching and eight challenge courses. |
@@ -49,33 +49,33 @@ root opened and nothing below it sealed.
 | ↳ [Knotwork Daily](knotwork-daily) | [Knotwork](knotwork) | Two new tangles every day, the same for every player, so friends can compare their moves. |
 | [Lantern Ward](lantern-ward) | a root | A tower defence: light lanterns along the road so the gloom never reaches the gate. |
 | ↳ [Lantern Ward Arc](lantern-ward-arc) | [Lantern Ward](lantern-ward) | Lantern Ward with an arc lantern whose light jumps from one gloom to the next. |
-| [Letter Loom](letter-loom) | a root | A word game: spell as many words as you can from seven letters before the clock runs out. |
+| [Letter Loom](letter-loom) | a root | A word game: spell words from seven letters and weave each one into a cloth, over 32 racks of hunts, clues, chains and ladders. |
 | [Looproom](looproom) | a root | A music toy: tap squares on a grid to build a loop of notes and drums that plays round and round. |
 | ↳ [Looproom Warble](looproom-warble) | [Looproom](looproom) | Looproom with two new sounds: a warble that wobbles in pitch, and a clap. |
 | [Mirrorbloom](mirrorbloom) | a root | A drawing toy: every stroke of your finger is mirrored round the middle into a kaleidoscope pattern. |
 | ↳ [Mirrorbloom Glitter](mirrorbloom-glitter) | [Mirrorbloom](mirrorbloom) | Mirrorbloom with a glitter brush that makes every stroke twinkle. |
 | [Mossling Hollow](mossling-hollow) | a root | A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk. |
 | ↳ [Mossling Hollow Snowfall](mossling-hollow-snowfall) | [Mossling Hollow](mossling-hollow) | Mossling Hollow in winter: mosslings with ears and scarves, pine trees and glints of ice. |
-| [Paper Run](paper-run) | a root | A cut-paper side-scroller: run, jump, stomp, and reach the flag. |
-| ↳ [Dojo Duel](dojo-duel) | [Paper Run](paper-run) | A one-on-one sparring match: punch, kick, jump, first to empty the other's bar. |
-| ↳ [Gap Glider](gap-glider) | [Paper Run](paper-run) | One button. Tap to climb, let go to sink, thread the gaps for as long as you can. |
-| ↳ [Inkspire](inkspire) | [Paper Run](paper-run) | A precision platformer on Paper Run: dash across gaps, climb between walls, and try again from the last banner. |
-| ↳ ↳ [Deepmark](deepmark) | [Inkspire](inkspire) | A small metroidvania on Inkspire: one connected cave where each relic you find opens a way you could not go before. |
-| [Pier Row](pier-row) | a root | A tycoon game: fill a seaside pier with stalls, draw a crowd, and see what a week earns. |
-| ↳ [Pier Row Parade](pier-row-parade) | [Pier Row](pier-row) | Pier Row with a brass band parade every third day that brings a crowd to your stalls. |
-| [Pulse Lane](pulse-lane) | a root | A rhythm runner: the track is the song. Hop the blocks on the beat and stay low under the bars. |
-| [Quickwit](quickwit) | a root | A quiz: eight questions against the clock, and a streak that makes each right answer worth more. |
-| ↳ [Quickwit in French](quickwit-in-french) | [Quickwit](quickwit) | Quickwit with every question, answer and word on screen in French. |
-| [Reedmere](reedmere) | a root | Fishing from a small boat: lower the line past the minnows to reach the big ones before the light goes. |
-| ↳ [Reedmere Giants](reedmere-giants) | [Reedmere](reedmere) | Reedmere's lake, with every fish bigger, slower and worth twice the points. |
-| [Rinkside](rinkside) | a root | A sports game: table hockey against a bot, first to five. |
-| ↳ [Rinkside Slapshot](rinkside-slapshot) | [Rinkside](rinkside) | Rinkside with a slapshot: tap with a second finger, or press space, to fire the puck at the goal. |
-| [Seedbed Lane](seedbed-lane) | a root | A farming sim in one sitting: plant, water and harvest through a short season. |
-| ↳ [Seedbed Berries](seedbed-berries) | [Seedbed Lane](seedbed-lane) | Seedbed Lane with a fourth crop: strawberries, quick to grow and cheap to plant. |
-| [Skylark Volley](skylark-volley) | a root | A shoot-'em-up: your kite fires on its own, so all you do is fly through what comes down. |
-| ↳ [Skylark Volley Swarm](skylark-volley-swarm) | [Skylark Volley](skylark-volley) | Skylark Volley with a hornet swarm every twenty seconds, bigger each time. |
-| [Slabwise](slabwise) | a root | A one-tap stacking game: stop each sliding slab over the tower and keep what overlaps. |
-| ↳ [Slabwise Sparks](slabwise-sparks) | [Slabwise](slabwise) | Slabwise with a squash on every landing, and a bounce and a burst of sparks for a perfect one. |
+| [Paper Run](paper-run) | a root | A cut-paper platformer: sixteen short courses in two parts to run, jump, spring and stomp through, with stars to find and best times to beat. |
+| ↳ [Dojo Duel](dojo-duel) | [Paper Run](paper-run) | Cartoon sparring on Paper Run: read each rival's tell, guard, strike back, and climb a ladder of seven. |
+| ↳ [Gap Glider](gap-glider) | [Paper Run](paper-run) | One button on Paper Run: ten short flights through gaps, moving gates, wind, a canyon and the dark, then endless, with a practice mode. |
+| ↳ [Inkspire](inkspire) | [Paper Run](paper-run) | Seven short trials on Paper Run that teach the air dash, its recharge and wall kicks one at a time. |
+| ↳ ↳ [Deepmark](deepmark) | [Inkspire](inkspire) | A small cave to explore on Inkspire: find three relics, each a new move that opens another way, then light the beacon. |
+| [Pier Row](pier-row) | a root | A tycoon game: build stalls on a seaside pier, read the forecast, and meet each week's goal. |
+| ↳ [Pier Row Parade](pier-row-parade) | [Pier Row](pier-row) | Pier Row with brass band parades: each brings a crowd, and you choose where the band stops to play. |
+| [Pulse Lane](pulse-lane) | a root | A rhythm runner: hop the blocks and duck the bars on the beat, through three lanes of charts made in code. |
+| [Quickwit](quickwit) | a root | A quiz with a tour of fifteen shows, each played another way: pictures, clues, odd ones out, sums in your head, and a grand final. |
+| ↳ [Quickwit in French](quickwit-in-french) | [Quickwit](quickwit) | Quickwit all in French, with three shows of its own: un ou une, a lightning dictation, and a tour of France. |
+| [Reedmere](reedmere) | a root | A season of fishing on four waters: find the depth, strike at the bite, and play each fish to the boat. |
+| ↳ [Reedmere Giants](reedmere-giants) | [Reedmere](reedmere) | Four giants, one for each water. Find each one's lair, learn what it wants, and win a fight like no other. |
+| [Rinkside](rinkside) | a root | Table hockey: quick matches first to five, eight drills, and four cups of rivals who each have a habit to find out. |
+| ↳ [Rinkside Slapshot](rinkside-slapshot) | [Rinkside](rinkside) | Rinkside with a slapshot: hold to wind up, aim, and let go. Six rivals and four drills of its own, and all of Rinkside's. |
+| [Seedbed Lane](seedbed-lane) | a root | A cosy farming puzzle: eight gardens round the year, each with its own ground, weather, crops and neighbours to feed, or one quick season for a score. |
+| ↳ [Seedbed Berries](seedbed-berries) | [Seedbed Lane](seedbed-lane) | Seedbed Lane with strawberries in the quick season, and a Berry Festival of eight gardens where the crops come back. |
+| [Skylark Volley](skylark-volley) | a root | Fly a magic kite up ten skies: weave through the raiders' shots, keep the lanterns lit, and beat five guardians. |
+| ↳ [Skylark Volley Swarm](skylark-volley-swarm) | [Skylark Volley](skylark-volley) | Seven skies into a hornets' hive: read the outline of each swarm, find the way out, and face a queen who never shoots. |
+| [Slabwise](slabwise) | a root | Build a town one tap at a time: stop each sliding slab, keep what overlaps, and see every tower stand as you built it. |
+| ↳ [Slabwise Sparks](slabwise-sparks) | [Slabwise](slabwise) | The Lantern Festival: nine towers where perfect landings feed flames, light lanterns and launch rockets, and a show made of how you played. |
 | [Starter World](starter-world) | a root | A small open world to run, jump and collect in. |
 | ↳ [Hedgerow Courier](hedgerow-courier) | [Starter World](starter-world) | A top-down maze: deliver every parcel and keep clear of the gardeners. |
 | ↳ [Neon Drift](neon-drift) | [Starter World](starter-world) | Starter World turned into a top-down night racer: three laps, rivals, boost. |
@@ -85,21 +85,21 @@ root opened and nothing below it sealed.
 | ↳ ↳ [Sky Islands at Night](sky-islands-at-night) | [Sky Islands](sky-islands) | The same islands after dark, with lanterns to light. |
 | ↳ ↳ ↳ [The Keeper's Vault](keepers-vault) | [Sky Islands at Night](sky-islands-at-night) | An adventure across the night islands: talk to the Keeper, find the key, open the vault. |
 | ↳ [Splat Fair](splat-fair) | [Starter World](starter-world) | A first-person paint toss: every coin in the meadow is now a target to splat. |
-| [Stillwater Study](stillwater-study) | a root | A first-person puzzle room: look around, touch what you see, and work out how to leave. |
-| ↳ [Stillwater Sealed](stillwater-sealed) | [Stillwater Study](stillwater-study) | Stillwater Study with five dial colours and a new answer, sealed so games built on it can't change it. |
-| [Stitchgrid](stitchgrid) | a root | A logic puzzle: the numbers on each row and column say which squares to stitch, and a picture comes out. |
-| ↳ [Stitchgrid Critters](stitchgrid-critters) | [Stitchgrid](stitchgrid) | Stitchgrid with three more pictures to stitch: a fish, a cat and a snail. |
-| [Teeter Tor](teeter-tor) | a root | A wobbly physics platformer: a floppy climber, a crate to shove, loose planks to cross. |
-| [The Night Ferry](night-ferry) | a root | A visual novel: the last ferry of the night, a stranger with a locked case, and three ways it can end. |
-| [Thornkeep](thornkeep) | a root | A top-down action adventure: swing a blade, find keys, and fight through three rooms to the keep's treasure. |
-| ↳ [Thornkeep Spikes](thornkeep-spikes) | [Thornkeep](thornkeep) | The keep with spike pits that cost a heart and bogs that slow you down. |
+| [Stillwater Study](stillwater-study) | a root | An escape through seven rooms of Stillwater House: look around, read the clues, and reason your way to the front door. |
+| ↳ [Stillwater Sealed](stillwater-sealed) | [Stillwater Study](stillwater-study) | Stillwater's Sealed Wing: seven harder rooms with logic of their own and a new cabinet code, sealed so games built on it can't change them. |
+| [Stitchgrid](stitchgrid) | a root | A logic puzzle: the numbers on each row and column say which squares to stitch, and a named picture comes out. |
+| ↳ [Stitchgrid Critters](stitchgrid-critters) | [Stitchgrid](stitchgrid) | Stitchgrid Critters: fourteen animals in their habitats, a collection of their own that opens first. |
+| [Teeter Tor](teeter-tor) | a root | A wobbly physics platformer: twenty short climbs of crates, tipping boards, logs, gusts, swinging weights and lifts, up to the summit beacon. |
+| [The Night Ferry](night-ferry) | a root | A visual novel in six night crossings, a month apart: a stranger with a locked case, the Mate's secret, a stopped clock, and six ways it can end. |
+| [Thornkeep](thornkeep) | a root | A top-down action adventure: nine keeps of keys, levers, brambles, wisps and brutes, down to the Thorn Warden. |
+| ↳ [Thornkeep Spikes](thornkeep-spikes) | [Thornkeep](thornkeep) | Thornkeep plus The Spike Road: six keeps of spike pits, timed spikes and bog, each with a quick way and a safe one. |
 | [Tidepool Trio](tidepool-trio) | a root | A match-three: swap two shells to line up three, and let the tide bring more. |
 | ↳ [Tidepool Pearls](tidepool-pearls) | [Tidepool Trio](tidepool-trio) | Tidepool Trio with pearls in the pool: every pearl in a match doubles its points. |
 | [Tramline Dash](tramline-dash) | a root | A lane runner: three tracks, things to hop over, duck under and dodge, and it only gets faster. |
 | ↳ [Tramline Nightfall](tramline-nightfall) | [Tramline Dash](tramline-dash) | Tramline Dash from sunset into the night: the sky darkens and the moon comes up as you run. |
-| [Tumbledown](tumbledown) | a root | A physics puzzle: tap away the right props so the marble rolls, drops and settles in the cup. |
-| ↳ [Tumbledown Ramps](tumbledown-ramps) | [Tumbledown](tumbledown) | Tumbledown with two more levels of long ramps after the first three. |
-| ↳ ↳ [Tumbledown Towers](tumbledown-towers) | [Tumbledown Ramps](tumbledown-ramps) | Tumbledown Ramps with a sixth level: a loose plank balanced on two towers. |
+| [Tumbledown](tumbledown) | a root | A physics puzzle: take away the right props, in the right order, so each marble rolls, drops and settles in a cup. |
+| ↳ [Tumbledown Ramps](tumbledown-ramps) | [Tumbledown](tumbledown) | Tumbledown plus a Ramps campaign: ten puzzles about choosing the path, with flip ramps, bridges and bumpers. |
+| ↳ ↳ [Tumbledown Towers](tumbledown-towers) | [Tumbledown Ramps](tumbledown-ramps) | Tumbledown Ramps plus a Towers campaign: eight puzzles about what holds up what, and what falls when. |
 | [Wickfall](wickfall) | a root | A roguelike: step by step down a cellar that is different every time, and one life to do it with. |
 | ↳ [Wickfall Shrines](wickfall-shrines) | [Wickfall](wickfall) | Wickfall with a guarded shrine on every second floor that mends you fully and sharpens your blade. |
 

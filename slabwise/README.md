@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A one-tap stacking game: stop each sliding slab over the tower and keep what overlaps.
+Build a town one tap at a time: stop each sliding slab, keep what overlaps, and see every tower stand as you built it.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Slabwise* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Bring Godot's own nodes: tweens and particles](https://docs.godot.bitflinger.net/guide/ways-to-extend/tweens-and-particles.html) |
 | Games built on it | [Slabwise Sparks](../slabwise-sparks) |
@@ -25,26 +25,44 @@ Rules Slabwise sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `slab.size` | Array | Width, height and depth of the first slab, in metres. |
-| `slab.speed` | float, 1 to 30 | How fast a slab slides at the start, in metres a second. |
-| `slab.quicken` | float, 0 to 2 | Speed added after every slab placed. |
-| `slab.snap` | float, 0 to 1 | A miss smaller than this many metres counts as perfect and trims nothing. |
+| `slab.size` | Array | Width, height and depth of the first slab, in metres. The towers of the town grow or shrink with it. |
+| `slab.speed` | float, 1 to 30 | How fast a slab slides at the start of the Classic tower, in metres a second. The town's towers go faster or slower with it. |
+| `slab.quicken` | float, 0 to 2 | Speed added after every slab placed in the Classic tower. |
+| `slab.snap` | float, 0 to 1 | In the Classic tower, a miss smaller than this many metres counts as perfect and trims nothing. The town's perfect mark, which is a time and not a distance, widens or narrows with it. |
 | `colours` | Array | Hex colours the slabs cycle through, bottom to top. |
+| `town` | Dictionary | The towers to build: `id` (its save part), `game`, `title`, `start`, `place`, `streets` (`name`, `towers`), `ending`, `towers`, and optionally `show`, a script with `begin()`, `step(delta)` and `look()` played from the title. A tower has `id`, `name`, `order`, `tip`, `base`, `storeys`, `stars`, and may have `lives`, `hands`, `twists`, `piers`, `balance` with `limit`. A storey has `n`, `speed`, `say`, and may have `travel`, `quicken`, `jitter`, `from` (any or turns), `axis`, `motion` (steady, linger, hesitate, dash, swing, feint), `motion_any`, `kinds` (stone, ice, glass, lintel), `steps`, `planks`, `arch`, `bells`, `wind`, `pair`, `beats`, `dark`, `blink`, `offer` with `offers`, `marks`, and `need` (rows, perfects or wide). |
+| `offers` | Dictionary | Slabs to choose between, by name: `name`, `sub`, and what they change: `grow`, `pace`, `kind`, `mass`, `tint`, `gift`. |
+| `twists` | Dictionary | What makes one tower unlike another, by name: each a script that extends `res://layers/slabwise/twist.gd`. |
+| `look.calm` | bool | True while the player asks for less motion. Slabwise sets it; read it, and throw fewer sparks. |
 
 Events Slabwise sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The base is down and the first slab is sliding. | `world` (Node3D) |
+| `world.ready` | The world is there, behind the first screen. | `world` (Node3D) |
 | `slab.placed` | A slab was stopped over the tower. `perfect` is true when it landed right on the one below. `slab` is the slab itself, now part of the tower, and `world` is the 3D world it sits in. | `height` (int), `perfect` (bool), `slab` (MeshInstance3D), `world` (Node3D) |
-| `tower.done` | A slab missed the tower entirely. | `height` (int) |
+| `slab.lost` | A slab fell. `how` is missed, thin, cracked, pegs, tipped or gone. | `height` (int), `how` (String) |
+| `tower.done` | A tower ended, finished or not. | `height` (int) |
+| `tower.ended` | The same moment, with which tower it was, whether it was finished, and its stars. | `tower` (String), `won` (bool), `height` (int), `stars` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`edge.gdshader`](edge.gdshader) | Drawn over every slab: a lit edge as wide on the screen whatever the slab's size, and a soft shade towards its foot, where it meets the one below. |
+| [`hud.gd`](hud.gd) | The words and gauges over the tower. |
+| [`keep.gd`](keep.gd) | What is kept between sittings: the towers built, exactly as they were built, their stars, the best endless heights and the settings. |
 | [`layer.gd`](layer.gd) | Slabwise: a whole game from one input. |
+| [`mark.gdshader`](mark.gdshader) | A flat outline on the tower: where the next slab should land. |
+| [`pages.gd`](pages.gd) | The words and buttons of every screen, as blocks for ui.gd to lay out. |
+| [`site.gd`](site.gd) | One tower being built: what slides, where it lands and what is left of it. |
+| [`sounds.gd`](sounds.gd) | Every sound in Slabwise, worked out from numbers: see the guide page on making a sound from numbers. |
+| [`towers.gd`](towers.gd) | Slabwise Town, as data: sixteen towers in five streets. |
+| [`twist.gd`](twist.gd) | Something that makes one tower unlike another. |
+| [`ui.gd`](ui.gd) | Words, buttons and little pictures laid out for any screen, and the rules for pressing them. |
+| [`view.gd`](view.gd) | What the tower and the town look like. |
+| [`yard.gd`](yard.gd) | The game around the tower: which screen is up, what a press does, and what a tower leaves behind. |
 
 ## Making your own game from it
 

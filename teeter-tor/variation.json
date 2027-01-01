@@ -1,15 +1,15 @@
 {
   "name": "Teeter Tor",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A wobbly physics platformer: a floppy climber, a crate to shove, loose planks to cross.",
-  "added": "a body that sways and topples, things that really push and fall, a short climb to a beacon",
+  "summary": "A wobbly physics platformer: twenty short climbs of crates, tipping boards, logs, gusts, swinging weights and lifts, up to the summit beacon.",
+  "added": "twenty climbs in five parts, flags that put everything back after a fall, seesaws and counterweights, logs, ice, wind, swinging weights, lifts, medals and saved bests",
   "genre": "platformer",
-  "perspective": "third-person",
+  "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "moderate",
-  "controls": "Drag on the left to lean and walk, tap the right to hop. WASD and space work too. Shove the crate to climb.",
+  "controls": "A and D or arrows walk, Space hops, L looks ahead, R back to the flag. On a phone, use the buttons at the bottom.",
   "cover": {"sky": "#F2E9DC", "ground": "#C8553D", "accent": "#28536B"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/teeter-tor",
@@ -17,21 +17,32 @@
   "entry": "layer.gd",
   "open": ["rules.*"],
   "seal": [],
+  "saving": "checkpoints",
   "offers": {
     "rules": {
+      "climbs": {"type": "Array", "about": "The climbs in order. Each is {id, name, chapter, about, par, hour, start, beacon, parts}; the parts are listed at the top of world.gd. Append climbs of your own, or replace these."},
+      "classic": {"type": "Dictionary", "about": "The first climb from Teeter Tor 1, offered on the title. An empty Dictionary hides it."},
+      "title": {"type": "String", "about": "The name on the title card."},
+      "about": {"type": "String", "about": "The words under the title."},
+      "finale": {"type": "String", "about": "What the last climb's card says when it's done."},
       "hero.push": {"type": "float", "range": [1, 80], "about": "How hard the climber pushes along the ground."},
+      "hero.speed": {"type": "float", "range": [1, 10], "about": "How fast the climber walks, in metres a second."},
       "hero.hop": {"type": "float", "range": [1, 12], "about": "How fast a hop leaves the ground, in metres a second."},
       "hero.steady": {"type": "float", "range": [1, 80], "about": "How strongly the climber rights itself. Lower is wobblier."},
       "hero.weight": {"type": "float", "range": [0.2, 3], "about": "How much gravity pulls on the climber. 1 is normal."},
-      "crate.mass": {"type": "float", "range": [0.1, 10], "about": "How heavy the crate is to shove."},
-      "plank.count": {"type": "int", "range": [1, 4], "about": "Loose planks across the gap."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `rock`, `hero`, `crate`, `plank` and `beacon`."}
+      "crate.mass": {"type": "float", "range": [0.1, 10], "about": "How heavy the crates are to shove."},
+      "plank.count": {"type": "int", "range": [1, 4], "about": "Loose planks across the gap in the first climb, as it was."},
+      "controls.always": {"type": "bool", "about": "Show the thumb buttons on every screen, not only on phones."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `rock`, `hero`, `crate`, `plank` and `beacon`."}
     },
     "events": {
-      "world.ready": {"about": "The tor is built.", "payload": {"tor": "Node3D", "hero": "RigidBody3D"}},
-      "hero.fell": {"about": "The climber fell off and was set back.", "payload": {"falls": "int"}},
-      "ledge.reached": {"about": "The climber got up the ledge. Falls now set it back to here."},
-      "beacon.reached": {"about": "The climb is done.", "payload": {"seconds": "float", "falls": "int"}}
+      "world.ready": {"about": "A climb is built.", "payload": {"tor": "Node3D", "hero": "RigidBody3D"}},
+      "climb.started": {"about": "A climb began.", "payload": {"climb": "int", "name": "String", "classic": "bool"}},
+      "hero.fell": {"about": "The climber fell off, or went back to the flag, and was set back.", "payload": {"falls": "int"}},
+      "ledge.reached": {"about": "The climber reached a flag. Falls now set it, and everything loose, back to here.", "payload": {"flag": "int"}},
+      "beacon.reached": {"about": "The climber stood on the beacon.", "payload": {"seconds": "float", "falls": "int", "climb": "int"}},
+      "climb.done": {"about": "A climb's result, with its medals (0 to 2).", "payload": {"climb": "int", "seconds": "float", "falls": "int", "medals": "int"}},
+      "card.shown": {"about": "A card came up: title, list, intro, pause or done.", "payload": {"kind": "String"}}
     }
   }
 }

@@ -1,15 +1,16 @@
 {
   "name": "Rinkside",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A sports game: table hockey against a bot, first to five.",
-  "added": "a puck that slides and rebounds, a striker under your finger, a bot that defends and attacks, goals and a score",
+  "summary": "Table hockey: quick matches first to five, eight drills, and four cups of rivals who each have a habit to find out.",
+  "added": "a puck that slides and rebounds, a striker that follows your finger, a bot in three strengths, twelve rivals on rinks of their own, drills with medals",
   "genre": "sports",
   "perspective": "top-down",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
+  "saving": "checkpoints",
   "difficulty": "moderate",
-  "controls": "Drag on your half, the left one, to move your striker and hit the puck. WASD or the arrow keys work too.",
+  "controls": "Drag to move your striker and hit the puck; your goal is left (bottom when upright). WASD/arrows work. Esc or P pauses.",
   "cover": {"sky": "#E0FBFC", "ground": "#98C1D9", "accent": "#EE6C4D"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/rinkside",
@@ -19,18 +20,27 @@
   "seal": [],
   "offers": {
     "rules": {
-      "goals.to_win": {"type": "int", "range": [1, 21], "about": "Goals that win the match."},
-      "goal.width": {"type": "float", "range": [80, 500], "about": "How wide each goal is. The rink is 1280 by 720."},
+      "goals.to_win": {"type": "int", "range": [1, 21], "about": "Goals that win a quick match. A cup rival says its own."},
+      "goal.width": {"type": "float", "range": [80, 500], "about": "How wide each goal is, unless a rival's rink says its own. The rink is 1280 by 720."},
       "puck.fastest": {"type": "float", "range": [300, 3000], "about": "The puck's top speed, in rink units a second."},
       "puck.slide": {"type": "float", "range": [0, 1], "about": "How much speed the puck keeps each second. 1 never slows."},
-      "bot.speed": {"type": "float", "range": [100, 2000], "about": "How fast the bot's striker moves."},
+      "bot.speed": {"type": "float", "range": [100, 2000], "about": "How fast the bot's striker moves in a normal quick match. The other strengths and every rival are slower or faster in proportion."},
+      "shot.clock": {"type": "float", "range": [0, 60], "about": "Seconds a puck may stay in one half before the other side serves. 0 for ever."},
+      "cups": {"type": "Array", "about": "The cups in order, each a Dictionary: `id`, `name`, `about`, `rivals`, and `open` set to true if it needn't wait for the cup before it. A rival is a Dictionary: `id`, `name`, `about`, `tip`, `to` (goals to win), `plays` (its habit and how good it is: see `rival.gd`), `also` (what wins the second star), and if you like `second` (another striker) and `rink` (the court: see `content.gd`). Empty for none."},
+      "drills": {"type": "Array", "about": "The drills in order, each a Dictionary: `id`, `name`, `say`, `kind` (`score`, `save` or `clear`), `pucks`, `medals` (how many earn bronze, silver and gold), `spots`, and if you like `rink`. See `content.gd`. Empty for none."},
+      "lesson.next": {"type": "String", "about": "The `id` of a drill to offer straight after the first lesson. Empty for none."},
       "colours": {"type": "Dictionary", "about": "Hex colours for `ice`, `line`, `puck`, `you`, `bot` and `ink`."}
     },
     "events": {
-      "world.ready": {"about": "The puck is on the spot.", "payload": {"rink": "Control"}},
-      "player.input": {"about": "Sent with every touch and key before the rink uses it. Set `handled` to true to take it for yourself. `striker` and `puck` are where they are, in rink units of 1280 by 720, and `push` is a function that sends the puck off at a speed if your striker can reach it.", "payload": {"event": "InputEvent", "handled": "bool", "striker": "Vector2", "puck": "Vector2", "push": "Callable"}},
-      "goal.scored": {"about": "A goal.", "payload": {"by_you": "bool", "you": "int", "bot": "int"}},
-      "match.ended": {"about": "One side reached the goals to win.", "payload": {"won": "bool"}}
+      "world.ready": {"about": "The rink is on screen, at its first page.", "payload": {"rink": "Control"}},
+      "player.input": {"about": "Sent with every touch and key during play, before the rink uses it. Set `handled` to true to take it for yourself. `striker` and `puck` are where they are and `at` is where the touch is, in rink units of 1280 by 720 with your goal on the left, whichever way the screen is held. `dragging` is true while a finger already moves the striker. `push` is a function that sends the puck off at a speed if your striker can reach it. Give it a second number over 1 and the puck knocks back a rival who blocks it.", "payload": {"event": "InputEvent", "handled": "bool", "striker": "Vector2", "puck": "Vector2", "push": "Callable", "at": "Vector2", "dragging": "bool"}},
+      "match.step": {"about": "Sent every frame of play, before anything moves. `keys` is which way the movement keys point, `can_reach` is whether `push` would work, and setting `still` to true keeps your striker where it is for this frame.", "payload": {"delta": "float", "striker": "Vector2", "puck": "Vector2", "puck_speed": "Vector2", "can_reach": "bool", "push": "Callable", "keys": "Vector2", "still": "bool"}},
+      "rink.say": {"about": "Send this to put a few words on the ice for a moment.", "payload": {"text": "String"}},
+      "play.stopped": {"about": "Play has stopped: a pause, a goal, or the end. Let go of anything you were in the middle of.", "payload": {}},
+      "rink.drawn": {"about": "The rink is being drawn. Draw on `canvas` in rink units: it goes on the ice, under the strikers.", "payload": {"canvas": "CanvasItem", "striker": "Vector2", "puck": "Vector2"}},
+      "goal.scored": {"about": "A goal in a match.", "payload": {"by_you": "bool", "you": "int", "bot": "int"}},
+      "match.ended": {"about": "One side reached the goals to win.", "payload": {"won": "bool"}},
+      "drill.ended": {"about": "A drill is over. `medal` is 0 for none, up to 3 for gold.", "payload": {"id": "String", "good": "int", "medal": "int"}}
     }
   }
 }

@@ -1,41 +1,182 @@
 {
   "name": "Thornkeep",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A top-down action adventure: swing a blade, find keys, and fight through three rooms to the keep's treasure.",
-  "added": "a keep seen from above, a blade, hearts, keys and doors, creatures that chase",
+  "summary": "A top-down action adventure: nine keeps of keys, levers, brambles, wisps and brutes, down to the Thorn Warden.",
+  "added": "keeps in linked floors with a checkpoint on each, levers and gates, brambles, wisps, brutes, the Thorn Warden, a gentle mode",
   "genre": "adventure",
   "perspective": "top-down",
   "players": "1",
-  "session": "5-15",
+  "session": "30-60",
   "difficulty": "moderate",
-  "controls": "Drag on the left to walk and tap the right to swing. WASD and space work too.",
-  "cover": {"sky": "#1B2A1F", "ground": "#3D5A40", "accent": "#E9C46A"},
+  "controls": "Drag on the left to walk, tap the right to swing. WASD or arrows and Space work too. Esc pauses.",
+  "cover": {
+    "sky": "#1B2A1F",
+    "ground": "#3D5A40",
+    "accent": "#E9C46A"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/thornkeep",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "map.rows": {"type": "Array", "about": "The keep, one string a row. # wall, . floor, @ start, e creature, B brute, k key, D locked door, h heart, $ treasure."},
-      "tiles": {"type": "Dictionary", "about": "Marks of your own for `map.rows`, each a one-letter key with `colour`, and any of `solid` (true blocks the way), `hurts` (hearts lost on stepping in) and `slows` (1 is full speed)."},
-      "hero.hearts": {"type": "int", "range": [1, 12], "about": "Hearts the hero starts with."},
-      "hero.speed": {"type": "float", "range": [60, 500], "about": "How fast the hero walks, in pixels a second."},
-      "blade.reach": {"type": "float", "range": [30, 160], "about": "How far the blade reaches, in pixels."},
-      "creature.hp": {"type": "int", "about": "Blows a creature takes."},
-      "creature.speed": {"type": "float", "about": "How fast a creature chases, in pixels a second."},
-      "brute.hp": {"type": "int", "about": "Blows the brute takes."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `floor`, `wall`, `hero`, `blade`, `creature`, `brute`, `door` and `gold`."}
+      "campaigns": {
+        "type": "Array",
+        "about": "Routes of keeps: each {id, name, about, keeps}, and each keep {name, about, floors}, each floor {about, rows}. Append a route of your own to keep Thornkeep's."
+      },
+      "campaign.first": {
+        "type": "String",
+        "about": "The id of the route the title offers first."
+      },
+      "classic.rows": {
+        "type": "Array",
+        "about": "The first keep as it was, one string a row, ending at the treasure `$`. Offered on the title."
+      },
+      "map.rows": {
+        "type": "Array",
+        "about": "A keep of your own in the old style (ends at the treasure `$`), shown as the first keep on the title in place of `classic.rows`."
+      },
+      "title": {
+        "type": "String",
+        "about": "The name on the title card."
+      },
+      "tiles": {
+        "type": "Dictionary",
+        "about": "Marks of your own for the maps, each a one-letter key with `colour`, and any of `solid` (true blocks the way), `hurts` (hearts lost on stepping in), `slows` (1 is full speed) and `cycle` ([seconds a turn, seconds up, offset]: it only hurts while up)."
+      },
+      "hero.hearts": {
+        "type": "int",
+        "range": [
+          1,
+          12
+        ],
+        "about": "Hearts the hero starts each keep with. Gentle mode doubles them."
+      },
+      "hero.speed": {
+        "type": "float",
+        "range": [
+          60,
+          500
+        ],
+        "about": "How fast the hero walks, in pixels a second."
+      },
+      "blade.reach": {
+        "type": "float",
+        "range": [
+          30,
+          160
+        ],
+        "about": "How far the blade reaches, in pixels."
+      },
+      "creature.hp": {
+        "type": "int",
+        "about": "Blows an imp takes."
+      },
+      "creature.speed": {
+        "type": "float",
+        "about": "How fast an imp chases, in pixels a second."
+      },
+      "brute.hp": {
+        "type": "int",
+        "about": "Blows a brute takes while stunned (each does 2)."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `floor`, `wall`, `hero`, `blade`, `creature`, `brute` and `door`."
+      },
+      "controls.always": {
+        "type": "bool",
+        "about": "true shows the thumb stick and Swing button on every screen, not only phones."
+      }
     },
     "events": {
-      "world.ready": {"about": "The keep is on screen.", "payload": {"keep": "Control"}},
-      "blade.swung": {"about": "The hero swung the blade."},
-      "creature.felled": {"about": "A creature or the brute was beaten.", "payload": {"brute": "bool"}},
-      "hero.hurt": {"about": "The hero lost a heart.", "payload": {"hearts": "int"}},
-      "door.opened": {"about": "A key was used on a door."},
-      "treasure.found": {"about": "The hero reached the treasure."}
+      "world.ready": {
+        "about": "The game is on screen.",
+        "payload": {
+          "game": "Node"
+        }
+      },
+      "keep.started": {
+        "about": "A keep or floor began.",
+        "payload": {
+          "campaign": "String",
+          "keep": "int",
+          "floor": "int",
+          "classic": "bool"
+        }
+      },
+      "floor.cleared": {
+        "about": "The stairs took the hero down to the keep's next floor.",
+        "payload": {
+          "campaign": "String",
+          "keep": "int",
+          "floor": "int",
+          "time": "float",
+          "hearts": "int"
+        }
+      },
+      "keep.cleared": {
+        "about": "A keep's last stairs were reached.",
+        "payload": {
+          "campaign": "String",
+          "keep": "int",
+          "gems": "int",
+          "time": "float"
+        }
+      },
+      "hero.fell": {
+        "about": "The hero lost every heart.",
+        "payload": {
+          "campaign": "String",
+          "keep": "int"
+        }
+      },
+      "card.shown": {
+        "about": "A title, list, pause or result card came up.",
+        "payload": {
+          "kind": "String"
+        }
+      },
+      "treasure.found": {
+        "about": "A route's last keep, or the first keep's treasure, was reached."
+      },
+      "blade.swung": {
+        "about": "The hero swung the blade."
+      },
+      "blade.turned": {
+        "about": "The blade glanced off a brute or the Warden that wasn't stunned.",
+        "payload": {
+          "kind": "String"
+        }
+      },
+      "creature.felled": {
+        "about": "A creature was beaten.",
+        "payload": {
+          "brute": "bool",
+          "kind": "String"
+        }
+      },
+      "hero.hurt": {
+        "about": "The hero lost a heart.",
+        "payload": {
+          "hearts": "int"
+        }
+      },
+      "door.opened": {
+        "about": "A key was used on a door."
+      },
+      "lever.pulled": {
+        "about": "A lever flipped the gates."
+      },
+      "bramble.cut": {
+        "about": "A bramble was cut."
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

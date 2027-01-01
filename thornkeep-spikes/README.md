@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-The keep with spike pits that cost a heart and bogs that slow you down.
+Thornkeep plus The Spike Road: six keeps of spike pits, timed spikes and bog, each with a quick way and a safe one.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Thornkeep Spikes* |
 | Built on | [Thornkeep](../thornkeep) |
-| What it adds | spike pits, bogs |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | spike pits, spikes that rise and fall, bogs, The Spike Road |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Add a letter to a map's legend](https://docs.godot.bitflinger.net/guide/ways-to-extend/add-to-the-legend.html) |
 
@@ -27,33 +27,47 @@ Rules Thornkeep sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `map.rows` | Array | The keep, one string a row. # wall, . floor, @ start, e creature, B brute, k key, D locked door, h heart, $ treasure. |
-| `tiles` | Dictionary | Marks of your own for `map.rows`, each a one-letter key with `colour`, and any of `solid` (true blocks the way), `hurts` (hearts lost on stepping in) and `slows` (1 is full speed). |
-| `hero.hearts` | int, 1 to 12 | Hearts the hero starts with. |
+| `campaigns` | Array | Routes of keeps: each {id, name, about, keeps}, and each keep {name, about, floors}, each floor {about, rows}. Append a route of your own to keep Thornkeep's. |
+| `campaign.first` | String | The id of the route the title offers first. |
+| `classic.rows` | Array | The first keep as it was, one string a row, ending at the treasure `$`. Offered on the title. |
+| `map.rows` | Array | A keep of your own in the old style (ends at the treasure `$`), shown as the first keep on the title in place of `classic.rows`. |
+| `title` | String | The name on the title card. |
+| `tiles` | Dictionary | Marks of your own for the maps, each a one-letter key with `colour`, and any of `solid` (true blocks the way), `hurts` (hearts lost on stepping in), `slows` (1 is full speed) and `cycle` ([seconds a turn, seconds up, offset]: it only hurts while up). |
+| `hero.hearts` | int, 1 to 12 | Hearts the hero starts each keep with. Gentle mode doubles them. |
 | `hero.speed` | float, 60 to 500 | How fast the hero walks, in pixels a second. |
 | `blade.reach` | float, 30 to 160 | How far the blade reaches, in pixels. |
-| `creature.hp` | int | Blows a creature takes. |
-| `creature.speed` | float | How fast a creature chases, in pixels a second. |
-| `brute.hp` | int | Blows the brute takes. |
-| `colours` | Dictionary | Hex colours for `floor`, `wall`, `hero`, `blade`, `creature`, `brute`, `door` and `gold`. |
+| `creature.hp` | int | Blows an imp takes. |
+| `creature.speed` | float | How fast an imp chases, in pixels a second. |
+| `brute.hp` | int | Blows a brute takes while stunned (each does 2). |
+| `colours` | Dictionary | Hex colours for `floor`, `wall`, `hero`, `blade`, `creature`, `brute` and `door`. |
+| `controls.always` | bool | true shows the thumb stick and Swing button on every screen, not only phones. |
 
 Events Thornkeep sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The keep is on screen. | `keep` (Control) |
+| `world.ready` | The game is on screen. | `game` (Node) |
+| `keep.started` | A keep or floor began. | `campaign` (String), `keep` (int), `floor` (int), `classic` (bool) |
+| `floor.cleared` | The stairs took the hero down to the keep's next floor. | `campaign` (String), `keep` (int), `floor` (int), `time` (float), `hearts` (int) |
+| `keep.cleared` | A keep's last stairs were reached. | `campaign` (String), `keep` (int), `gems` (int), `time` (float) |
+| `hero.fell` | The hero lost every heart. | `campaign` (String), `keep` (int) |
+| `card.shown` | A title, list, pause or result card came up. | `kind` (String) |
+| `treasure.found` | A route's last keep, or the first keep's treasure, was reached. |  |
 | `blade.swung` | The hero swung the blade. |  |
-| `creature.felled` | A creature or the brute was beaten. | `brute` (bool) |
+| `blade.turned` | The blade glanced off a brute or the Warden that wasn't stunned. | `kind` (String) |
+| `creature.felled` | A creature was beaten. | `brute` (bool), `kind` (String) |
 | `hero.hurt` | The hero lost a heart. | `hearts` (int) |
 | `door.opened` | A key was used on a door. |  |
-| `treasure.found` | The hero reached the treasure. |  |
+| `lever.pulled` | A lever flipped the gates. |  |
+| `bramble.cut` | A bramble was cut. |  |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Thornkeep Spikes: two new marks in the keep's legend. |
+| [`keeps.gd`](keeps.gd) | The Spike Road: six keeps built on Thornkeep Spikes' own marks, each with a quick way through the spikes and a slower, safer one. |
+| [`layer.gd`](layer.gd) | Thornkeep Spikes: new marks in the keep's legend. |
 
 ## Making your own game from it
 

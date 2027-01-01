@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A word game: spell as many words as you can from seven letters before the clock runs out.
+A word game: spell words from seven letters and weave each one into a cloth, over 32 racks of hunts, clues, chains and ladders.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Letter Loom* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 
 ## What you can change when you extend it
@@ -23,27 +23,44 @@ Rules Letter Loom sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `puzzles` | Array | The rounds, each as {letters, words}: the letters on the tiles and every word that counts, in lower case. |
-| `round.seconds` | float, 10 to 600 | How long a round lasts. |
-| `word.shortest` | int, 2 to 7 | The fewest letters a word may have. |
+| `puzzles` | Array | Your own racks, each as {letters, words}: up to seven letters and the words that count, in lower case. `bonus` may list more words that score but that no goal asks for. They take the journey's place, as a word hunt each, and the quick round's. Left alone, it holds the quick round's three classic racks. |
+| `round.seconds` | float, 10 to 600 | How long a quick round lasts. Nothing else has a clock. |
+| `word.shortest` | int, 2 to 7 | The fewest letters a word may have. More than 3 turns the journey into plain word hunts, since its goals need 3-letter words. |
+| `hints.wait` | float, 5 to 600 | Seconds without a find before a free hint is ready. |
 | `colours` | Dictionary | Hex colours for `back`, `tile`, `accent` and `found`. |
 
 Events Letter Loom sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The first round is on screen. | `loom` (Control) |
-| `word.found` | A word on the list was spelled for the first time. | `word` (String), `score` (int) |
-| `word.refused` | A word was not on the list, too short, or already found. | `word` (String) |
-| `round.over` | The clock ran out or every word was found. | `found` (int), `of` (int), `score` (int) |
+| `world.ready` | The title is on screen. | `loom` (Control) |
+| `word.found` | A word was spelled for the first time in this round, everyday or bonus. | `word` (String), `score` (int) |
+| `word.refused` | A word was not in the list, too short, already found, or didn't fit the chain. | `word` (String) |
+| `round.over` | A quick round ended, or a rack was finished. | `found` (int), `of` (int), `score` (int) |
+| `rack.done` | A journey or daily rack was finished. `rack` is its id: its letters in lower case, or daily. | `rack` (String), `stars` (int), `score` (int) |
+| `hint.used` | A hint gave a letter away. `left` is how many are on the spool. | `left` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`board.gd`](board.gd) | What there is to do and what has been found: the goal, the stars, and every word as a chip. |
+| [`cloth.gd`](cloth.gd) | One rack's band of a chapter's cloth. |
+| [`cloth.gdshader`](cloth.gdshader) | One band of woven cloth. |
 | [`layer.gd`](layer.gd) | Letter Loom: a word game root. |
-| [`loom.gd`](loom.gd) | One round of Letter Loom. |
+| [`library.gd`](library.gd) | Which racks there are to play: the journey, the day's rack, the quick round's, and the ones a child brings in the `puzzles` rule. |
+| [`loom.gd`](loom.gd) | Letter Loom: the screens, and the round being played. |
+| [`marks.gd`](marks.gd) | Small drawn signs: star, hollow star, tick, lock, dot, ring. |
+| [`page.gd`](page.gd) | One screen. |
+| [`play.gd`](play.gd) | A rack on the loom: cloth on top, the goal and the words, then the tiles. |
+| [`racks.gd`](racks.gd) | The journey: six chapters, 32 racks. |
+| [`ring.gd`](ring.gd) | The word being spelled, the seven tiles and the keys around them. |
+| [`sounds.gd`](sounds.gd) | Short sounds made from numbers, as docs/guide/ways-to-extend/ make-a-sound-from-numbers.md shows. |
+| [`store.gd`](store.gd) | What Letter Loom keeps, in one save part. |
+| [`weave.gd`](weave.gd) | One rack being played: which words count, what they do for the goal, and what a hint gives. |
+| [`words-licence.txt`](words-licence.txt) |  |
+| [`words.gd`](words.gd) | Made by tools/letter_loom_words.py from SCOWL (words-licence.txt). |
 
 ## Making your own game from it
 

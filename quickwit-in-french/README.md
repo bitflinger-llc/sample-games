@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Quickwit with every question, answer and word on screen in French.
+Quickwit all in French, with three shows of its own: un ou une, a lightning dictation, and a tour of France.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Quickwit in French* |
 | Built on | [Quickwit](../quickwit) |
-| What it adds | the whole game in French, from two rules |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | the whole game in French, with over 100 questions of its own on the French language and on France |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Replace every word of a game](https://docs.godot.bitflinger.net/guide/ways-to-extend/replace-every-word.html) |
 
@@ -27,26 +27,32 @@ Rules Quickwit sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `questions` | Array | Each question as `[what is asked, the right answer, wrong, wrong, wrong]`. The answers are shuffled when shown. |
-| `strings` | Dictionary | Every other word the game shows: `question`, `points`, `streak`, `result` and `again`. Each keeps its `%d` marks, which the game fills with numbers. |
-| `round.questions` | int, 1 to 50 | Questions in a round, drawn at random. |
-| `answer.seconds` | float, 2 to 60 | Seconds to answer each. |
+| `questions` | Array | The short quiz. Each question as `[what is asked, the right answer, wrong, wrong, wrong]`, and if you like the reason as a sixth. The answers are shuffled when shown. A game that sets this plays its own quiz without the English tour, unless it sets `tour` too. |
+| `strings` | Dictionary | Every other word the game shows. `question`, `points`, `streak`, `result` and `again` are enough for a quiz, and keep their `%d` marks, which the game fills with numbers. The rest are listed in `words.gd`; a button whose word is missing shows a sign instead. |
+| `tour` | Dictionary | The questions of the tour by kind, and its `shows`, laid out as in `tour.gd` and `shows.gd`. |
+| `round.questions` | int, 1 to 50 | Questions in the quick quiz, drawn at random. |
+| `answer.seconds` | float, 2 to 60 | Seconds to answer each question of the quick quiz. |
 | `colours` | Dictionary | Hex colours for `back`, `card`, `ink`, `right`, `wrong` and `clock`. |
 
 Events Quickwit sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The first question is up. | `quiz` (Control) |
+| `world.ready` | The quiz is built and its title is up. | `quiz` (Control) |
 | `question.answered` | An answer was given, or the clock ran out. | `right` (bool), `streak` (int), `points` (int) |
-| `round.ended` | The last question was answered. | `points` (int), `right` (int) |
+| `round.ended` | The last question of a quiz or a show was answered. | `points` (int), `right` (int) |
+| `question.asked` | A question came up. | `id` (String), `kind` (String), `subject` (String) |
+| `show.ended` | A show of the tour was played to the end. | `show` (String), `score` (int), `goal` (int), `passed` (bool), `stars` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Quickwit in French: every word Quickwit shows lives in two rules, `questions` and `strings`, so translating the game means setting those two rules and nothing else. |
+| [`layer.gd`](layer.gd) | Quickwit in French: every word Quickwit shows lives in three rules, so translating the game means setting those three and nothing else. |
+| [`shows.gd`](shows.gd) | The French tour: Quickwit's shows, with three of its own among them (un ou une, la dictée éclair, le tour de France) and a final that uses them. |
+| [`tour.gd`](tour.gd) | The Quickwit Tour in French, laid out like Quickwit's own tour.gd: an id first, the right answer before the wrong ones, a reason last. |
+| [`words.gd`](words.gd) | Every word Quickwit shows, in French: the same keys as Quickwit's own words.gd, and the names and rules of the three shows only this game has. |
 
 ## Making your own game from it
 

@@ -1,16 +1,20 @@
 {
   "name": "Gap Glider",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "rating": "all",
-  "summary": "One button. Tap to climb, let go to sink, thread the gaps for as long as you can.",
-  "added": "flying on one button, endless gates, a dusk skyline",
+  "summary": "One button on Paper Run: ten short flights through gaps, moving gates, wind, a canyon and the dark, then endless, with a practice mode.",
+  "added": "ten flights with landings, moving gates, wind, a canyon, gates that open and close, a night flight, endless with a best, practice mode",
   "genre": "arcade",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "5-15",
   "difficulty": "tough",
-  "controls": "Tap anywhere to climb and let go to sink. Thread the gaps.",
-  "cover": {"sky": "#2B2D5C", "ground": "#F27C5A", "accent": "#FFE9A8"},
+  "controls": "Tap, click or press Space to climb; let go to sink. Thread the gaps and land on the strip.",
+  "cover": {
+    "sky": "#2B2D5C",
+    "ground": "#F27C5A",
+    "accent": "#FFE9A8"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/gap-glider",
   "parent": "paper-run",
@@ -18,10 +22,38 @@
   "seal": [],
   "offers": {
     "rules": {
-      "glider.pace": {"type": "float", "range": [50, 1000], "about": "How fast the plane flies forward, in pixels a second."},
-      "glider.flap": {"type": "float", "range": [50, 2000], "about": "How fast a tap lifts the plane."},
-      "glider.gap": {"type": "float", "range": [60, 600], "about": "How tall the gap in each gate is, in pixels."},
-      "glider.spacing": {"type": "float", "range": [120, 2000], "about": "How far apart the gates are, in pixels."}
+      "glider.pace": {
+        "type": "float",
+        "range": [
+          50,
+          1000
+        ],
+        "about": "How fast the plane flies forward, in pixels a second."
+      },
+      "glider.flap": {
+        "type": "float",
+        "range": [
+          50,
+          2000
+        ],
+        "about": "How fast a tap lifts the plane."
+      },
+      "glider.gap": {
+        "type": "float",
+        "range": [
+          60,
+          600
+        ],
+        "about": "How tall the gap in each gate is, in pixels."
+      },
+      "glider.spacing": {
+        "type": "float",
+        "range": [
+          120,
+          2000
+        ],
+        "about": "How far apart the gates are, in pixels."
+      }
     },
     "zones": {
       "course": "Replaced: endless gates."
@@ -31,7 +63,20 @@
       "backdrop": "Replaced: the dusk skyline."
     },
     "events": {
-      "collected": {"about": "The plane went through a gate.", "payload": {"item": "String"}}
+      "collected": {
+        "about": "The plane went through a gate.",
+        "payload": {
+          "item": "String"
+        }
+      },
+      "flight.over": {
+        "about": "A flight or an endless run ended.",
+        "payload": {
+          "landed": "bool",
+          "gates": "int"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

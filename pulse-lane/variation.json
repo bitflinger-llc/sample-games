@@ -1,35 +1,113 @@
 {
   "name": "Pulse Lane",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A rhythm runner: the track is the song. Hop the blocks on the beat and stay low under the bars.",
-  "added": "a song made in code, a track laid out by its beats, one-tap hops",
+  "summary": "A rhythm runner: hop the blocks and duck the bars on the beat, through three lanes of charts made in code.",
+  "added": "charts in three lanes, music made from each chart, timing judged to the millisecond, practice loops, medals",
   "genre": "rhythm",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "5-15",
   "difficulty": "moderate",
-  "controls": "Tap, or press any key, on the beat to hop the blocks.",
-  "cover": {"sky": "#120B2E", "ground": "#2B1B6B", "accent": "#FF4FD8"},
+  "controls": "Hop: tap Hop, Space or Up as a block reaches the line. Duck: tap Duck, Down or S for a bar. Esc pauses.",
+  "cover": {
+    "sky": "#120B2E",
+    "ground": "#2B1B6B",
+    "accent": "#FF4FD8"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/pulse-lane",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "song.bpm": {"type": "float", "range": [60, 200], "about": "Beats a minute."},
-      "song.track": {"type": "Array", "about": "One entry a beat: 0 is open track, 1 is a block to hop, 2 is a bar to stay under."},
-      "song.notes": {"type": "Array", "about": "The tune, one note a beat as a MIDI number, 0 for a rest. It repeats under the track."},
-      "song.volume": {"type": "float", "range": [0, 1], "about": "How loud the song is. 0 is silent."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `lane`, `runner`, `block` and `bar`."}
+      "title": {
+        "type": "String",
+        "about": "The name on the chart list."
+      },
+      "charts": {
+        "type": "Array",
+        "about": "The charts, in order. Each: `id`, `name`, `lane`, `bpm`, `about`, and `steps`: a letter a half beat, `h` a block, `d` a bar, `.` nothing (spaces are ignored). See charts.gd."
+      },
+      "lanes": {
+        "type": "Array",
+        "about": "The lanes charts belong to: `id`, `name`, a hex `colour`, the music's `root` (a MIDI note) and `scale` (semitones)."
+      },
+      "charts.open": {
+        "type": "bool",
+        "about": "Every chart can be played at once, without a medal on the one before."
+      },
+      "song.bpm": {
+        "type": "float",
+        "range": [
+          60,
+          200
+        ],
+        "about": "Beats a minute of the Classic chart."
+      },
+      "song.track": {
+        "type": "Array",
+        "about": "The Classic chart, one entry a beat: 0 is open track, 1 a block to hop, 2 a bar to duck."
+      },
+      "song.notes": {
+        "type": "Array",
+        "about": "The Classic chart's tune, one note a beat as a MIDI number, 0 for a rest. It repeats."
+      },
+      "song.volume": {
+        "type": "float",
+        "range": [
+          0,
+          1
+        ],
+        "about": "How loud the music is, 0 to 1. Players can also switch sound off in Settings."
+      }
     },
     "events": {
-      "world.ready": {"about": "The lane is on screen, waiting for the first tap.", "payload": {"lane": "Control"}},
-      "beat": {"about": "A beat of the song arrived.", "payload": {"index": "int"}},
-      "obstacle.passed": {"about": "The runner met an obstacle.", "payload": {"index": "int", "clean": "bool", "streak": "int"}},
-      "song.done": {"about": "The track ended.", "payload": {"clean": "int", "of": "int", "best_streak": "int"}}
+      "world.ready": {
+        "about": "The lane is on screen and the chart list is up.",
+        "payload": {
+          "lane": "Control"
+        }
+      },
+      "song.started": {
+        "about": "A chart starts its count-in.",
+        "payload": {
+          "chart": "String",
+          "practice": "bool"
+        }
+      },
+      "beat": {
+        "about": "A beat of the chart arrived (from 0, after the count-in).",
+        "payload": {
+          "index": "int"
+        }
+      },
+      "obstacle.passed": {
+        "about": "A note was judged: `judgement` is perfect, good, early, late or miss; `clean` is perfect or good.",
+        "payload": {
+          "index": "int",
+          "clean": "bool",
+          "streak": "int",
+          "judgement": "String",
+          "offset_ms": "int"
+        }
+      },
+      "song.done": {
+        "about": "The chart ended (not in practice).",
+        "payload": {
+          "clean": "int",
+          "of": "int",
+          "best_streak": "int",
+          "accuracy": "float",
+          "medal": "String",
+          "chart": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A small metroidvania on Inkspire: one connected cave where each relic you find opens a way you could not go before.
+A small cave to explore on Inkspire: find three relics, each a new move that opens another way, then light the beacon.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Deepmark* |
 | Built on | [Inkspire](../inkspire) |
-| What it adds | a cave to explore in any order, two relics that grant the dash and the climb, a beacon to light |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | one connected cave, relics for the dash, the wall climb and a second jump, a lever shortcut, a map |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 
 ## What you can change when you extend it
@@ -26,7 +26,7 @@ Events Deepmark sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `relic.found` | A relic was picked up and its power switched on. | `power` (String) |
+| `relic.found` | The hero picked up a relic. | `power` (String) |
 | `beacon.lit` | The beacon was reached. The cave is finished. |  |
 
 Slots:
@@ -39,8 +39,10 @@ Items:
 
 | Name | What it is |
 |---|---|
-| `relic` | A relic that grants a power when touched. Set `power` on it to `dash` or `climb` before adding it. It sends `relic.found`. |
+| `relic` | A relic. Its word (`dash`, `climb` or `lift`) is the move it gives. |
 | `beacon` | The goal. It lights when touched and sends `beacon.lit`. |
+| `lever` | A lever: stand by it and press down to open the doors with the same word. |
+| `door` | A door that a lever with the same word opens. |
 
 From [Inkspire](../inkspire):
 
@@ -59,7 +61,6 @@ Events Inkspire sends:
 | Event | When | What it carries |
 |---|---|---|
 | `hero.dashed` | The hero dashed. | `hero` (CharacterBody2D) |
-| `banner.reached` | The hero touched a banner, which is now where it returns to. | `at` (Vector2) |
 
 Slots:
 
@@ -71,7 +72,7 @@ Items:
 
 | Name | What it is |
 |---|---|
-| `banner` | A banner that becomes the place the hero returns to. It sends `banner.reached`. |
+| `banner` | The same as `checkpoint`: a flag that saves your place. |
 
 Scripts a game built on it can load:
 
@@ -93,6 +94,22 @@ Rules Paper Run sets:
 | `world.fall_limit` | float | How far down the hero can fall before it is put back, in pixels. |
 | `camera.follow` | bool | True: the camera follows the hero. False: it stays at `camera.centre`. |
 | `camera.centre` | Vector2 | Where the camera looks when it doesn't follow the hero. |
+| `hero.coyote` | float, 0 to 0.3 | How long after running off an edge a jump still works, in seconds. |
+| `hero.jump_buffer` | float, 0 to 0.3 | How early a jump pressed before landing still counts, in seconds. |
+| `hero.short_hop` | float, 0 to 1 | How much of the rise is kept when jump is let go early: lower means shorter hops. |
+| `camera.width` | float | How much of the world the camera shows across, at least, in pixels. |
+| `camera.height` | float | How much of the world the camera shows up and down, at least, in pixels. |
+| `camera.y` | float | Keeps the camera at this height instead of following the hero up and down. |
+| `courses` | Array | The courses, each {id, name, rows, goal?, hint?, done?}: rows of text, one character a 50 px tile. See course.gd for the letters. |
+| `course.legend` | Dictionary | Extra letters for course rows, each naming an item: {"r": "relic:dash"} builds a `relic` item with `dash`. |
+| `course.colours` | Dictionary | The paper colours of a course: {ground, top, edge}. |
+| `courses.open` | bool | True: every course is open from the start, not one after another. |
+| `menu` | String | "courses" shows the course list, "single" plays one course, "none" leaves the screens to a game built on this one. |
+| `title` | String | The game's name on its screens. |
+| `ready.extra` | String | A line added to the ready card, such as how to use a new move. |
+| `walker.bounce` | float | How fast the hero bounces up off a walker it stomps, in pixels a second. |
+| `spring.jump` | float, 0 to 2400 | How fast the hero leaves a spring when it jumps from one, in pixels a second. |
+| `pad.always` | bool | Shows the touch buttons on every screen, not only on phones and tablets. |
 
 Events Paper Run sends:
 
@@ -102,12 +119,21 @@ Events Paper Run sends:
 | `world.ready` | The course is built. | `world` (Node2D), `hero` (CharacterBody2D), `pad` (CanvasLayer), `camera` (Camera2D) |
 | `hero.physics` | Every physics step, before the hero moves. | `hero` (CharacterBody2D), `delta` (float), `jump_pressed` (bool), `jump_held` (bool) |
 | `hero.jumped` | The hero jumped. | `hero` (CharacterBody2D) |
+| `hero.sprung` | The hero jumped from a spring. | `hero` (CharacterBody2D) |
 | `hero.hurt` | The hero touched something that hurts. | `hero` (CharacterBody2D) |
 | `collected` | Something was picked up. | `item` (String) |
 | `stomped` | The hero landed on a walker. |  |
-| `course.done` | The hero reached the flag. |  |
+| `course.done` | The hero reached the flag. | `course` (String), `seconds` (float), `stars` (int), `falls` (int) |
 | `score.reset` | Send this to set the star count back to 0. |  |
 | `hud.message` | Send this to show a line of text. | `text` (String) |
+| `checkpoint.reached` | The hero reached a checkpoint. | `at` (Vector2), `index` (int) |
+| `game.ready` | The screens are built, before the first card. | `game` (Node), `hud` (Control), `pad` (CanvasLayer) |
+| `game.paused` | The game paused: the pause card is up. |  |
+| `game.resumed` | The game carries on after a pause. |  |
+| `game.restart` | The player chose to start again. A game with `menu` "none" resets itself. |  |
+| `ui.open` | Send this to show a card of your own and pause. | `kind` (String), `title` (String), `body` (String), `choices` (Array of {id, text, enabled?}) |
+| `ui.chose` | The player picked a choice on a card a game built on this one opened. | `id` (String) |
+| `hud.status` | Send this to set the top bar. | `title` (String), `goal` (String), `stars` (String) |
 
 Slots:
 
@@ -123,13 +149,18 @@ Items:
 | `star` | A star to collect. It sends `collected` with `{"item": "star"}`. |
 | `spike` | A spike that hurts the hero and sends it back. |
 | `walker` | An enemy that walks back and forth. Land on it to stomp it. |
+| `flag` | The end of the course. Touching it finishes the course. |
+| `checkpoint` | A flag partway along. The hero comes back here when it falls, and the game saves here. |
+| `sign` | A sign that shows its words when the hero passes. In course rows, signs are the letters a to h. |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`cave.gd`](cave.gd) | The cave: one course, two levels, four rooms across. |
 | [`layer.gd`](layer.gd) | Deepmark: a metroidvania three layers deep (Paper Run, Inkspire, this). |
+| [`map.gd`](map.gd) | Deepmark's map and the relic strip, drawn in dp over the cave. |
 | [`relic.gd`](relic.gd) | A relic that grants a power. |
 
 ## Making your own game from it

@@ -1,15 +1,16 @@
 {
   "name": "Boxborough",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A tiny town to grow: homes need farms, shops need people, parks keep everyone cheerful.",
-  "added": "a tilted board, four kinds of building, an economy that ticks, townsfolk",
+  "summary": "A tiny town to grow, over six chapters: homes need farms, shops need people, and what stands beside what matters.",
+  "added": "a tilted board, fourteen kinds of building that help or hinder their neighbours, six chapters, wishes from townsfolk, a free town",
   "genre": "simulation",
   "perspective": "isometric",
   "players": "1",
   "session": "15-30",
+  "saving": "checkpoints",
   "difficulty": "gentle",
-  "controls": "Pick a building at the bottom, then tap the ground to place it.",
+  "controls": "Pick a building, then tap the ground. Drag to preview. Keys: 1-9, G grow, C clear, Z undo, X zoom, Esc menu.",
   "cover": {"sky": "#E6E0D2", "ground": "#C9C2AE", "accent": "#C8553D"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/boxborough",
@@ -22,14 +23,29 @@
       "board.tiles": {"type": "int", "about": "Tiles along each side of the board. Sealed."},
       "town.coins": {"type": "float", "about": "Coins the town starts with."},
       "town.seed": {"type": "Array", "about": "What is already built when the game starts, each as `[id, x, y]`."},
-      "build.*": {"type": "Dictionary", "about": "One rule for each kind of building, such as `build.home`: its `label`, `cost`, and what it gives: `homes`, `food`, `jobs` or `joy`. Add `build.<id>` and an item named `<id>` to add a kind of building."}
+      "town.wage": {"type": "float", "about": "Coins a second from each person in work, before the mood counts."},
+      "town.tax": {"type": "float", "about": "Coins a second from each person."},
+      "town.food_price": {"type": "float", "about": "Coins a second for each spare food a market sells."},
+      "town.care": {"type": "float", "about": "Coins a second it costs to look after each building past the first `town.care_after`."},
+      "town.care_after": {"type": "int", "about": "How many buildings look after themselves."},
+      "town.rise": {"type": "float", "about": "How much dearer each building of a kind makes the next, as a share of its cost."},
+      "town.rise_after": {"type": "int", "about": "How many of a kind can stand before the next one costs more."},
+      "town.refund": {"type": "float", "range": [0, 1], "about": "The share of a building's cost that clearing it gives back."},
+      "town.felling": {"type": "int", "about": "Coins it costs to clear a tile of trees."},
+      "town.help": {"type": "float", "about": "A town earning under one coin a second is given one a second until it has this many."},
+      "chapters": {"type": "Array", "about": "The chapters, in order, each a Dictionary: `id`, `name`, `about`, `hour`, `coins`, `people`, `land`, `seed`, `season`, `steps`, `requests` and `gold`. Empty for a game that is only the free town."},
+      "build.*": {"type": "Dictionary", "about": "One rule for each kind of building, such as `build.home`: its `label`, `cost`, and what it gives: `homes`, `food`, `jobs`, `joy`, `coins` or `sells`. `beside` changes those for each neighbour of a kind, `needs` names something it must touch, `grows` says what it can become, and `chapter` holds it back until then. Add `build.<id>` and an item named `<id>` to add a kind of building."}
     },
     "items": {
-      "*": "Every item is a kind of building: a function that returns a Node3D one tile wide, standing at its origin. Boxborough has `home`, `farm`, `shop` and `park`."
+      "*": "Every item is a kind of building: a function that returns a Node3D one tile wide, standing at its origin. Boxborough has `home`, `farm`, `shop`, `park`, `storehouse`, `workshop`, `market`, `fountain`, `bandstand`, `fishery`, `lantern`, `rowhouse`, `glasshouse` and `emporium`."
     },
     "events": {
       "world.ready": {"about": "The board is on screen.", "payload": {"world": "Node3D"}},
-      "town.built": {"about": "Something was built.", "payload": {"id": "String", "tile": "Vector2i"}}
+      "town.built": {"about": "Something was built.", "payload": {"id": "String", "tile": "Vector2i"}},
+      "town.cleared": {"about": "A building, or a tile of trees, was cleared.", "payload": {"id": "String", "tile": "Vector2i"}},
+      "town.grown": {"about": "A building grew into a bigger one. `id` is what it is now.", "payload": {"id": "String", "tile": "Vector2i"}},
+      "chapter.began": {"about": "A chapter, or the free town, is on screen. `again` is true when it was brought back as the player left it.", "payload": {"id": "String", "again": "bool"}},
+      "chapter.ended": {"about": "A chapter's last task was done.", "payload": {"id": "String", "people": "int"}}
     }
   }
 }

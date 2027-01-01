@@ -1,15 +1,16 @@
 {
   "name": "Quickwit",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A quiz: eight questions against the clock, and a streak that makes each right answer worth more.",
-  "added": "questions with four answers, a clock on each, points for speed, a streak that multiplies",
+  "summary": "A quiz with a tour of fifteen shows, each played another way: pictures, clues, odd ones out, sums in your head, and a grand final.",
+  "added": "312 questions with reasons in ten subjects, fifteen kinds of show, helpers, stars, a second look at what you missed, saving, and the quick quiz",
   "genre": "word",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
-  "difficulty": "gentle",
-  "controls": "Tap the answer you think is right before the bar runs out.",
+  "session": "15-30",
+  "difficulty": "moderate",
+  "controls": "Tap an answer, or press 1 to 5. Arrows and Enter move and choose, H, S and M are the helpers, and Esc pauses.",
+  "saving": "checkpoints",
   "cover": {"sky": "#3A0CA3", "ground": "#4361EE", "accent": "#F72585"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/quickwit",
@@ -19,16 +20,19 @@
   "seal": [],
   "offers": {
     "rules": {
-      "questions": {"type": "Array", "about": "Each question as `[what is asked, the right answer, wrong, wrong, wrong]`. The answers are shuffled when shown."},
-      "strings": {"type": "Dictionary", "about": "Every other word the game shows: `question`, `points`, `streak`, `result` and `again`. Each keeps its `%d` marks, which the game fills with numbers."},
-      "round.questions": {"type": "int", "range": [1, 50], "about": "Questions in a round, drawn at random."},
-      "answer.seconds": {"type": "float", "range": [2, 60], "about": "Seconds to answer each."},
+      "questions": {"type": "Array", "about": "The short quiz. Each question as `[what is asked, the right answer, wrong, wrong, wrong]`, and if you like the reason as a sixth. The answers are shuffled when shown. A game that sets this plays its own quiz without the English tour, unless it sets `tour` too."},
+      "strings": {"type": "Dictionary", "about": "Every other word the game shows. `question`, `points`, `streak`, `result` and `again` are enough for a quiz, and keep their `%d` marks, which the game fills with numbers. The rest are listed in `words.gd`; a button whose word is missing shows a sign instead."},
+      "tour": {"type": "Dictionary", "about": "The questions of the tour by kind, and its `shows`, laid out as in `tour.gd` and `shows.gd`."},
+      "round.questions": {"type": "int", "range": [1, 50], "about": "Questions in the quick quiz, drawn at random."},
+      "answer.seconds": {"type": "float", "range": [2, 60], "about": "Seconds to answer each question of the quick quiz."},
       "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `card`, `ink`, `right`, `wrong` and `clock`."}
     },
     "events": {
-      "world.ready": {"about": "The first question is up.", "payload": {"quiz": "Control"}},
+      "world.ready": {"about": "The quiz is built and its title is up.", "payload": {"quiz": "Control"}},
       "question.answered": {"about": "An answer was given, or the clock ran out.", "payload": {"right": "bool", "streak": "int", "points": "int"}},
-      "round.ended": {"about": "The last question was answered.", "payload": {"points": "int", "right": "int"}}
+      "round.ended": {"about": "The last question of a quiz or a show was answered.", "payload": {"points": "int", "right": "int"}},
+      "question.asked": {"about": "A question came up.", "payload": {"id": "String", "kind": "String", "subject": "String"}},
+      "show.ended": {"about": "A show of the tour was played to the end.", "payload": {"show": "String", "score": "int", "goal": "int", "passed": "bool", "stars": "int"}}
     }
   }
 }

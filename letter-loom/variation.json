@@ -1,15 +1,16 @@
 {
   "name": "Letter Loom",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A word game: spell as many words as you can from seven letters before the clock runs out.",
-  "added": "seven letters, a clock, a list of words to find",
+  "summary": "A word game: spell words from seven letters and weave each one into a cloth, over 32 racks of hunts, clues, chains and ladders.",
+  "added": "a journey of 32 racks in six chapters, a daily rack, a gallery of cloths, hints, saving, and a full word list; the 90-second round is still here",
   "genre": "word",
   "perspective": "board",
   "players": "1",
   "session": "5-15",
   "difficulty": "gentle",
-  "controls": "Tap letters to spell a word, then tap Enter to try it. Mix shuffles the tiles.",
+  "saving": "checkpoints",
+  "controls": "Tap or type letters to spell a word, then Enter. Mix moves the tiles, Take back undoes, Hint helps.",
   "cover": {"sky": "#17202A", "ground": "#F2E9D8", "accent": "#E9A23B"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/letter-loom",
@@ -19,16 +20,19 @@
   "seal": [],
   "offers": {
     "rules": {
-      "puzzles": {"type": "Array", "about": "The rounds, each as {letters, words}: the letters on the tiles and every word that counts, in lower case."},
-      "round.seconds": {"type": "float", "range": [10, 600], "about": "How long a round lasts."},
-      "word.shortest": {"type": "int", "range": [2, 7], "about": "The fewest letters a word may have."},
+      "puzzles": {"type": "Array", "about": "Your own racks, each as {letters, words}: up to seven letters and the words that count, in lower case. `bonus` may list more words that score but that no goal asks for. They take the journey's place, as a word hunt each, and the quick round's. Left alone, it holds the quick round's three classic racks."},
+      "round.seconds": {"type": "float", "range": [10, 600], "about": "How long a quick round lasts. Nothing else has a clock."},
+      "word.shortest": {"type": "int", "range": [2, 7], "about": "The fewest letters a word may have. More than 3 turns the journey into plain word hunts, since its goals need 3-letter words."},
+      "hints.wait": {"type": "float", "range": [5, 600], "about": "Seconds without a find before a free hint is ready."},
       "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `tile`, `accent` and `found`."}
     },
     "events": {
-      "world.ready": {"about": "The first round is on screen.", "payload": {"loom": "Control"}},
-      "word.found": {"about": "A word on the list was spelled for the first time.", "payload": {"word": "String", "score": "int"}},
-      "word.refused": {"about": "A word was not on the list, too short, or already found.", "payload": {"word": "String"}},
-      "round.over": {"about": "The clock ran out or every word was found.", "payload": {"found": "int", "of": "int", "score": "int"}}
+      "world.ready": {"about": "The title is on screen.", "payload": {"loom": "Control"}},
+      "word.found": {"about": "A word was spelled for the first time in this round, everyday or bonus.", "payload": {"word": "String", "score": "int"}},
+      "word.refused": {"about": "A word was not in the list, too short, already found, or didn't fit the chain.", "payload": {"word": "String"}},
+      "round.over": {"about": "A quick round ended, or a rack was finished.", "payload": {"found": "int", "of": "int", "score": "int"}},
+      "rack.done": {"about": "A journey or daily rack was finished. `rack` is its id: its letters in lower case, or daily.", "payload": {"rack": "String", "stars": "int", "score": "int"}},
+      "hint.used": {"about": "A hint gave a letter away. `left` is how many are on the spool.", "payload": {"left": "int"}}
     }
   }
 }

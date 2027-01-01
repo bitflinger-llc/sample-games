@@ -1,20 +1,25 @@
 {
   "name": "Thornkeep Spikes",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "The keep with spike pits that cost a heart and bogs that slow you down.",
-  "added": "spike pits, bogs",
+  "summary": "Thornkeep plus The Spike Road: six keeps of spike pits, timed spikes and bog, each with a quick way and a safe one.",
+  "added": "spike pits, spikes that rise and fall, bogs, The Spike Road",
   "genre": "adventure",
   "perspective": "top-down",
   "players": "1",
-  "session": "5-15",
+  "session": "30-60",
   "difficulty": "tough",
-  "controls": "Drag on the left to walk and tap the right to swing. WASD and space work too.",
-  "cover": {"sky": "#1B2A1F", "ground": "#3D5A40", "accent": "#E9C46A"},
+  "controls": "Drag on the left to walk, tap the right to swing. WASD or arrows and Space work too. Esc pauses.",
+  "cover": {
+    "sky": "#1B2A1F",
+    "ground": "#3D5A40",
+    "accent": "#E9C46A"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/thornkeep-spikes",
   "parent": "thornkeep",
   "entry": "layer.gd",
   "seal": [],
-  "offers": {}
+  "offers": {},
+  "saving": "checkpoints"
 }

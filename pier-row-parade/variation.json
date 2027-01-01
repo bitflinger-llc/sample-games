@@ -1,16 +1,20 @@
 {
   "name": "Pier Row Parade",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Pier Row with a brass band parade every third day that brings a crowd to your stalls.",
-  "added": "a parade",
+  "summary": "Pier Row with brass band parades: each brings a crowd, and you choose where the band stops to play.",
+  "added": "a parade every third day of the Quick Week, and a Grand Parade week",
   "genre": "simulation",
   "perspective": "side-on",
   "players": "1",
   "session": "5-15",
   "difficulty": "gentle",
-  "controls": "Tap a stall in the tray, then an empty plot to build it. Tap a built stall to improve it. Tap Open to start the day.",
-  "cover": {"sky": "#8ECAE6", "ground": "#219EBC", "accent": "#FFB703"},
+  "controls": "As Pier Row. On a band day, tap a plot, then Band stops here, to choose where the band plays.",
+  "cover": {
+    "sky": "#8ECAE6",
+    "ground": "#219EBC",
+    "accent": "#FFB703"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/pier-row-parade",
   "parent": "pier-row",
@@ -18,10 +22,43 @@
   "seal": [],
   "offers": {
     "rules": {
-      "parade.every": {"type": "int", "range": [1, 30], "about": "A parade comes every this many days."},
-      "parade.crowd": {"type": "int", "range": [0, 200], "about": "How many visitors it brings."},
-      "parade.at": {"type": "float", "range": [0, 60], "about": "When it arrives, in seconds after the pier opens."},
-      "parade.words": {"type": "String", "about": "The line shown when the crowd arrives."}
+      "parade.every": {
+        "type": "int",
+        "range": [
+          1,
+          30
+        ],
+        "about": "In the Quick Week, a parade comes every this many days."
+      },
+      "parade.crowd": {
+        "type": "int",
+        "range": [
+          0,
+          200
+        ],
+        "about": "How many visitors a parade brings."
+      },
+      "parade.at": {
+        "type": "float",
+        "range": [
+          0,
+          60
+        ],
+        "about": "When it arrives, in seconds after the pier opens (the day's own seconds, at any speed)."
+      },
+      "parade.stop_boost": {
+        "type": "float",
+        "range": [
+          0,
+          0.5
+        ],
+        "about": "How much likelier the parade's crowd is to buy by the band's stop."
+      },
+      "parade.words": {
+        "type": "String",
+        "about": "The line shown when the crowd arrives."
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

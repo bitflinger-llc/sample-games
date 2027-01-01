@@ -14,3 +14,5 @@ func _ready() -> void:
 	Variations.set_rule("fish", fish)
 	# The outing is longer by the same fifth.
 	Variations.set_rule("outing.seconds", Variations.rule("outing.seconds") * 1.2)
+	# The four giants, and the story of finding them, are in giants.gd.
+	preload("giants.gd").new().join()

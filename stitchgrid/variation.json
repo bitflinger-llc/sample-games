@@ -1,32 +1,80 @@
 {
   "name": "Stitchgrid",
-  "version": "1.1.0",
+  "version": "2.0.1",
   "rating": "all",
-  "summary": "A logic puzzle: the numbers on each row and column say which squares to stitch, and a picture comes out.",
-  "added": "grids with number clues, squares to stitch or cross out, pictures that grow from five squares to ten",
+  "summary": "A logic puzzle: the numbers on each row and column say which squares to stitch, and a named picture comes out.",
+  "added": "a lesson, 28 pictures in four collections from 5×5 to 12×12, each solvable without guessing, hints that point the way, zoom, undo, a gallery, saves",
   "genre": "puzzle",
   "perspective": "board",
   "players": "1",
-  "session": "5-15",
+  "session": "45-75",
   "difficulty": "moderate",
-  "controls": "Tap a square to stitch it. The button at the bottom left switches to crossing out squares you know are empty.",
-  "cover": {"sky": "#F4F1DE", "ground": "#3D405B", "accent": "#E07A5F"},
+  "controls": "Tap or drag to stitch; Cross and Clear modes, Undo, Zoom. Keys: arrows, Space, X, Z undo, H hint, F1 help.",
+  "cover": {
+    "sky": "#F4F1DE",
+    "ground": "#3D405B",
+    "accent": "#E07A5F"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/stitchgrid",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "pictures": {"type": "Array", "about": "Each picture as rows of text, `#` for a stitched square. They are played in order. The clues are worked out from the rows."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `cloth`, `stitch`, `cross`, `ink` and `done`."}
+      "pictures": {
+        "type": "Array",
+        "about": "Each picture as `{\"name\", \"collection\", \"rows\"}` (or just its rows of text), `#` for a stitched square. The clues are worked out from the rows. A picture line logic can't finish alone is played as freeform."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `back`, `cloth`, `stitch`, `cross`, `ink` and `done`."
+      },
+      "menu.first": {
+        "type": "String",
+        "about": "A collection to list first and name in the title, or \"\"."
+      }
     },
     "events": {
-      "world.ready": {"about": "The first grid is on screen.", "payload": {"grid": "Control"}},
-      "square.changed": {"about": "A square was stitched, crossed or cleared.", "payload": {"square": "Vector2i", "state": "int"}},
-      "picture.refused": {"about": "A picture was left out because something in it was wrong. It is also shown on screen.", "payload": {"picture": "int", "problem": "String"}},
-      "picture.solved": {"about": "Every row and column matches its clue.", "payload": {"picture": "int", "seconds": "float"}}
+      "world.ready": {
+        "about": "The first grid is on screen.",
+        "payload": {
+          "grid": "Control"
+        }
+      },
+      "square.changed": {
+        "about": "A square was stitched, crossed or cleared.",
+        "payload": {
+          "square": "Vector2i",
+          "state": "int"
+        }
+      },
+      "picture.refused": {
+        "about": "A picture was left out because something in it was wrong. It is also shown on screen.",
+        "payload": {
+          "picture": "int",
+          "problem": "String"
+        }
+      },
+      "picture.solved": {
+        "about": "Every row and column matches its clue.",
+        "payload": {
+          "picture": "int",
+          "seconds": "float",
+          "name": "String",
+          "collection": "String"
+        }
+      },
+      "collection.finished": {
+        "about": "Every picture in a collection is stitched.",
+        "payload": {
+          "collection": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

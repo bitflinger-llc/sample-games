@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Tumbledown with two more levels of long ramps after the first three.
+Tumbledown plus a Ramps campaign: ten puzzles about choosing the path, with flip ramps, bridges and bumpers.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Tumbledown Ramps* |
 | Built on | [Tumbledown](../tumbledown) |
-| What it adds | two levels |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | a Ramps campaign of 10 path-choice puzzles; the Tumbledown puzzles stay in the list |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Stack children that each add](https://docs.godot.bitflinger.net/guide/ways-to-extend/stack-children.html) |
 | Games built on it | [Tumbledown Towers](../tumbledown-towers) |
@@ -28,26 +28,31 @@ Rules Tumbledown sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `levels` | Array | Each level has `ball` and `cup` as `[x, y]` on a 1280 by 720 board, and `blocks` as `[x, y, wide, tall, turn, kind]`. Kind is `fixed`, `prop` (stays put until tapped away) or `loose` (falls and slides). |
-| `marble.bounce` | float, 0 to 0.9 | How springy the marble is. |
-| `marble.size` | float, 8 to 60 | The marble's radius. |
-| `colours` | Dictionary | Hex colours for `back`, `fixed`, `prop`, `loose`, `marble`, `cup` and `ink`. |
+| `campaigns` | Array | The campaigns to play. Each is `{id, name, about, levels}`; a level has `name`, `hint`, `par`, `balls`, `cups` and `parts` on a 1000 by 1000 board. See world.gd for the parts. |
+| `campaign.first` | String | The id of the campaign a new player starts in. |
+| `title` | String | The name on the title card. |
+| `marble.bounce` | float, 0 to 0.9 | How springy the marbles are. |
+| `marble.size` | float, 8 to 60 | The marbles' radius on the board. |
+| `colours` | Dictionary | Hex colours for `wall`, `prop`, `plank`, `marble` and `cup`. |
 
 Events Tumbledown sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The first level is set. | `board` (Node2D) |
-| `block.removed` | A block was tapped away. | `taps` (int) |
-| `marble.lost` | The marble fell off the board and the level was reset. |  |
-| `level.solved` | The marble settled in the cup. | `level` (int), `taps` (int) |
+| `world.ready` | The game is set up. | `game` (Node) |
+| `level.started` | A puzzle began. | `campaign` (String), `level` (int) |
+| `block.removed` | A pink part was tapped. | `taps` (int) |
+| `level.solved` | Every marble settled in a cup. | `campaign` (String), `level` (int), `taps` (int) |
+| `marble.lost` | A marble fell off the board; the game shows a card to try again. |  |
+| `card.shown` | A card came up over the board. | `kind` (String) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Tumbledown Ramps: two more levels after Tumbledown's three. |
+| [`layer.gd`](layer.gd) | Tumbledown Ramps: built on Tumbledown, it adds a campaign of its own to the end of the parent's `campaigns` and starts there. |
+| [`levels.gd`](levels.gd) | Ramps's puzzles. |
 
 ## Making your own game from it
 

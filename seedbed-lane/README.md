@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A farming sim in one sitting: plant, water and harvest through a short season.
+A cosy farming puzzle: eight gardens round the year, each with its own ground, weather, crops and neighbours to feed, or one quick season for a score.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Seedbed Lane* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Add to the parent's list without copying it](https://docs.godot.bitflinger.net/guide/ways-to-extend/add-to-a-list.html) |
 | Games built on it | [Seedbed Berries](../seedbed-berries) |
@@ -25,32 +25,43 @@ Rules Seedbed Lane sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `field.size` | Array | Plots across and down. |
-| `season.days` | int, 1 to 60 | Days in the season. The game ends after the last night. |
-| `day.energy` | int, 1 to 99 | Jobs you can do in a day. Planting, watering and picking cost one each. |
-| `purse.start` | int | Coins you begin with. |
-| `rain.chance` | float, 0 to 1 | Chance that a night's rain waters every plot for the next day. |
-| `seed` | int | The number the weather is made from. |
-| `crops` | Dictionary | Each crop by name: `cost` to plant, `days` of watered growth, what it `sells` for, and a hex `colour`. |
+| `field.size` | Array | Plots across and down, in the quick season. |
+| `season.days` | int, 1 to 60 | Days in the quick season. The market shuts at the end of the last one. |
+| `day.energy` | int, 1 to 99 | Jobs you can do in a day of the quick season. Planting, watering and picking cost one each. |
+| `purse.start` | int | Coins you begin the quick season with. |
+| `rain.chance` | float, 0 to 1 | Chance that a night's rain waters everything planted for the next day. |
+| `seed` | int | The number the first quick season's weather is made from. Each season after it adds one. |
+| `crops` | Dictionary | Each crop by name: `cost` to plant, `days` of watered growth, what it `sells` for, and a hex `colour`. `look` picks its drawing (`root`, `squash`, `tree`, `leaf`, `vine`, `flower`, `spike`, `berry`, `cane`, `bush`) and `many` is its plural. A crop added here also grows in every garden of the year. |
 | `colours` | Dictionary | Hex colours for `back`, `soil`, `wet`, `leaf`, `ink` and `button`. |
+| `year.gardens` | Array | The gardens of the year, in order: each has an `id`, `title`, `map`, `days`, `energy`, `coins`, `weather`, `seeds`, `tools`, `orders` and `goals`. See year.gd. Empty leaves only the quick season. |
+| `year.crops` | Dictionary | The crops the gardens grow, like `crops`, with habits: `again` and `bears`, `feeds`, `bees`, `dry`, `rain`, `swells`, `hardy`, `sweet`, `runs`, `fence` and `pool`. |
+| `year.tools` | Dictionary | The `name` of each tool and what it does, in words. What one costs is in a garden's `tools`. |
+| `year.words` | Dictionary | The words around the gardens: `title`, `year`, `year_say` and `done`. |
 
 Events Seedbed Lane sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The field is on screen. | `field` (Control) |
+| `world.ready` | The game is on screen. | `field` (Control) |
 | `crop.planted` | A seed went into a plot. | `crop` (String), `plot` (Vector2i) |
 | `crop.picked` | A ripe crop was sold. | `crop` (String), `coins` (int) |
 | `day.began` | A new morning. | `day` (int), `rained` (bool) |
-| `season.ended` | The last night passed. | `coins` (int) |
+| `season.ended` | The last day is over, in a quick season or a garden. | `coins` (int) |
+| `order.filled` | A neighbour has everything they asked for. | `who` (String) |
+| `garden.finished` | A garden of the year is over. | `garden` (String), `stars` (int), `coins` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`art.gd`](art.gd) | Draws what grows, in flat shapes. |
+| [`farm.gd`](farm.gd) | One garden, from the first morning to the last: the plots, the purse, the weather and the orders. |
 | [`field.gd`](field.gd) | The field, the seed tray and the day. |
-| [`layer.gd`](layer.gd) | Seedbed Lane: a farming root that fits in one sitting. |
+| [`game.gd`](game.gd) | Everything on the screen: the lane, the list of gardens, the field with its seeds and orders, and the cards over them. |
+| [`layer.gd`](layer.gd) | Seedbed Lane: a farming root. |
+| [`sounds.gd`](sounds.gd) | A few short sounds, made from numbers when the game starts. |
+| [`year.gd`](year.gd) | A Year on the Lane: eight gardens, two to a season, as data. |
 
 ## Making your own game from it
 

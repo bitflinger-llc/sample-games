@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Reedmere's lake, with every fish bigger, slower and worth twice the points.
+Four giants, one for each water. Find each one's lair, learn what it wants, and win a fight like no other.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Reedmere Giants* |
 | Built on | [Reedmere](../reedmere) |
-| What it adds | bigger fish, a longer outing |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | four giants with fights of their own, the outings that lead to them, two side orders, and every fish bigger, slower and worth twice the points |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Build on the parent's numbers](https://docs.godot.bitflinger.net/guide/ways-to-extend/build-on-the-parents-numbers.html) |
 
@@ -27,27 +27,39 @@ Rules Reedmere sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `outing.seconds` | float, 20 to 600 | How long the outing lasts. |
-| `fish` | Array | Each kind of fish: `name`, `colour`, `depth` as `[from, to]` in parts of the water from 0 to 1, `speed`, `length` in pixels, `points` and `count`. |
+| `outing.seconds` | float, 20 to 600 | How long the quick outing lasts. The season's outings say their own. |
+| `fish` | Array | Each kind of fish: `name`, `colour`, `depth` as `[from, to]` in parts of the water from 0 to 1, `speed`, `length` in pixels, `points` and `count`, which is how many swim in the quick outing. Optional: `cm` (centimetres to a pixel of length), `shape`, `taste` (how much it likes each bait, 0 to 1), `fight` (a name in `fights`), `nibbles`, `habit`, `about`. A kind of your own also swims in every season outing. |
 | `snags` | int, 0 to 20 | Old boots drifting about. One on the hook is worth nothing and reels in slowly. |
 | `line.speed` | float, 0.1 to 3 | Parts of the water the hook travels a second. |
 | `boat.speed` | float, 50 to 2000 | Pixels a second the boat rows. |
 | `colours` | Dictionary | Hex colours for `sky`, `water`, `deep`, `boat`, `line`, `ink` and `snag`. |
+| `campaign` | Dictionary | The season: `id` (its save part), `game`, `title`, `start`, `chapters`, `tackle_after`, `ending` and `outings`. An outing has `id`, `name`, `water`, `hours`, `seconds`, `stock`, `wants`, `order`, `tip`, and may have `twists`, `boots`, `baits`, `choice`, `flow`, `weed`, `dark`, `silhouettes`, `suggest`, `extra`, `clue`, `after` (words for the result), `plain` (no bait), `fights` (by fish), and `side` with `opens`. |
+| `waters` | Dictionary | Each water by name: `name`, `about`, `dress` (lilies, stones, reeds or cliffs) and the hex colours `water`, `deep`, `bed` and `far`. |
+| `baits` | Dictionary | Each bait: `name`, `about`, and optionally `depth` as `[from, to]` where it works, and `moving` when it has to move. |
+| `tackle` | Dictionary | Each piece of tackle: `name`, `about`, and what it changes: `notice`, `tension`, `reel` (times), `window` (seconds more), `nibbles` (more), `names`. |
+| `moves` | Dictionary | What a hooked fish may do: `warn`, `now`, `good` and `bad` in words, `tell` and `lasts` in seconds, `answer` (give or hold), `arrow`, and where the pull goes while holding (`reel`) and letting go (`give`): over 1, the line parts. |
+| `fights` | Dictionary | How a kind fights: `power`, `tires` (moves to answer before it comes in), `gap`, `moves` with weights, optional `phases`, or a `driver`: a script with `begin(sim, fight)` and `step(sim, fight, delta)` that runs the whole fight itself. |
+| `twists` | Dictionary | What makes one outing unlike another, by name: each a script that extends `res://layers/reedmere/twist.gd`. |
 
 Events Reedmere sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The boat is out. | `water` (Control) |
+| `world.ready` | The lake is there, behind the first screen. | `water` (Control) |
 | `fish.hooked` | Something took the hook. | `kind` (String) |
 | `fish.landed` | The hook came up with something on it. | `kind` (String), `points` (int), `total` (int) |
-| `outing.ended` | The light went. | `points` (int), `landed` (int) |
+| `fish.lost` | A hooked fish got away. | `kind` (String) |
+| `outing.ended` | The light went, or the order was filled. | `points` (int), `landed` (int) |
+| `order.ended` | A season outing was won or lost. | `outing` (String), `won` (bool), `extra` (bool) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`giant_fights.gd`](giant_fights.gd) | How each giant fights. |
+| [`giant_signs.gd`](giant_signs.gd) | What happens in the giants' outings besides the fights: wakes to follow, posts to keep off, junk to lift, ledges to light. |
+| [`giants.gd`](giants.gd) | The Four Giants: a campaign of its own for Reedmere's lake. |
 | [`layer.gd`](layer.gd) | Reedmere Giants: every fish is a fifth longer, a little slower and worth twice the points. |
 
 ## Making your own game from it

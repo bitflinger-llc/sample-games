@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Rinkside with a slapshot: tap with a second finger, or press space, to fire the puck at the goal.
+Rinkside with a slapshot: hold to wind up, aim, and let go. Six rivals and four drills of its own, and all of Rinkside's.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Rinkside Slapshot* |
 | Built on | [Rinkside](../rinkside) |
-| What it adds | a slapshot |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | a slapshot you wind up and aim, two cups of rivals who are hard to beat without it, four drills to learn it |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Add a control](https://docs.godot.bitflinger.net/guide/ways-to-extend/add-a-control.html) |
 
@@ -25,13 +25,14 @@ Rules Rinkside Slapshot sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `slapshot.speed` | float, 100 to 5000 | How fast a slapshot sends the puck, in rink units a second. The rink's `puck.fastest` still caps it. |
+| `slapshot.speed` | float, 100 to 5000 | How fast a slapshot at full power sends the puck, in rink units a second. A quick one is half that. The rink's `puck.fastest` still caps it. |
+| `slapshot.rest` | float, 0 to 10 | Seconds between slapshots. |
 
 Events Rinkside Slapshot sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `slapshot.fired` | You fired a slapshot. | `puck` (Vector2) |
+| `slapshot.fired` | You fired a slapshot. `power` is from 0 to 1. | `puck` (Vector2), `power` (float) |
 
 From [Rinkside](../rinkside):
 
@@ -39,27 +40,37 @@ Rules Rinkside sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `goals.to_win` | int, 1 to 21 | Goals that win the match. |
-| `goal.width` | float, 80 to 500 | How wide each goal is. The rink is 1280 by 720. |
+| `goals.to_win` | int, 1 to 21 | Goals that win a quick match. A cup rival says its own. |
+| `goal.width` | float, 80 to 500 | How wide each goal is, unless a rival's rink says its own. The rink is 1280 by 720. |
 | `puck.fastest` | float, 300 to 3000 | The puck's top speed, in rink units a second. |
 | `puck.slide` | float, 0 to 1 | How much speed the puck keeps each second. 1 never slows. |
-| `bot.speed` | float, 100 to 2000 | How fast the bot's striker moves. |
+| `bot.speed` | float, 100 to 2000 | How fast the bot's striker moves in a normal quick match. The other strengths and every rival are slower or faster in proportion. |
+| `shot.clock` | float, 0 to 60 | Seconds a puck may stay in one half before the other side serves. 0 for ever. |
+| `cups` | Array | The cups in order, each a Dictionary: `id`, `name`, `about`, `rivals`, and `open` set to true if it needn't wait for the cup before it. A rival is a Dictionary: `id`, `name`, `about`, `tip`, `to` (goals to win), `plays` (its habit and how good it is: see `rival.gd`), `also` (what wins the second star), and if you like `second` (another striker) and `rink` (the court: see `content.gd`). Empty for none. |
+| `drills` | Array | The drills in order, each a Dictionary: `id`, `name`, `say`, `kind` (`score`, `save` or `clear`), `pucks`, `medals` (how many earn bronze, silver and gold), `spots`, and if you like `rink`. See `content.gd`. Empty for none. |
+| `lesson.next` | String | The `id` of a drill to offer straight after the first lesson. Empty for none. |
 | `colours` | Dictionary | Hex colours for `ice`, `line`, `puck`, `you`, `bot` and `ink`. |
 
 Events Rinkside sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The puck is on the spot. | `rink` (Control) |
-| `player.input` | Sent with every touch and key before the rink uses it. Set `handled` to true to take it for yourself. `striker` and `puck` are where they are, in rink units of 1280 by 720, and `push` is a function that sends the puck off at a speed if your striker can reach it. | `event` (InputEvent), `handled` (bool), `striker` (Vector2), `puck` (Vector2), `push` (Callable) |
-| `goal.scored` | A goal. | `by_you` (bool), `you` (int), `bot` (int) |
+| `world.ready` | The rink is on screen, at its first page. | `rink` (Control) |
+| `player.input` | Sent with every touch and key during play, before the rink uses it. Set `handled` to true to take it for yourself. `striker` and `puck` are where they are and `at` is where the touch is, in rink units of 1280 by 720 with your goal on the left, whichever way the screen is held. `dragging` is true while a finger already moves the striker. `push` is a function that sends the puck off at a speed if your striker can reach it. Give it a second number over 1 and the puck knocks back a rival who blocks it. | `event` (InputEvent), `handled` (bool), `striker` (Vector2), `puck` (Vector2), `push` (Callable), `at` (Vector2), `dragging` (bool) |
+| `match.step` | Sent every frame of play, before anything moves. `keys` is which way the movement keys point, `can_reach` is whether `push` would work, and setting `still` to true keeps your striker where it is for this frame. | `delta` (float), `striker` (Vector2), `puck` (Vector2), `puck_speed` (Vector2), `can_reach` (bool), `push` (Callable), `keys` (Vector2), `still` (bool) |
+| `rink.say` | Send this to put a few words on the ice for a moment. | `text` (String) |
+| `play.stopped` | Play has stopped: a pause, a goal, or the end. Let go of anything you were in the middle of. |  |
+| `rink.drawn` | The rink is being drawn. Draw on `canvas` in rink units: it goes on the ice, under the strikers. | `canvas` (CanvasItem), `striker` (Vector2), `puck` (Vector2) |
+| `goal.scored` | A goal in a match. | `by_you` (bool), `you` (int), `bot` (int) |
 | `match.ended` | One side reached the goals to win. | `won` (bool) |
+| `drill.ended` | A drill is over. `medal` is 0 for none, up to 3 for gold. | `id` (String), `good` (int), `medal` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`content.gd`](content.gd) | Slapshot's own drills and cups, put in front of Rinkside's. |
 | [`layer.gd`](layer.gd) | Rinkside Slapshot: a new control. |
 
 ## Making your own game from it

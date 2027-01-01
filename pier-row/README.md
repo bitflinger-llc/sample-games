@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A tycoon game: fill a seaside pier with stalls, draw a crowd, and see what a week earns.
+A tycoon game: build stalls on a seaside pier, read the forecast, and meet each week's goal.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Pier Row* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Send events the parent understands](https://docs.godot.bitflinger.net/guide/ways-to-extend/send-events-the-parent-hears.html) |
 | Games built on it | [Pier Row Parade](../pier-row-parade) |
@@ -25,24 +25,30 @@ Rules Pier Row sets:
 
 | Rule | Type | What it does |
 |---|---|---|
+| `title` | String | The name on the week list. |
 | `pier.plots` | int, 2 to 10 | Plots along the pier. |
-| `stalls` | Dictionary | Each stall by name: its `cost`, the `price` of what it sells, the chance from 0 to 1 that a passing visitor `buys`, the `draw` it adds to the crowd and a hex `colour`. |
-| `week.days` | int, 1 to 30 | Days in the game. |
+| `stalls` | Dictionary | Each stall by name: its `cost`, the `price` of what it sells, the chance from 0 to 1 that a passing visitor `buys`, the `draw` it adds to the crowd, how many it can `serve` a day, its `upkeep` a day, `likes` (weather to a buying factor, such as {"sun": 1.6}), a hex `colour`, and a `name` and `look` if you like. |
+| `scenarios` | Array | The weeks on offer, in order. Each is a Dictionary: `id`, `name`, `about`, `days`, `purse`, `weather` (one a day, or "random"), `crowd`, `stalls`, `upkeep`, `goal` {`kind`, `words`}, `stars` [three targets], `seed`, and `quick` for a week scored by coins alone. See scenarios.gd. |
+| `weeks.open` | bool | Every week can be played at once, without earning a star on the one before. |
+| `week.days` | int, 1 to 30 | Days in the Quick Week. |
 | `day.visitors` | int | Visitors on a day with an empty pier. Each stall's draw adds to it. |
+| `pier.crowd_most` | int | The most visitors on one day, before booked crowds. |
 | `variety.bonus` | float, 0 to 1 | Extra chance to sell when the stalls either side are of other kinds. |
-| `purse.start` | int | Coins to begin with. |
-| `colours` | Dictionary | Hex colours for `sky`, `sea`, `boards`, `plot`, `visitor`, `ink` and `button`. |
+| `purse.start` | int | Coins to begin the Quick Week with. |
 
 Events Pier Row sends:
 
 | Event | When | What it carries |
 |---|---|---|
 | `world.ready` | The pier is empty and yours. | `pier` (Control) |
-| `stall.built` | A stall was built or improved. | `stall` (String), `level` (int) |
+| `week.planning` | A week is starting. Answer with `crowd.booked` now to book crowds for its days. | `days` (int), `week` (String), `quick` (bool), `weeks` (Array) |
+| `crowd.booked` | Pier Row listens for this one, while it sends `week.planning`. On day `day`, `at` seconds into it, `count` more visitors come (up to 200), once, at any speed. `band` true brings a band that stops where the player chooses; its crowd buys `boost` (up to 0.5) likelier there. | `day` (int), `at` (float), `count` (int), `why` (String), `band` (bool), `boost` (float) |
+| `day.morning` | A new morning: time to build. | `day` (int), `weather` (String) |
+| `stall.built` | A stall was built or improved. `level` counts the stall and its improvements. | `stall` (String), `level` (int) |
 | `day.opened` | The pier opened for the day and the first visitors are on their way. | `day` (int) |
 | `crowd.arrived` | Pier Row listens for this one. Send it while the pier is open and `count` more visitors come, up to 200. `why`, if you send it, is shown as the day's note. | `count` (int), `why` (String) |
 | `day.closed` | The last visitor left. | `day` (int), `takings` (int) |
-| `week.ended` | The last day closed. | `coins` (int) |
+| `week.ended` | The last day closed. | `coins` (int), `week` (String), `stars` (int) |
 
 ## The files
 
@@ -50,7 +56,10 @@ Events Pier Row sends:
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
 | [`layer.gd`](layer.gd) | Pier Row: a tycoon root. |
-| [`pier.gd`](pier.gd) | Mornings are for building. |
+| [`pier.gd`](pier.gd) | Pier Row: mornings are for building, days for watching the visitors buy. |
+| [`scenarios.gd`](scenarios.gd) | The weeks Pier Row offers, from a first short one to a long end of season. |
+| [`scene.gd`](scene.gd) | The pier at night: sky, sea, the boards, the stalls on their plots, the visitors walking by and, on a parade day, the band. |
+| [`sim.gd`](sim.gd) | One open day on the pier, worked out a small fixed step at a time. |
 
 ## Making your own game from it
 

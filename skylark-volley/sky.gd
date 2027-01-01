@@ -1,221 +1,456 @@
 extends Control
-## The sky is 1280 by 720 units, scaled to the screen. Everything is a point
-## with a size; a hit is two points close enough.
+## The game around a flight: which screen is up, what a press does, and what a
+## flight leaves behind. The flight itself is flight.gd, what guardians do
+## attacks.gd, the journey's skies journey.gd, what it all looks like view.gd,
+## and the words of every screen pages.gd.
 
-const BOARD := Vector2(1280, 720)
+const Flight := preload("flight.gd")
+const View := preload("view.gd")
+const Hud := preload("hud.gd")
+const Ui := preload("ui.gd")
+const Pages := preload("pages.gd")
+const Keep := preload("keep.gd")
+const Sounds := preload("sounds.gd")
+const Journey := preload("journey.gd")
 
-var points := 0
-var lives := 0
-var _kite := Vector2(640, 600)
-var _lines := 1
-var _fire := 0.0
-var _safe := 0.0                       # seconds of mercy after a hit
-var _clock := 0.0
-var _next := 0                         # the next flight on the timetable
-var _queued: Array[Dictionary] = []    # {at, kind, x} raiders still to appear
-var _raiders: Array[Dictionary] = []   # {at, kind, health, age, wait, home}
-var _shots: Array[Vector2] = []
-var _theirs: Array[Dictionary] = []    # {at, way}
-var _charms: Array[Vector2] = []
-var _downed := 0
-var _drag := -1
-var _over := false
-var _over_at := 0
-var _note := ""
-var _note_until := 0.0
-var _tint := {}
+var points: int:
+	get: return sim.points if sim != null else 0
+var lives: int:
+	get: return sim.lives if sim != null else 0
+var campaign := {}
+var skies: Array = []
+var rules := {}
+var keep := Keep.new()
+var sim: RefCounted
+var view: Control
+var hud: Control
+var ui: Control
+var sounds: Node
+var pages: RefCounted
+
+var screen := "title"
+var plan := {}                 # the sky being flown, or about to be
+var result := {}
+var page := 0
+var level_changed := false     # a game built on this one brought its own level
+var game_name := "Skylark Volley"
+var seed_number := 0           # 0 for a new flight every time; tests set it
+
+var _finger := -1
+var _fingers := {}
+var _after := 0.0
+var _place := {}
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var colours: Dictionary = Variations.rule("colours")
-	for key in colours:
-		_tint[key] = Color(str(colours[key]))
-	_begin()
+	mouse_filter = MOUSE_FILTER_IGNORE
+	var tint := {"sky": Color("17141f"), "star": Color("c9bfff"), "kite": Color("f6b93b"), "shot": Color("f9d280"), "their_shot": Color("e3386b"), "charm": Color("12a87e"), "ink": Color("f0ecfa")}
+	var colours: Variant = Variations.rule("colours")
+	if colours is Dictionary:
+		for key: Variant in colours:
+			tint[key] = Color.from_string(str(colours[key]), Color("f0ecfa"))
+	campaign = Variations.rule("journey", {})
+	skies = campaign.get("skies", [])
+	rules = {"more": Variations.rule("raiders.more", {}), "guardians": Variations.rule("guardians", {}), "kites": Variations.rule("kites", {}), "tails": Variations.rule("tails", {}), "shapes": Variations.rule("shapes", {})}
+	var own: bool = str(campaign.get("id", "")) != "skylark-volley"
+	level_changed = not own and (Variations.rule("flights") != Journey.first_flights() or Variations.rule("raiders") != Journey.first_raiders())
+	game_name = str(campaign.get("game", "Skylark Volley"))
+	if level_changed:
+		for layer: Dictionary in Variations.layers:
+			if layer.manifest.get("parent") is String:
+				game_name = str(layer.name)
+	keep.open(str(campaign.get("id", "skylark-volley")), skies, rules.tails, rules.kites)
+	if not rules.kites.has(keep.kite) or not kite_open(keep.kite):
+		keep.kite = str(rules.kites.keys()[0]) if not rules.kites.is_empty() else ""
+	if keep.worn.size() > slots():
+		keep.worn = keep.worn.slice(0, slots())
+	var under := CanvasLayer.new()
+	under.layer = -1               # under the shared finish
+	add_child(under)
+	view = View.new()
+	view.tint = tint
+	view.art.extra = Variations.rule("art", {})
+	view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	under.add_child(view)
+	hud = Hud.new()
+	hud.mouse_filter = MOUSE_FILTER_IGNORE
+	hud.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(hud)
+	ui = Ui.new()
+	ui.mouse_filter = MOUSE_FILTER_IGNORE
+	ui.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(ui)
+	hud.ui = ui
+	hud.at_kite = func() -> Vector2: return view.pos(sim.kite)
+	hud.touch = DisplayServer.is_touchscreen_available()
+	sounds = Sounds.new()
+	add_child(sounds)
+	pages = Pages.new()
+	pages.w = self
+	resized.connect(_fit)
+	_settings_changed(false)
+	_fit()
+	title()
 
 
-func _begin() -> void:
-	points = 0
-	lives = int(Variations.rule("kite.lives", 3))
-	_kite = Vector2(640, 600)
-	_lines = 1
-	_clock = 0.0
-	_next = 0
-	_downed = 0
-	_safe = 0.0
-	_queued.clear()
-	_raiders.clear()
-	_shots.clear()
-	_theirs.clear()
-	_charms.clear()
-	_over = false
-	_note = "Drag to fly"
+func _exit_tree() -> void:
+	Jewel.set_backdrop_hour(Jewel.NIGHT)
 
 
-func _fit() -> float:
-	return minf(size.x / BOARD.x, size.y / BOARD.y)
+func _fit() -> void:
+	if size.x < 2.0 or size.y < 2.0 or ui == null:
+		return
+	ui.measure()
+	hud.lay_out()
+	view.px = ui.px
+	view.area = size
+	if view.idle and sim != null:
+		_behind()
+	view.fit()
+	if screen == "play":
+		_let_go()
+	else:
+		_show()
 
 
-func _raider(kind: String) -> Dictionary:
-	return (Variations.rule("raiders") as Dictionary).get(kind, {})
+func _show() -> void:
+	ui.change(pages.build(screen))
+
+
+## Goes to a screen, and makes it wait for fresh hands.
+func go(name: String) -> void:
+	screen = name
+	_let_go()
+	hud.visible = name in ["play", "pause"]
+	view.idle = not name in ["play", "pause", "result", "down", "classic-result"]
+	ui.shade = 0.5 if name in ["pause", "result", "down", "classic-result"] else 0.0
+	if name == "play":
+		ui.clear()
+	else:
+		ui.show_screen(pages.build(name))
+
+
+func _let_go() -> void:
+	_finger = -1
+	if sim != null:
+		sim.keys = Vector2.ZERO
+
+
+# ------------------------------------------------------------------- the journey
+
+func title() -> void:
+	_behind()
+	go("title")
+
+
+## The quiet sky behind the menus.
+func _behind() -> void:
+	var idle := Flight.new()
+	idle.start({"id": "idle", "flights": [], "aims": []}, rules, {"kite": keep.kite, "tails": Array(keep.worn)}, size, 7)
+	idle.kite = Vector2(idle.W * 0.5, idle.H * 0.8)
+	_use(idle, region_of(maxi(next_sky(), 0)))
+
+
+func _use(flight: RefCounted, region: Dictionary) -> void:
+	sim = flight
+	sim.send_event = Variations.emit_event
+	sim.cue = sounds.play
+	hud.sim = flight
+	view.ground = str(region.get("ground", "roofs"))
+	Jewel.set_backdrop_hour(float(region.get("hour", Jewel.NIGHT)))
+	view.use(flight)
+	_after = 0.0
+
+
+func region_of(index: int) -> Dictionary:
+	var first := 0
+	for region: Dictionary in campaign.get("regions", []):
+		first += int(region.skies)
+		if index < first:
+			return region
+	return {}
+
+
+func done_count() -> int:
+	return keep.done.size()
+
+
+func is_open(index: int) -> bool:
+	return index == 0 or keep.done.has(str(skies[index - 1].id)) or keep.done.has(str(skies[index].id))
+
+
+## The first sky not yet flown, or -1.
+func next_sky() -> int:
+	for i in skies.size():
+		if not keep.done.has(str(skies[i].id)):
+			return i
+	return -1
+
+
+func kite_open(id: String) -> bool:
+	return rules.kites.has(id) and done_count() >= int(rules.kites[id].get("after", 0))
+
+
+func slots() -> int:
+	return 2 if done_count() >= int(campaign.get("second", 4)) else 1
+
+
+## The tails to choose from now, or none.
+func offer() -> Array:
+	var due := 0
+	for after: Variant in campaign.get("picks", []):
+		due += int(done_count() >= int(after))
+	if keep.tails.size() >= due:
+		return []
+	return rules.tails.keys().filter(func(id: String) -> bool: return not id in keep.tails).slice(0, 3)
+
+
+func take_tail(id: String) -> void:
+	if id in keep.tails or not rules.tails.has(id):
+		return
+	keep.tails.append(id)
+	if keep.worn.size() < slots():
+		keep.worn.append(id)
+	keep.save("A new tail")
+	carry_on()
+
+
+func wear(id: String) -> void:
+	if id in keep.worn:
+		keep.worn.erase(id)
+	elif id in keep.tails:
+		if keep.worn.size() >= slots():
+			keep.worn.pop_front()
+		# Only one tail can be on the button.
+		if rules.tails[id].has("act"):
+			keep.worn.assign(keep.worn.filter(func(other: String) -> bool: return not rules.tails[other].has("act")))
+		keep.worn.append(id)
+	keep.save("Your kite")
+	_show()
+
+
+func pick_kite(id: String) -> void:
+	if kite_open(id):
+		keep.kite = id
+		sim.opts.kite = id
+		keep.save("Your kite")
+		_show()
+
+
+## On to whatever is next.
+func carry_on() -> void:
+	if not offer().is_empty():
+		_behind()
+		go("pick")
+	elif next_sky() >= 0:
+		brief(next_sky())
+	elif not keep.ended:
+		_behind()
+		go("ending")
+	else:
+		title()
+
+
+func brief(index: int) -> void:
+	plan = skies[index]
+	page = index
+	_behind()
+	_use(sim, region_of(index))
+	go("brief")
+
+
+## Whether a lost flight through this sky can be taken up again from its checkpoint.
+func can_resume() -> bool:
+	return str(keep.place.get("sky", "")) == str(plan.get("id", "-")) and int(keep.place.row) <= (plan.flights as Array).size()
+
+
+func begin(from_place := false) -> void:
+	var from: Dictionary = keep.place.duplicate() if from_place and can_resume() else {}
+	var flags: Dictionary = keep.flags
+	var flight := Flight.new()
+	flight.start(plan, rules, {"kite": keep.kite, "tails": Array(keep.worn), "gentle": flags.gentle, "slow": flags.slow and flags.gentle, "bold": flags.bold}, size, seed_number, from)
+	_use(flight, region_of(page))
+	_place = from.duplicate()
+	hud.ready_in = 0.0
+	go("play")
+
+
+func begin_classic() -> void:
+	plan = {"id": "classic", "classic": true, "flights": _classic_flights()}
+	var flight := Flight.new()
+	flight.start(plan, rules, {}, size, seed_number)
+	_use(flight, {})
+	hud.ready_in = 0.0
+	go("play")
+
+
+## The timetable as the rule gives it, without lines that make no sense.
+func _classic_flights() -> Array:
+	var out := []
+	var listed: Variant = Variations.rule("flights")
+	if listed is Array:
+		for row: Variant in listed:
+			if row is Array and row.size() >= 4 and (row[0] is int or row[0] is float) and (row[2] is int or row[2] is float) and (row[3] is int or row[3] is float):
+				out.append(row)
+	return out
+
+
+func flip(name: String) -> void:
+	keep.flags[name] = not keep.flags[name]
+	if name == "gentle" and keep.flags.gentle:
+		keep.flags.bold = false
+	elif name == "bold" and keep.flags.bold:
+		keep.flags.gentle = false
+	_settings_changed(true)
+	_show()
+
+
+func _settings_changed(save: bool) -> void:
+	sounds.on = keep.flags.sound
+	view.calm = keep.flags.calm
+	if save:
+		keep.save("Settings")
+
+
+func pause() -> void:
+	if screen == "play" and not sim.over:
+		go("pause")
+
+
+func resume() -> void:
+	hud.ready_in = 0.9
+	go("play")
+
+
+func again() -> void:
+	if sim.classic:
+		begin_classic()
+	else:
+		begin()
+
+
+func leave() -> void:
+	title()
+
+
+## A flight is over: what it came to, kept at once.
+func _settle() -> void:
+	if sim.classic:
+		result = {"was": keep.classic, "best": sim.points > keep.classic}
+		if result.best:
+			keep.classic = sim.points
+			keep.save("Classic flight: %d points" % sim.points)
+		go("classic-result")
+		return
+	var id := str(plan.id)
+	if not sim.won:
+		keep.tries[id] = int(keep.tries.get(id, 0)) + 1
+		keep.save("%s, not yet" % plan.name)
+		result = {"why": sim.why}
+		Variations.emit_event("sky.ended", {"sky": id, "won": false, "stars": 0})
+		go("down")
+		return
+	var had: Dictionary = keep.done.get(id, {"stars": [], "best": 0, "bold": false})
+	var first: bool = not keep.done.has(id)
+	var aims: Array = sim.aims()
+	var stars: Array = had.stars.duplicate()
+	var fresh := []
+	for aim: Dictionary in aims:
+		if aim.met and not aim.id in stars:
+			stars.append(aim.id)
+			fresh.append(aim.id)
+	result = {"aims": aims, "first": first, "had": had.stars, "fresh": fresh, "was": had.best, "best": sim.points > int(had.best), "stars": stars, "opened": ""}
+	var before := done_count()
+	keep.done[id] = {"stars": stars, "best": maxi(int(had.best), sim.points), "bold": had.bold or keep.flags.bold}
+	keep.tries.erase(id)
+	if str(keep.place.get("sky", "")) == id:
+		keep.place = {}
+	for name: String in rules.kites:
+		var after := int(rules.kites[name].get("after", 0))
+		if after > before and after <= done_count():
+			result.opened = str(rules.kites[name].name)
+	result.slot = before < int(campaign.get("second", 4)) and done_count() >= int(campaign.get("second", 4))
+	keep.save("%s: %d of %d skies" % [plan.name, done_count(), skies.size()])
+	Variations.emit_event("sky.ended", {"sky": id, "won": true, "stars": stars.size()})
+	go("result")
+
+
+# ------------------------------------------------------------------ every frame
+
+func _process(delta: float) -> void:
+	ui.tick(delta)
+	if screen == "play":
+		if hud.ready_in > 0.0:
+			hud.ready_in -= delta
+		elif not sim.over:
+			sim.keys = _keys()
+			sim.advance(delta)
+			if sim.place != _place and not sim.place.is_empty() and not sim.classic:
+				_place = sim.place.duplicate()
+				keep.place = _place.duplicate()
+				keep.place.sky = str(plan.id)
+				keep.save("%s, halfway" % plan.name if not _place.boss else "%s, at the guardian" % plan.name)
+		if sim.over:
+			_after += delta
+			if _after > (1.5 if sim.won else 1.1):
+				_settle()
+	if screen != "pause":
+		view.tick(delta)
+
+
+func _keys() -> Vector2:
+	return Vector2(
+		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
+		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and ui != null and is_inside_tree():
+		ui.forget_hands()
+		_fingers.clear()
+		_let_go()
+		pause()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var pressed: bool = (event is InputEventScreenTouch or event is InputEventKey) and event.pressed
-	if _over:
-		if pressed and Time.get_ticks_msec() - _over_at > 1200:
-			_begin()
+	if ui == null:
 		return
-	if event is InputEventScreenTouch:
-		_drag = event.index if event.pressed else (-1 if event.index == _drag else _drag)
-	elif event is InputEventScreenDrag and event.index == _drag:
+	ui.note(event)
+	if screen != "play":
+		if event is InputEventScreenTouch and not event.pressed:
+			_fingers.erase(event.index)
+		ui.take(event)
+		return
+	if event is InputEventKey:
+		hud.touch = false
+		if event.pressed and not event.echo:
+			match event.keycode:
+				KEY_ESCAPE, KEY_P:
+					pause()
+				KEY_SPACE, KEY_B:
+					if hud.ready_in <= 0.0:
+						sim.use_tail()
+	elif event is InputEventScreenTouch:
+		_touch(event)
+	elif event is InputEventScreenDrag and event.index == _finger and hud.ready_in <= 0.0:
 		# The kite moves as far as the finger does, wherever the finger is.
-		_kite += event.relative / _fit() * 1.2
+		sim.pushed(event.relative / view.u * 1.2)
 
 
-func _end(won: bool) -> void:
-	_over = true
-	_over_at = Time.get_ticks_msec()
-	_note = ("The sky is clear. %d points. Touch to fly again" if won else "The kite is down. %d points. Touch to try again") % points
-	Variations.emit_event("game.ended", {"won": won, "points": points})
-
-
-## Calls in `count` raiders of `kind`, a third of a second apart, across the
-## sky at `x` from 0 (left) to 1 (right). Handed out with `clock.tick`.
-func _send_flight(kind: String, count: int, x: float) -> bool:
-	if not (Variations.rule("raiders") as Dictionary).has(kind):
-		return false
-	for i in clampi(count, 0, 30):
-		_queued.append({"at": _clock + i * 0.35, "kind": kind, "x": clampf(x, 0.05, 0.95) * BOARD.x})
-	return true
-
-
-## Shows a line of text at the top for a few seconds.
-func _say(text: String) -> void:
-	_note = text
-	_note_until = _clock + 3.0
-
-
-func _process(delta: float) -> void:
-	queue_redraw()
-	if _over:
+func _touch(event: InputEventScreenTouch) -> void:
+	if DisplayServer.is_touchscreen_available():
+		hud.touch = true
+	if not event.pressed:
+		_fingers.erase(event.index)
+		if event.index == _finger:
+			_finger = -1
 		return
-	var second_before := int(_clock)
-	_clock += delta
-	# Once a second, a tick for games built on this one, with a way to call in
-	# raiders of their own.
-	if int(_clock) > second_before:
-		Variations.emit_event("clock.tick", {"seconds": int(_clock), "send_flight": _send_flight, "note": _say})
-	_safe = maxf(0.0, _safe - delta)
-	if (_clock > 2.5 and _note == "Drag to fly") or (_note_until > 0.0 and _clock > _note_until):
-		_note = ""
-		_note_until = 0.0
-	var keys := Vector2(
-		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
-		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
-	_kite = (_kite + keys * 520.0 * delta).clamp(Vector2(30, 80), BOARD - Vector2(30, 30))
-	# The timetable: a flight is a file of raiders, one every third of a second.
-	var flights: Array = Variations.rule("flights")
-	while _next < flights.size() and float(flights[_next][0]) <= _clock:
-		var flight: Array = flights[_next]
-		for i in int(flight[2]):
-			_queued.append({"at": _clock + i * 0.35, "kind": str(flight[1]), "x": float(flight[3]) * BOARD.x})
-		_next += 1
-	for waiting in _queued.duplicate():
-		if waiting.at <= _clock:
-			_queued.erase(waiting)
-			var facts := _raider(waiting.kind)
-			_raiders.append({"at": Vector2(waiting.x, -40.0), "kind": waiting.kind, "health": int(facts.get("health", 1)), "age": 0.0, "wait": float(facts.get("shots", 0.0)), "home": waiting.x})
-	_fire -= delta
-	if _fire <= 0.0:
-		_fire = float(Variations.rule("kite.pace", 0.16))
-		for line in _lines:
-			_shots.append(_kite + Vector2((line - (_lines - 1) / 2.0) * 18.0, -20.0))
-	for i in range(_shots.size() - 1, -1, -1):
-		_shots[i].y -= 900.0 * delta
-		if _shots[i].y < -20.0:
-			_shots.remove_at(i)
-	for raider in _raiders.duplicate():
-		var facts := _raider(raider.kind)
-		var reach := float(facts.get("size", 20))
-		raider.age += delta
-		raider.at.y += float(facts.get("speed", 100)) * delta
-		# The biggest raiders stop a third of the way down and hold there.
-		if reach > 50.0:
-			raider.at.y = minf(raider.at.y, 170.0)
-		raider.at.x = clampf(raider.home + sin(raider.age * 1.8) * float(facts.get("sway", 0)), reach, BOARD.x - reach)
-		if float(facts.get("shots", 0.0)) > 0.0:
-			raider.wait -= delta
-			if raider.wait <= 0.0 and raider.at.y > 0.0:
-				raider.wait = float(facts.get("shots", 1.0))
-				_theirs.append({"at": raider.at, "way": (_kite - raider.at).normalized()})
-		for i in range(_shots.size() - 1, -1, -1):
-			if _shots[i].distance_to(raider.at) < reach:
-				_shots.remove_at(i)
-				raider.health -= int(Variations.rule("kite.harm", 1))
-		if raider.health <= 0:
-			_raiders.erase(raider)
-			points += int(facts.get("points", 10))
-			_downed += 1
-			Variations.emit_event("raider.downed", {"raider": raider.kind, "points": points})
-			if _downed % maxi(1, int(Variations.rule("charm.every", 8))) == 0:
-				_charms.append(raider.at)
-		elif raider.at.y > BOARD.y + 60.0:
-			_raiders.erase(raider)
-		elif raider.at.distance_to(_kite) < reach + 12.0:
-			_hit()
-	for shot in _theirs.duplicate():
-		shot.at += shot.way * 240.0 * delta
-		if shot.at.distance_to(_kite) < 14.0:
-			_theirs.erase(shot)
-			_hit()
-		elif shot.at.y > BOARD.y + 20.0 or shot.at.y < -60.0 or shot.at.x < -20.0 or shot.at.x > BOARD.x + 20.0:
-			_theirs.erase(shot)
-	for i in range(_charms.size() - 1, -1, -1):
-		_charms[i].y += 140.0 * delta
-		if _charms[i].distance_to(_kite) < 34.0:
-			_charms.remove_at(i)
-			_lines = mini(5, _lines + 1)
-			Variations.emit_event("charm.caught", {"lines": _lines})
-		elif _charms[i].y > BOARD.y + 20.0:
-			_charms.remove_at(i)
-	if not _over and _next >= flights.size() and _queued.is_empty() and _raiders.is_empty():
-		_end(true)
-
-
-func _hit() -> void:
-	if _safe > 0.0 or _over:
-		return
-	lives -= 1
-	_safe = 2.0
-	_lines = maxi(1, _lines - 1)
-	Variations.emit_event("kite.hit", {"lives": lives})
-	if lives <= 0:
-		_end(false)
-
-
-func _draw() -> void:
-	var font := ThemeDB.fallback_font
-	var ink: Color = _tint.ink
-	draw_set_transform((size - BOARD * _fit()) / 2.0, 0.0, Vector2(_fit(), _fit()))
-	# Stars drifting down, placed by sums so they need no list.
-	for star in 40:
-		var x := fmod(star * 197.3, BOARD.x)
-		var y := fmod(star * 91.7 + _clock * (30.0 + star % 5 * 14.0), BOARD.y)
-		draw_circle(Vector2(x, y), 1.5 + star % 3, _tint.star)
-	for shot in _shots:
-		draw_rect(Rect2(shot - Vector2(2.5, 9), Vector2(5, 18)), _tint.shot)
-	for charm in _charms:
-		draw_circle(charm, 13.0, _tint.charm)
-		draw_arc(charm, 18.0, 0.0, TAU, 20, _tint.charm, 2.0)
-	for raider in _raiders:
-		var facts := _raider(raider.kind)
-		var reach := float(facts.get("size", 20))
-		var at: Vector2 = raider.at
-		draw_colored_polygon(PackedVector2Array([at + Vector2(0, reach), at + Vector2(reach, -reach * 0.6), at + Vector2(0, -reach * 0.2), at + Vector2(-reach, -reach * 0.6)]), Color(str(facts.get("colour", "f0ecfa"))))
-	for shot in _theirs:
-		draw_circle(shot.at, 7.0, _tint.their_shot)
-	if not _over and (_safe <= 0.0 or int(_safe * 12.0) % 2 == 0):
-		draw_colored_polygon(PackedVector2Array([_kite + Vector2(0, -24), _kite + Vector2(20, 8), _kite + Vector2(0, 22), _kite + Vector2(-20, 8)]), _tint.kite)
-	draw_string(font, Vector2(30, 44), "Points %d     Lives %d     Lines of fire %d" % [points, maxi(lives, 0), _lines], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, ink)
-	draw_string(font, Vector2(0, 380), _note, HORIZONTAL_ALIGNMENT_CENTER, BOARD.x, 26, ink)
+	_fingers[event.index] = true
+	if hud.pause_at.grow(6.0 * ui.px).has_point(event.position):
+		pause()
+	elif sim.has_button() and (hud.act_at.grow(6.0 * ui.px).has_point(event.position) or _finger >= 0 and event.index != _finger):
+		# The button, or a second finger anywhere.
+		if hud.ready_in <= 0.0:
+			sim.use_tail()
+	elif _finger < 0:
+		_finger = event.index

@@ -1,35 +1,108 @@
 {
   "name": "The Night Ferry",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "rating": "all",
-  "summary": "A visual novel: the last ferry of the night, a stranger with a locked case, and three ways it can end.",
-  "added": "scenes told a line at a time, people who speak, choices that send the story different ways, three endings",
+  "summary": "A visual novel in six night crossings, a month apart: a stranger with a locked case, the Mate's secret, a stopped clock, and six ways it can end.",
+  "added": "six monthly chapters, passengers and clues that carry over, choices that change later ones, six endings and the first crossing as it was, saves, a log, skip read",
   "genre": "adventure",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "gentle",
-  "controls": "Tap to read on. Tap a choice to make it.",
-  "cover": {"sky": "#1D2D44", "ground": "#3E5C76", "accent": "#F0EBD8"},
+  "controls": "Tap to read on and tap a choice. Keys: Space reads on, 1 to 4 choose, Esc menu, L log, S skip read.",
+  "cover": {
+    "sky": "#1D2D44",
+    "ground": "#3E5C76",
+    "accent": "#F0EBD8"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/night-ferry",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "story.start": {"type": "String", "about": "The name of the first scene."},
-      "story.scenes": {"type": "Dictionary", "about": "Each scene by name: the `place` it is set, `who` speaks (empty for the teller), what is said in `says`, and either `next` (a scene name) or `choices` as `[words, scene]` pairs. A scene with neither is an ending; give it an `ending` title."},
-      "story.places": {"type": "Dictionary", "about": "Each place by name: hex colours for its `sky` and `ground`."},
-      "story.people": {"type": "Dictionary", "about": "Each speaker by name: a hex `colour` and which `side` of the screen they stand on, `left` or `right`."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `box`, `ink`, `choice` and `teller`."}
+      "story.start": {
+        "type": "String",
+        "about": "The name of the first scene."
+      },
+      "story.scenes": {
+        "type": "Dictionary",
+        "about": "Each scene by name: the `place`, `who` speaks (empty for the teller), `says`, then `next`, `choices` (`[words, scene]` pairs or `{text, go, if, set, add, clue}`), `branch` (`[[condition, scene], ...]`), `end_chapter` or an `ending` title with an `ending_id`. Also `lines`, `set`, `add`, `clue`, `chapter`, `people` and `props`: see ferry.gd."
+      },
+      "story.places": {
+        "type": "Dictionary",
+        "about": "Each place by name: hex colours for its `sky`, `horizon` and `ground` (the sea), its `kind` (`deck`, `quay`, `saloon`, `wheelhouse`, `engine`, `workshop`), `light` (`night`, `dawn`, `spring`) and `weather` (`snow`, `rain`, `fog`). A `workshop` may also set its `wall` and `floor` colours."
+      },
+      "story.people": {
+        "type": "Dictionary",
+        "about": "Each speaker by name: a hex `colour`, the `side` they stand on (`left` or `right`), the `name` shown, and a `look` (`cap`, `hair`, `scarf`, `pack`, `stick`)."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `box`, `ink`, `choice` and `teller`."
+      },
+      "story.chapters": {
+        "type": "Array",
+        "about": "The chapters, each `{n, title, start}`."
+      },
+      "story.clues": {
+        "type": "Dictionary",
+        "about": "What can be found out, by id: the words the log shows."
+      },
+      "story.endings": {
+        "type": "Array",
+        "about": "Every ending, `{id, title, hint}`, in the order the endings list shows them."
+      },
+      "story.title": {
+        "type": "String",
+        "about": "The story's name on the title card."
+      }
     },
     "events": {
-      "world.ready": {"about": "The first scene is showing.", "payload": {"stage": "Control"}},
-      "scene.shown": {"about": "A scene came up.", "payload": {"scene": "String"}},
-      "choice.made": {"about": "The reader chose.", "payload": {"scene": "String", "choice": "String"}},
-      "story.ended": {"about": "An ending was reached.", "payload": {"ending": "String", "found": "int"}}
+      "world.ready": {
+        "about": "The stage is up.",
+        "payload": {
+          "stage": "Control"
+        }
+      },
+      "scene.shown": {
+        "about": "A scene came up.",
+        "payload": {
+          "scene": "String"
+        }
+      },
+      "choice.made": {
+        "about": "The reader chose.",
+        "payload": {
+          "scene": "String",
+          "choice": "String"
+        }
+      },
+      "story.ended": {
+        "about": "An ending was reached.",
+        "payload": {
+          "ending": "String",
+          "found": "int"
+        }
+      },
+      "chapter.started": {
+        "about": "A chapter began.",
+        "payload": {
+          "chapter": "int",
+          "title": "String"
+        }
+      },
+      "card.shown": {
+        "about": "A card came up: title, chapter, ending, endings, chapters, log, menu or confirm.",
+        "payload": {
+          "kind": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

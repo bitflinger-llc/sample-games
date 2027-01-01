@@ -1,16 +1,20 @@
 {
   "name": "Skylark Volley Swarm",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Skylark Volley with a hornet swarm every twenty seconds, bigger each time.",
-  "added": "hornet swarms",
+  "summary": "Seven skies into a hornets' hive: read the outline of each swarm, find the way out, and face a queen who never shoots.",
+  "added": "a hive story of seven skies, swarms that fly in rings, walls, spirals, pincers, wedges and streams, two nests, a hive queen, five honey-lamps, and the classic flight with a swarm every twenty seconds",
   "genre": "shooter",
   "perspective": "top-down",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "tough",
-  "controls": "Drag anywhere to fly. The kite fires by itself. Arrow keys or WASD work too.",
-  "cover": {"sky": "#14213D", "ground": "#1F3A5F", "accent": "#FCA311"},
+  "controls": "Drag anywhere to fly; the kite fires by itself. Button or second finger: lamp. Keys: arrows or WASD, Space, P.",
+  "cover": {
+    "sky": "#14213D",
+    "ground": "#1F3A5F",
+    "accent": "#FCA311"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/skylark-volley-swarm",
   "parent": "skylark-volley",
@@ -18,10 +22,35 @@
   "seal": [],
   "offers": {
     "rules": {
-      "swarm.every": {"type": "int", "range": [1, 300], "about": "Seconds between hornet swarms."},
-      "swarm.first": {"type": "int", "range": [1, 60], "about": "Hornets in the first swarm."},
-      "swarm.more": {"type": "int", "range": [0, 20], "about": "How many more hornets join each swarm after that."},
-      "swarm.sides": {"type": "Array", "about": "Where each swarm comes in, from 0 (left) to 1 (right), taking turns."}
+      "swarm.every": {
+        "type": "int",
+        "range": [
+          1,
+          300
+        ],
+        "about": "Seconds between hornet swarms in the classic flight."
+      },
+      "swarm.first": {
+        "type": "int",
+        "range": [
+          1,
+          60
+        ],
+        "about": "Hornets in the first swarm of the classic flight."
+      },
+      "swarm.more": {
+        "type": "int",
+        "range": [
+          0,
+          20
+        ],
+        "about": "How many more hornets join each swarm after that."
+      },
+      "swarm.sides": {
+        "type": "Array",
+        "about": "Where each swarm comes in, from 0 (left) to 1 (right), taking turns from the first. Empty for no swarms."
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

@@ -1,33 +1,49 @@
 {
   "name": "Deepmark",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A small metroidvania on Inkspire: one connected cave where each relic you find opens a way you could not go before.",
-  "added": "a cave to explore in any order, two relics that grant the dash and the climb, a beacon to light",
+  "summary": "A small cave to explore on Inkspire: find three relics, each a new move that opens another way, then light the beacon.",
+  "added": "one connected cave, relics for the dash, the wall climb and a second jump, a lever shortcut, a map",
   "genre": "platformer",
   "perspective": "side-on",
   "players": "1",
-  "session": "15-30",
+  "session": "5-15",
   "difficulty": "moderate",
-  "controls": "Stick to run, A to jump. Find relics to earn the dash and the wall climb.",
-  "cover": {"sky": "#141821", "ground": "#394150", "accent": "#7CE0C3"},
+  "controls": "Move with ← → or A D, jump with Space. Relics add a dash (J) and more. M opens the map.",
+  "cover": {
+    "sky": "#141821",
+    "ground": "#394150",
+    "accent": "#7CE0C3"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/deepmark",
   "parent": "inkspire",
   "entry": "layer.gd",
-  "loads": ["paper-run/kit.gd"],
+  "loads": [
+    "paper-run/kit.gd"
+  ],
   "seal": [],
   "offers": {
     "items": {
-      "relic": "A relic that grants a power when touched. Set `power` on it to `dash` or `climb` before adding it. It sends `relic.found`.",
-      "beacon": "The goal. It lights when touched and sends `beacon.lit`."
+      "relic": "A relic. Its word (`dash`, `climb` or `lift`) is the move it gives.",
+      "beacon": "The goal. It lights when touched and sends `beacon.lit`.",
+      "lever": "A lever: stand by it and press down to open the doors with the same word.",
+      "door": "A door that a lever with the same word opens."
     },
     "slots": {
       "backdrop": "A dark cave wall."
     },
     "events": {
-      "relic.found": {"about": "A relic was picked up and its power switched on.", "payload": {"power": "String"}},
-      "beacon.lit": {"about": "The beacon was reached. The cave is finished."}
+      "relic.found": {
+        "about": "The hero picked up a relic.",
+        "payload": {
+          "power": "String"
+        }
+      },
+      "beacon.lit": {
+        "about": "The beacon was reached. The cave is finished."
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

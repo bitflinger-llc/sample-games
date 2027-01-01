@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A rhythm runner: the track is the song. Hop the blocks on the beat and stay low under the bars.
+A rhythm runner: hop the blocks and duck the bars on the beat, through three lanes of charts made in code.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Pulse Lane* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 
 ## What you can change when you extend it
@@ -23,28 +23,36 @@ Rules Pulse Lane sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `song.bpm` | float, 60 to 200 | Beats a minute. |
-| `song.track` | Array | One entry a beat: 0 is open track, 1 is a block to hop, 2 is a bar to stay under. |
-| `song.notes` | Array | The tune, one note a beat as a MIDI number, 0 for a rest. It repeats under the track. |
-| `song.volume` | float, 0 to 1 | How loud the song is. 0 is silent. |
-| `colours` | Dictionary | Hex colours for `back`, `lane`, `runner`, `block` and `bar`. |
+| `title` | String | The name on the chart list. |
+| `charts` | Array | The charts, in order. Each: `id`, `name`, `lane`, `bpm`, `about`, and `steps`: a letter a half beat, `h` a block, `d` a bar, `.` nothing (spaces are ignored). See charts.gd. |
+| `lanes` | Array | The lanes charts belong to: `id`, `name`, a hex `colour`, the music's `root` (a MIDI note) and `scale` (semitones). |
+| `charts.open` | bool | Every chart can be played at once, without a medal on the one before. |
+| `song.bpm` | float, 60 to 200 | Beats a minute of the Classic chart. |
+| `song.track` | Array | The Classic chart, one entry a beat: 0 is open track, 1 a block to hop, 2 a bar to duck. |
+| `song.notes` | Array | The Classic chart's tune, one note a beat as a MIDI number, 0 for a rest. It repeats. |
+| `song.volume` | float, 0 to 1 | How loud the music is, 0 to 1. Players can also switch sound off in Settings. |
 
 Events Pulse Lane sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The lane is on screen, waiting for the first tap. | `lane` (Control) |
-| `beat` | A beat of the song arrived. | `index` (int) |
-| `obstacle.passed` | The runner met an obstacle. | `index` (int), `clean` (bool), `streak` (int) |
-| `song.done` | The track ended. | `clean` (int), `of` (int), `best_streak` (int) |
+| `world.ready` | The lane is on screen and the chart list is up. | `lane` (Control) |
+| `song.started` | A chart starts its count-in. | `chart` (String), `practice` (bool) |
+| `beat` | A beat of the chart arrived (from 0, after the count-in). | `index` (int) |
+| `obstacle.passed` | A note was judged: `judgement` is perfect, good, early, late or miss; `clean` is perfect or good. | `index` (int), `clean` (bool), `streak` (int), `judgement` (String), `offset_ms` (int) |
+| `song.done` | The chart ended (not in practice). | `clean` (int), `of` (int), `best_streak` (int), `accuracy` (float), `medal` (String), `chart` (String) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`lane.gd`](lane.gd) | The lane, the runner, the judging and the synthesiser. |
+| [`charts.gd`](charts.gd) | The charts Pulse Lane offers, lane by lane. |
+| [`judge.gd`](judge.gd) | Judges taps against a chart's notes by time alone. |
+| [`lane.gd`](lane.gd) | Pulse Lane: hop the blocks and duck the bars, on the beat. |
 | [`layer.gd`](layer.gd) | Pulse Lane: a rhythm runner root. |
+| [`stage.gd`](stage.gd) | The lane as drawn: the notes coming in from the right to the line where they are played, the runner on the line, the count-in and the judgements. |
+| [`synth.gd`](synth.gd) | Makes a chart's music, one sample at a time, in code: a game can't ship a sound file, and made this way the music can never drift from the chart. |
 
 ## Making your own game from it
 

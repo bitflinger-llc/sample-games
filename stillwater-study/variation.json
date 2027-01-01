@@ -1,35 +1,106 @@
 {
   "name": "Stillwater Study",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A first-person puzzle room: look around, touch what you see, and work out how to leave.",
-  "added": "a room seen from where you stand, things to touch, a lock to reason out",
+  "summary": "An escape through seven rooms of Stillwater House: look around, read the clues, and reason your way to the front door.",
+  "added": "seven puzzle rooms, a notebook, optional hints, seals for the front door, saving after every move, portrait and keyboard play",
   "genre": "puzzle",
   "perspective": "first-person",
   "players": "1",
-  "session": "5-15",
+  "session": "20-40",
   "difficulty": "gentle",
-  "controls": "Swipe, or use the arrow keys, to look around. Touch things to use them.",
-  "cover": {"sky": "#2A2433", "ground": "#6B5B73", "accent": "#F2D0A4"},
+  "controls": "Arrows, swipe or A/D turn. Tap or Enter once to look, again to use. W/S picks a thing. N notes, H hint, Esc menu.",
+  "cover": {
+    "sky": "#2A2433",
+    "ground": "#6B5B73",
+    "accent": "#F2D0A4"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/stillwater-study",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "lock.code": {"type": "Array", "about": "The three dial colours that open the cabinet, as places in `lock.colours`."},
-      "lock.colours": {"type": "Array", "about": "Hex colours a dial cycles through."},
-      "turn.seconds": {"type": "float", "range": [0, 2], "about": "How long a quarter turn takes."},
-      "room.colours": {"type": "Dictionary", "about": "Hex colours for `wall`, `floor`, `wood`, `cloth` and `lamp`."}
+      "lock.code": {
+        "type": "Array",
+        "about": "The three dial settings that open the study's cabinet, as places in `lock.colours`."
+      },
+      "lock.colours": {
+        "type": "Array",
+        "about": "Hex colours a dial cycles through, 2 to 8 of them. Each setting also has its own shape."
+      },
+      "turn.seconds": {
+        "type": "float",
+        "range": [
+          0,
+          2
+        ],
+        "about": "How long a quarter turn takes."
+      },
+      "room.colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `wall`, `floor`, `wood`, `cloth` and `lamp`."
+      },
+      "house.wing": {
+        "type": "String",
+        "about": "Which wing of the house is played: `study`, or `sealed` for seven harder rooms with logic of their own."
+      }
     },
     "events": {
-      "world.ready": {"about": "You are standing in the room.", "payload": {"room": "Node3D"}},
-      "view.turned": {"about": "You turned to face another wall.", "payload": {"facing": "int"}},
-      "thing.touched": {"about": "Something in the room was touched.", "payload": {"thing": "String"}},
-      "cabinet.opened": {"about": "The dials matched the code."},
-      "door.opened": {"about": "The key was used on the door. The room is solved."}
+      "world.ready": {
+        "about": "The house is built.",
+        "payload": {
+          "room": "Node3D",
+          "game": "Node"
+        }
+      },
+      "room.entered": {
+        "about": "You walked into a room.",
+        "payload": {
+          "room": "String",
+          "number": "int"
+        }
+      },
+      "view.turned": {
+        "about": "You turned to face another wall.",
+        "payload": {
+          "facing": "int"
+        }
+      },
+      "thing.touched": {
+        "about": "Something in the room was touched.",
+        "payload": {
+          "thing": "String",
+          "room": "String"
+        }
+      },
+      "cabinet.opened": {
+        "about": "The study's dials matched the code."
+      },
+      "seal.found": {
+        "about": "A room's puzzle was solved and its seal taken.",
+        "payload": {
+          "room": "String",
+          "seal": "String"
+        }
+      },
+      "door.opened": {
+        "about": "A room's door opened.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "house.escaped": {
+        "about": "The front door opened. The game is won.",
+        "payload": {
+          "wing": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

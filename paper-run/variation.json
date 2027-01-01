@@ -1,32 +1,155 @@
 {
   "name": "Paper Run",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "rating": "all",
-  "summary": "A cut-paper side-scroller: run, jump, stomp, and reach the flag.",
-  "added": "a flat 2D world, a hero, platforms, stars, walkers, spikes",
+  "summary": "A cut-paper platformer: sixteen short courses in two parts to run, jump, spring and stomp through, with stars to find and best times to beat.",
+  "added": "sixteen courses in two parts, springs, stars, walkers, spikes, checkpoints, a course list with records, pause, saves",
   "genre": "platformer",
   "perspective": "side-on",
   "players": "1",
-  "session": "5-15",
+  "session": "15-30",
   "difficulty": "gentle",
-  "controls": "Move with the stick, tap the right side to jump, and land on walkers to stomp them.",
-  "cover": {"sky": "#F3EAD7", "ground": "#3F7D6B", "accent": "#E8503A"},
+  "controls": "Move with ← → or A D, jump with Space (hold it to jump higher). On a phone: the stick and the right side.",
+  "cover": {
+    "sky": "#F3EAD7",
+    "ground": "#3F7D6B",
+    "accent": "#E8503A"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/paper-run",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*", "zones", "items", "slots.*"],
-  "seal": ["rules.world.gravity"],
+  "open": [
+    "rules.*",
+    "zones",
+    "items",
+    "slots.*"
+  ],
+  "seal": [
+    "rules.world.gravity"
+  ],
   "offers": {
     "rules": {
-      "hero.speed": {"type": "float", "range": [50, 1200], "about": "How fast the hero runs, in pixels a second."},
-      "hero.jump": {"type": "float", "range": [0, 2000], "about": "How fast the hero leaves the ground when it jumps, in pixels a second."},
-      "hero.double_jump": {"type": "bool", "about": "Whether the hero can jump again in the air."},
-      "hero.spawn": {"type": "Vector2", "about": "Where the hero starts and comes back to."},
-      "world.gravity": {"type": "float", "about": "How hard the hero falls, in pixels a second squared. Sealed."},
-      "world.fall_limit": {"type": "float", "about": "How far down the hero can fall before it is put back, in pixels."},
-      "camera.follow": {"type": "bool", "about": "True: the camera follows the hero. False: it stays at `camera.centre`."},
-      "camera.centre": {"type": "Vector2", "about": "Where the camera looks when it doesn't follow the hero."}
+      "hero.speed": {
+        "type": "float",
+        "range": [
+          50,
+          1200
+        ],
+        "about": "How fast the hero runs, in pixels a second."
+      },
+      "hero.jump": {
+        "type": "float",
+        "range": [
+          0,
+          2000
+        ],
+        "about": "How fast the hero leaves the ground when it jumps, in pixels a second."
+      },
+      "hero.double_jump": {
+        "type": "bool",
+        "about": "Whether the hero can jump again in the air."
+      },
+      "hero.spawn": {
+        "type": "Vector2",
+        "about": "Where the hero starts and comes back to."
+      },
+      "world.gravity": {
+        "type": "float",
+        "about": "How hard the hero falls, in pixels a second squared. Sealed."
+      },
+      "world.fall_limit": {
+        "type": "float",
+        "about": "How far down the hero can fall before it is put back, in pixels."
+      },
+      "camera.follow": {
+        "type": "bool",
+        "about": "True: the camera follows the hero. False: it stays at `camera.centre`."
+      },
+      "camera.centre": {
+        "type": "Vector2",
+        "about": "Where the camera looks when it doesn't follow the hero."
+      },
+      "hero.coyote": {
+        "type": "float",
+        "range": [
+          0,
+          0.3
+        ],
+        "about": "How long after running off an edge a jump still works, in seconds."
+      },
+      "hero.jump_buffer": {
+        "type": "float",
+        "range": [
+          0,
+          0.3
+        ],
+        "about": "How early a jump pressed before landing still counts, in seconds."
+      },
+      "hero.short_hop": {
+        "type": "float",
+        "range": [
+          0,
+          1
+        ],
+        "about": "How much of the rise is kept when jump is let go early: lower means shorter hops."
+      },
+      "camera.width": {
+        "type": "float",
+        "about": "How much of the world the camera shows across, at least, in pixels."
+      },
+      "camera.height": {
+        "type": "float",
+        "about": "How much of the world the camera shows up and down, at least, in pixels."
+      },
+      "camera.y": {
+        "type": "float",
+        "about": "Keeps the camera at this height instead of following the hero up and down."
+      },
+      "courses": {
+        "type": "Array",
+        "about": "The courses, each {id, name, rows, goal?, hint?, done?}: rows of text, one character a 50 px tile. See course.gd for the letters."
+      },
+      "course.legend": {
+        "type": "Dictionary",
+        "about": "Extra letters for course rows, each naming an item: {\"r\": \"relic:dash\"} builds a `relic` item with `dash`."
+      },
+      "course.colours": {
+        "type": "Dictionary",
+        "about": "The paper colours of a course: {ground, top, edge}."
+      },
+      "courses.open": {
+        "type": "bool",
+        "about": "True: every course is open from the start, not one after another."
+      },
+      "menu": {
+        "type": "String",
+        "about": "\"courses\" shows the course list, \"single\" plays one course, \"none\" leaves the screens to a game built on this one."
+      },
+      "title": {
+        "type": "String",
+        "about": "The game's name on its screens."
+      },
+      "ready.extra": {
+        "type": "String",
+        "about": "A line added to the ready card, such as how to use a new move."
+      },
+      "walker.bounce": {
+        "type": "float",
+        "about": "How fast the hero bounces up off a walker it stomps, in pixels a second."
+      },
+      "spring.jump": {
+        "type": "float",
+        "range": [
+          0,
+          2400
+        ],
+        "about": "How fast the hero leaves a spring when it jumps from one, in pixels a second."
+      },
+      "pad.always": {
+        "type": "bool",
+        "about": "Shows the touch buttons on every screen, not only on phones and tablets."
+      }
     },
     "zones": {
       "course": "The ground, platforms, stars, spikes, walkers and the flag. Register a zone named `course` to replace it with a Node2D of your own."
@@ -34,23 +157,130 @@
     "items": {
       "star": "A star to collect. It sends `collected` with `{\"item\": \"star\"}`.",
       "spike": "A spike that hurts the hero and sends it back.",
-      "walker": "An enemy that walks back and forth. Land on it to stomp it."
+      "walker": "An enemy that walks back and forth. Land on it to stomp it.",
+      "flag": "The end of the course. Touching it finishes the course.",
+      "checkpoint": "A flag partway along. The hero comes back here when it falls, and the game saves here.",
+      "sign": "A sign that shows its words when the hero passes. In course rows, signs are the letters a to h."
     },
     "slots": {
       "hero": "The character you play: a CharacterBody2D. Extend `hero.gd` to keep how it runs and jumps.",
       "backdrop": "The picture behind the course: a Node2D, drawn on a layer that doesn't scroll."
     },
     "events": {
-      "start": {"about": "Sent by the runtime once every layer is loaded. Paper Run builds the course."},
-      "world.ready": {"about": "The course is built.", "payload": {"world": "Node2D", "hero": "CharacterBody2D", "pad": "CanvasLayer", "camera": "Camera2D"}},
-      "hero.physics": {"about": "Every physics step, before the hero moves.", "payload": {"hero": "CharacterBody2D", "delta": "float", "jump_pressed": "bool", "jump_held": "bool"}},
-      "hero.jumped": {"about": "The hero jumped.", "payload": {"hero": "CharacterBody2D"}},
-      "hero.hurt": {"about": "The hero touched something that hurts.", "payload": {"hero": "CharacterBody2D"}},
-      "collected": {"about": "Something was picked up.", "payload": {"item": "String"}},
-      "stomped": {"about": "The hero landed on a walker."},
-      "course.done": {"about": "The hero reached the flag."},
-      "score.reset": {"about": "Send this to set the star count back to 0."},
-      "hud.message": {"about": "Send this to show a line of text.", "payload": {"text": "String"}}
+      "start": {
+        "about": "Sent by the runtime once every layer is loaded. Paper Run builds the course."
+      },
+      "world.ready": {
+        "about": "The course is built.",
+        "payload": {
+          "world": "Node2D",
+          "hero": "CharacterBody2D",
+          "pad": "CanvasLayer",
+          "camera": "Camera2D"
+        }
+      },
+      "hero.physics": {
+        "about": "Every physics step, before the hero moves.",
+        "payload": {
+          "hero": "CharacterBody2D",
+          "delta": "float",
+          "jump_pressed": "bool",
+          "jump_held": "bool"
+        }
+      },
+      "hero.jumped": {
+        "about": "The hero jumped.",
+        "payload": {
+          "hero": "CharacterBody2D"
+        }
+      },
+      "hero.sprung": {
+        "about": "The hero jumped from a spring.",
+        "payload": {
+          "hero": "CharacterBody2D"
+        }
+      },
+      "hero.hurt": {
+        "about": "The hero touched something that hurts.",
+        "payload": {
+          "hero": "CharacterBody2D"
+        }
+      },
+      "collected": {
+        "about": "Something was picked up.",
+        "payload": {
+          "item": "String"
+        }
+      },
+      "stomped": {
+        "about": "The hero landed on a walker."
+      },
+      "course.done": {
+        "about": "The hero reached the flag.",
+        "payload": {
+          "course": "String",
+          "seconds": "float",
+          "stars": "int",
+          "falls": "int"
+        }
+      },
+      "score.reset": {
+        "about": "Send this to set the star count back to 0."
+      },
+      "hud.message": {
+        "about": "Send this to show a line of text.",
+        "payload": {
+          "text": "String"
+        }
+      },
+      "checkpoint.reached": {
+        "about": "The hero reached a checkpoint.",
+        "payload": {
+          "at": "Vector2",
+          "index": "int"
+        }
+      },
+      "game.ready": {
+        "about": "The screens are built, before the first card.",
+        "payload": {
+          "game": "Node",
+          "hud": "Control",
+          "pad": "CanvasLayer"
+        }
+      },
+      "game.paused": {
+        "about": "The game paused: the pause card is up."
+      },
+      "game.resumed": {
+        "about": "The game carries on after a pause."
+      },
+      "game.restart": {
+        "about": "The player chose to start again. A game with `menu` \"none\" resets itself."
+      },
+      "ui.open": {
+        "about": "Send this to show a card of your own and pause.",
+        "payload": {
+          "kind": "String",
+          "title": "String",
+          "body": "String",
+          "choices": "Array of {id, text, enabled?}"
+        }
+      },
+      "ui.chose": {
+        "about": "The player picked a choice on a card a game built on this one opened.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "hud.status": {
+        "about": "Send this to set the top bar.",
+        "payload": {
+          "title": "String",
+          "goal": "String",
+          "stars": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

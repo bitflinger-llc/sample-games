@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Stillwater Study with five dial colours and a new answer, sealed so games built on it can't change it.
+Stillwater's Sealed Wing: seven harder rooms with logic of their own and a new cabinet code, sealed so games built on it can't change them.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Stillwater Sealed* |
 | Built on | [Stillwater Study](../stillwater-study) |
-| What it adds | a new code, five colours, a seal |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | the Sealed Wing, a new code, five colours, a seal |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Seal what must not change](https://docs.godot.bitflinger.net/guide/ways-to-extend/seal-what-must-not-change.html) |
 
@@ -21,7 +21,7 @@ Stillwater Study with five dial colours and a new answer, sealed so games built 
 Stillwater Study, the root of this game, opens `rules.*`.
 A game built on this one can change those, except what's sealed.
 
-Sealed, so no game built on this one can change it: `rules.lock.code`, `rules.lock.colours`.
+Sealed, so no game built on this one can change it: `rules.lock.code`, `rules.lock.colours`, `rules.house.wing`.
 
 From [Stillwater Study](../stillwater-study):
 
@@ -29,27 +29,31 @@ Rules Stillwater Study sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `lock.code` | Array | The three dial colours that open the cabinet, as places in `lock.colours`. |
-| `lock.colours` | Array | Hex colours a dial cycles through. |
+| `lock.code` | Array | The three dial settings that open the study's cabinet, as places in `lock.colours`. |
+| `lock.colours` | Array | Hex colours a dial cycles through, 2 to 8 of them. Each setting also has its own shape. |
 | `turn.seconds` | float, 0 to 2 | How long a quarter turn takes. |
 | `room.colours` | Dictionary | Hex colours for `wall`, `floor`, `wood`, `cloth` and `lamp`. |
+| `house.wing` | String | Which wing of the house is played: `study`, or `sealed` for seven harder rooms with logic of their own. |
 
 Events Stillwater Study sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | You are standing in the room. | `room` (Node3D) |
+| `world.ready` | The house is built. | `room` (Node3D), `game` (Node) |
+| `room.entered` | You walked into a room. | `room` (String), `number` (int) |
 | `view.turned` | You turned to face another wall. | `facing` (int) |
-| `thing.touched` | Something in the room was touched. | `thing` (String) |
-| `cabinet.opened` | The dials matched the code. |  |
-| `door.opened` | The key was used on the door. The room is solved. |  |
+| `thing.touched` | Something in the room was touched. | `thing` (String), `room` (String) |
+| `cabinet.opened` | The study's dials matched the code. |  |
+| `seal.found` | A room's puzzle was solved and its seal taken. | `room` (String), `seal` (String) |
+| `door.opened` | A room's door opened. | `room` (String) |
+| `house.escaped` | The front door opened. The game is won. | `wing` (String) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Stillwater Sealed: a new code for the cabinet and new colours for the dials, sealed in variation.json so that no game built on this one can change the answer. |
+| [`layer.gd`](layer.gd) | Stillwater Sealed: the house's Sealed Wing, seven harder rooms, with a new code for the study's cabinet and new colours for its dials. |
 
 ## Making your own game from it
 

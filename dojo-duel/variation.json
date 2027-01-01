@@ -1,16 +1,20 @@
 {
   "name": "Dojo Duel",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "rating": "10+",
-  "summary": "A one-on-one sparring match: punch, kick, jump, first to empty the other's bar.",
-  "added": "two fighters, punches and kicks, health bars, a rival who fights back",
+  "summary": "Cartoon sparring on Paper Run: read each rival's tell, guard, strike back, and climb a ladder of seven.",
+  "added": "a seven-rival ladder of best-of-three matches, guarding, tells before every strike, rivals that read repeats, fake, or hit and run, endless",
   "genre": "fighting",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
+  "session": "5-15",
   "difficulty": "moderate",
-  "controls": "Move and jump with the stick and jump button, and press P to punch and K to kick.",
-  "cover": {"sky": "#3A1F1A", "ground": "#8A5A35", "accent": "#D9362B"},
+  "controls": "Move with ← → or A D, jump with Space. J punches, K kicks, hold L to guard. On a phone, use the buttons.",
+  "cover": {
+    "sky": "#3A1F1A",
+    "ground": "#8A5A35",
+    "accent": "#D9362B"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/dojo-duel",
   "parent": "paper-run",
@@ -18,9 +22,42 @@
   "seal": [],
   "offers": {
     "rules": {
-      "fight.punch": {"type": "float", "range": [0, 100], "about": "Health a punch takes."},
-      "fight.kick": {"type": "float", "range": [0, 100], "about": "Health a kick takes."},
-      "fight.health": {"type": "float", "range": [1, 1000], "about": "Each fighter's health at the start of a round."}
+      "fight.punch": {
+        "type": "float",
+        "range": [
+          0,
+          100
+        ],
+        "about": "Health a punch takes."
+      },
+      "fight.kick": {
+        "type": "float",
+        "range": [
+          0,
+          100
+        ],
+        "about": "Health a kick takes."
+      },
+      "fight.health": {
+        "type": "float",
+        "range": [
+          1,
+          1000
+        ],
+        "about": "Each fighter's health at the start of a round."
+      },
+      "fight.guard": {
+        "type": "float",
+        "range": [
+          0,
+          1
+        ],
+        "about": "How much of a hit gets through a guard."
+      },
+      "fight.recoil": {
+        "type": "float",
+        "about": "How long a strike that hits a guard leaves its fighter unable to strike, in seconds."
+      }
     },
     "zones": {
       "course": "Replaced: the dojo floor and its walls."
@@ -30,8 +67,40 @@
       "backdrop": "Replaced: the hall."
     },
     "events": {
-      "fight.hit": {"about": "A fighter was hit.", "payload": {"fighter": "CharacterBody2D", "health": "float"}},
-      "fight.ko": {"about": "A fighter was knocked down.", "payload": {"loser": "CharacterBody2D"}}
+      "fight.hit": {
+        "about": "A fighter was hit.",
+        "payload": {
+          "fighter": "CharacterBody2D",
+          "health": "float"
+        }
+      },
+      "fight.ko": {
+        "about": "A fighter was knocked down.",
+        "payload": {
+          "loser": "CharacterBody2D"
+        }
+      },
+      "fight.winding": {
+        "about": "A rival started a strike: its tell shows.",
+        "payload": {
+          "fighter": "CharacterBody2D",
+          "move": "String"
+        }
+      },
+      "fight.feint": {
+        "about": "A rival's wind-up stopped short: it was a fake.",
+        "payload": {
+          "fighter": "CharacterBody2D"
+        }
+      },
+      "match.over": {
+        "about": "A match ended.",
+        "payload": {
+          "won": "bool",
+          "rival": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

@@ -1,42 +1,76 @@
 {
   "name": "Inkspire",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A precision platformer on Paper Run: dash across gaps, climb between walls, and try again from the last banner.",
-  "added": "an air dash, wall slides and wall jumps, banners that save your place in the course",
+  "summary": "Seven short trials on Paper Run that teach the air dash, its recharge and wall kicks one at a time.",
+  "added": "an eight-way air dash that recharges on landing, wall slides and wall kicks, seven trials",
   "genre": "platformer",
   "perspective": "side-on",
   "players": "1",
   "session": "5-15",
   "difficulty": "tough",
-  "controls": "Stick to run, A to jump, D to dash. Hold toward a wall to slide, jump to kick off it.",
-  "cover": {"sky": "#F3EAD7", "ground": "#2B2A33", "accent": "#3A7BD5"},
+  "controls": "Move with ← → or A D, jump with Space, dash with J (aim with the arrows). Hold toward a wall to slide, jump to kick off.",
+  "cover": {
+    "sky": "#F3EAD7",
+    "ground": "#2B2A33",
+    "accent": "#3A7BD5"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/inkspire",
   "parent": "paper-run",
   "entry": "layer.gd",
-  "loads": ["paper-run/hero.gd", "paper-run/kit.gd"],
-  "seal": ["rules.climber.dash_speed", "rules.climber.dash_time"],
+  "loads": [
+    "paper-run/hero.gd",
+    "paper-run/kit.gd"
+  ],
+  "seal": [
+    "rules.climber.dash_speed",
+    "rules.climber.dash_time"
+  ],
   "offers": {
     "rules": {
-      "climber.dash": {"type": "bool", "about": "Whether the hero can dash. One dash in the air, refilled on the ground."},
-      "climber.climb": {"type": "bool", "about": "Whether the hero slides down walls and can jump off them."},
-      "climber.dash_speed": {"type": "float", "about": "Speed of a dash, in pixels a second."},
-      "climber.dash_time": {"type": "float", "about": "How long a dash lasts, in seconds."},
-      "climber.slide": {"type": "float", "range": [0, 600], "about": "Fastest fall while sliding down a wall, in pixels a second."}
+      "climber.dash": {
+        "type": "bool",
+        "about": "Whether the hero can dash. One dash in the air, refilled on the ground."
+      },
+      "climber.climb": {
+        "type": "bool",
+        "about": "Whether the hero slides down walls and can jump off them."
+      },
+      "climber.dash_speed": {
+        "type": "float",
+        "about": "Speed of a dash, in pixels a second."
+      },
+      "climber.dash_time": {
+        "type": "float",
+        "about": "How long a dash lasts, in seconds."
+      },
+      "climber.slide": {
+        "type": "float",
+        "range": [
+          0,
+          600
+        ],
+        "about": "Fastest fall while sliding down a wall, in pixels a second."
+      }
     },
     "items": {
-      "banner": "A banner that becomes the place the hero returns to. It sends `banner.reached`."
+      "banner": "The same as `checkpoint`: a flag that saves your place."
     },
     "slots": {
       "hero": "The climber, which extends Paper Run's hero with a dash and wall jumps."
     },
     "events": {
-      "hero.dashed": {"about": "The hero dashed.", "payload": {"hero": "CharacterBody2D"}},
-      "banner.reached": {"about": "The hero touched a banner, which is now where it returns to.", "payload": {"at": "Vector2"}}
+      "hero.dashed": {
+        "about": "The hero dashed.",
+        "payload": {
+          "hero": "CharacterBody2D"
+        }
+      }
     },
     "scripts": {
       "climber.gd": "Paper Run's hero with a dash and wall jumps. Extend it to keep those and change the rest."
     }
-  }
+  },
+  "saving": "checkpoints"
 }

@@ -1,15 +1,16 @@
 {
   "name": "Slabwise",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A one-tap stacking game: stop each sliding slab over the tower and keep what overlaps.",
-  "added": "a tower, sliding slabs, one tap",
+  "summary": "Build a town one tap at a time: stop each sliding slab, keep what overlaps, and see every tower stand as you built it.",
+  "added": "a town of sixteen towers with rules of their own, tries and ledges, perfect rows that give width back, choices, stars, a daily tower, a practice yard, saving, and the classic endless tower",
   "genre": "arcade",
   "perspective": "isometric",
   "players": "1",
-  "session": "under-5",
+  "session": "5-15",
   "difficulty": "moderate",
-  "controls": "Tap anywhere, or press any key, to stop the sliding slab over the tower.",
+  "saving": "checkpoints",
+  "controls": "Tap, or press Space, to stop the sliding slab over the tower. H or the button slows one. P pauses.",
   "cover": {"sky": "#20304A", "ground": "#E9D8A6", "accent": "#EE6C4D"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/slabwise",
@@ -19,16 +20,22 @@
   "seal": [],
   "offers": {
     "rules": {
-      "slab.size": {"type": "Array", "about": "Width, height and depth of the first slab, in metres."},
-      "slab.speed": {"type": "float", "range": [1, 30], "about": "How fast a slab slides at the start, in metres a second."},
-      "slab.quicken": {"type": "float", "range": [0, 2], "about": "Speed added after every slab placed."},
-      "slab.snap": {"type": "float", "range": [0, 1], "about": "A miss smaller than this many metres counts as perfect and trims nothing."},
-      "colours": {"type": "Array", "about": "Hex colours the slabs cycle through, bottom to top."}
+      "slab.size": {"type": "Array", "about": "Width, height and depth of the first slab, in metres. The towers of the town grow or shrink with it."},
+      "slab.speed": {"type": "float", "range": [1, 30], "about": "How fast a slab slides at the start of the Classic tower, in metres a second. The town's towers go faster or slower with it."},
+      "slab.quicken": {"type": "float", "range": [0, 2], "about": "Speed added after every slab placed in the Classic tower."},
+      "slab.snap": {"type": "float", "range": [0, 1], "about": "In the Classic tower, a miss smaller than this many metres counts as perfect and trims nothing. The town's perfect mark, which is a time and not a distance, widens or narrows with it."},
+      "colours": {"type": "Array", "about": "Hex colours the slabs cycle through, bottom to top."},
+      "town": {"type": "Dictionary", "about": "The towers to build: `id` (its save part), `game`, `title`, `start`, `place`, `streets` (`name`, `towers`), `ending`, `towers`, and optionally `show`, a script with `begin()`, `step(delta)` and `look()` played from the title. A tower has `id`, `name`, `order`, `tip`, `base`, `storeys`, `stars`, and may have `lives`, `hands`, `twists`, `piers`, `balance` with `limit`. A storey has `n`, `speed`, `say`, and may have `travel`, `quicken`, `jitter`, `from` (any or turns), `axis`, `motion` (steady, linger, hesitate, dash, swing, feint), `motion_any`, `kinds` (stone, ice, glass, lintel), `steps`, `planks`, `arch`, `bells`, `wind`, `pair`, `beats`, `dark`, `blink`, `offer` with `offers`, `marks`, and `need` (rows, perfects or wide)."},
+      "offers": {"type": "Dictionary", "about": "Slabs to choose between, by name: `name`, `sub`, and what they change: `grow`, `pace`, `kind`, `mass`, `tint`, `gift`."},
+      "twists": {"type": "Dictionary", "about": "What makes one tower unlike another, by name: each a script that extends `res://layers/slabwise/twist.gd`."},
+      "look.calm": {"type": "bool", "about": "True while the player asks for less motion. Slabwise sets it; read it, and throw fewer sparks."}
     },
     "events": {
-      "world.ready": {"about": "The base is down and the first slab is sliding.", "payload": {"world": "Node3D"}},
+      "world.ready": {"about": "The world is there, behind the first screen.", "payload": {"world": "Node3D"}},
       "slab.placed": {"about": "A slab was stopped over the tower. `perfect` is true when it landed right on the one below. `slab` is the slab itself, now part of the tower, and `world` is the 3D world it sits in.", "payload": {"height": "int", "perfect": "bool", "slab": "MeshInstance3D", "world": "Node3D"}},
-      "tower.done": {"about": "A slab missed the tower entirely.", "payload": {"height": "int"}}
+      "slab.lost": {"about": "A slab fell. `how` is missed, thin, cracked, pegs, tipped or gone.", "payload": {"height": "int", "how": "String"}},
+      "tower.done": {"about": "A tower ended, finished or not.", "payload": {"height": "int"}},
+      "tower.ended": {"about": "The same moment, with which tower it was, whether it was finished, and its stars.", "payload": {"tower": "String", "won": "bool", "height": "int", "stars": "int"}}
     }
   }
 }

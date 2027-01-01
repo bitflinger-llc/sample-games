@@ -1,39 +1,46 @@
 {
   "name": "Seedbed Lane",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A farming sim in one sitting: plant, water and harvest through a short season.",
-  "added": "plots to plant, crops that grow overnight, a day's energy to spend, a market price",
+  "summary": "A cosy farming puzzle: eight gardens round the year, each with its own ground, weather, crops and neighbours to feed, or one quick season for a score.",
+  "added": "a year of eight gardens that is saved, eleven crops with habits of their own, orders from neighbours, a forecast, frost, birds, tools and tired soil, beside the quick twelve-day season",
   "genre": "simulation",
   "perspective": "board",
   "players": "1",
-  "session": "5-15",
+  "session": "30-plus",
   "difficulty": "gentle",
-  "controls": "Tap a seed, then tap a plot to plant, water or pick. Tap End day to sleep.",
+  "controls": "Tap a seed, then plots to plant, water or pick; End day sleeps. Keys: arrows+Enter, 1-9 choose, W water, P pick, Space.",
   "cover": {"sky": "#BFE3D0", "ground": "#7A5A3C", "accent": "#F2B134"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/seedbed-lane",
   "parent": null,
+  "saving": "checkpoints",
   "entry": "layer.gd",
   "open": ["rules.*"],
   "seal": [],
   "offers": {
     "rules": {
-      "field.size": {"type": "Array", "about": "Plots across and down."},
-      "season.days": {"type": "int", "range": [1, 60], "about": "Days in the season. The game ends after the last night."},
-      "day.energy": {"type": "int", "range": [1, 99], "about": "Jobs you can do in a day. Planting, watering and picking cost one each."},
-      "purse.start": {"type": "int", "about": "Coins you begin with."},
-      "rain.chance": {"type": "float", "range": [0, 1], "about": "Chance that a night's rain waters every plot for the next day."},
-      "seed": {"type": "int", "about": "The number the weather is made from."},
-      "crops": {"type": "Dictionary", "about": "Each crop by name: `cost` to plant, `days` of watered growth, what it `sells` for, and a hex `colour`."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `soil`, `wet`, `leaf`, `ink` and `button`."}
+      "field.size": {"type": "Array", "about": "Plots across and down, in the quick season."},
+      "season.days": {"type": "int", "range": [1, 60], "about": "Days in the quick season. The market shuts at the end of the last one."},
+      "day.energy": {"type": "int", "range": [1, 99], "about": "Jobs you can do in a day of the quick season. Planting, watering and picking cost one each."},
+      "purse.start": {"type": "int", "about": "Coins you begin the quick season with."},
+      "rain.chance": {"type": "float", "range": [0, 1], "about": "Chance that a night's rain waters everything planted for the next day."},
+      "seed": {"type": "int", "about": "The number the first quick season's weather is made from. Each season after it adds one."},
+      "crops": {"type": "Dictionary", "about": "Each crop by name: `cost` to plant, `days` of watered growth, what it `sells` for, and a hex `colour`. `look` picks its drawing (`root`, `squash`, `tree`, `leaf`, `vine`, `flower`, `spike`, `berry`, `cane`, `bush`) and `many` is its plural. A crop added here also grows in every garden of the year."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `soil`, `wet`, `leaf`, `ink` and `button`."},
+      "year.gardens": {"type": "Array", "about": "The gardens of the year, in order: each has an `id`, `title`, `map`, `days`, `energy`, `coins`, `weather`, `seeds`, `tools`, `orders` and `goals`. See year.gd. Empty leaves only the quick season."},
+      "year.crops": {"type": "Dictionary", "about": "The crops the gardens grow, like `crops`, with habits: `again` and `bears`, `feeds`, `bees`, `dry`, `rain`, `swells`, `hardy`, `sweet`, `runs`, `fence` and `pool`."},
+      "year.tools": {"type": "Dictionary", "about": "The `name` of each tool and what it does, in words. What one costs is in a garden's `tools`."},
+      "year.words": {"type": "Dictionary", "about": "The words around the gardens: `title`, `year`, `year_say` and `done`."}
     },
     "events": {
-      "world.ready": {"about": "The field is on screen.", "payload": {"field": "Control"}},
+      "world.ready": {"about": "The game is on screen.", "payload": {"field": "Control"}},
       "crop.planted": {"about": "A seed went into a plot.", "payload": {"crop": "String", "plot": "Vector2i"}},
       "crop.picked": {"about": "A ripe crop was sold.", "payload": {"crop": "String", "coins": "int"}},
       "day.began": {"about": "A new morning.", "payload": {"day": "int", "rained": "bool"}},
-      "season.ended": {"about": "The last night passed.", "payload": {"coins": "int"}}
+      "season.ended": {"about": "The last day is over, in a quick season or a garden.", "payload": {"coins": "int"}},
+      "order.filled": {"about": "A neighbour has everything they asked for.", "payload": {"who": "String"}},
+      "garden.finished": {"about": "A garden of the year is over.", "payload": {"garden": "String", "stars": "int", "coins": "int"}}
     }
   }
 }

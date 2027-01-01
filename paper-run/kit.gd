@@ -55,3 +55,24 @@ static func star_points(outer: float, inner: float) -> PackedVector2Array:
 		var radius := outer if i % 2 == 0 else inner
 		points.append(Vector2.from_angle(-PI / 2.0 + TAU * i / 10.0) * radius)
 	return points
+
+
+## How many of the game's pixels make one dp, the phone's own unit (a finger
+## is about 44 dp across). The game is drawn at 1280x720 and stretched, so a
+## button sized in pixels would be tiny on a phone; size it in dp instead.
+static func units(node: Node) -> float:
+	var screen := node.get_viewport().get_visible_rect().size
+	var density := DisplayServer.screen_get_scale()
+	if DisplayServer.get_name() == "Android":
+		density = DisplayServer.screen_get_dpi() / 160.0
+	var window := Vector2(node.get_window().size) / maxf(1.0, density)
+	return clampf(screen.x / window.x, 0.5, 6.0) if window.x > 0.0 else 1.0
+
+
+## The rectangle an Area2D made by `trigger` covers, in world pixels.
+static func area_rect(area: Area2D) -> Rect2:
+	for child in area.get_children():
+		if child is CollisionShape2D and child.shape is RectangleShape2D:
+			var size: Vector2 = child.shape.size
+			return Rect2(child.global_position - size / 2.0, size)
+	return Rect2(area.global_position, Vector2.ZERO)

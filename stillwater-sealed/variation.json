@@ -1,20 +1,28 @@
 {
   "name": "Stillwater Sealed",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Stillwater Study with five dial colours and a new answer, sealed so games built on it can't change it.",
-  "added": "a new code, five colours, a seal",
+  "summary": "Stillwater's Sealed Wing: seven harder rooms with logic of their own and a new cabinet code, sealed so games built on it can't change them.",
+  "added": "the Sealed Wing, a new code, five colours, a seal",
   "genre": "puzzle",
   "perspective": "first-person",
   "players": "1",
-  "session": "5-15",
-  "difficulty": "gentle",
-  "controls": "Swipe, or use the arrow keys, to look around. Touch things to use them.",
-  "cover": {"sky": "#2A2433", "ground": "#6B5B73", "accent": "#F2D0A4"},
+  "session": "30-60",
+  "difficulty": "moderate",
+  "controls": "Arrows, swipe or A/D turn. Tap or Enter once to look, again to use. W/S picks a thing. N notes, H hint, Esc menu.",
+  "cover": {
+    "sky": "#2A2433",
+    "ground": "#6B5B73",
+    "accent": "#F2D0A4"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/stillwater-sealed",
   "parent": "stillwater-study",
   "entry": "layer.gd",
-  "seal": ["rules.lock.code", "rules.lock.colours"],
+  "seal": [
+    "rules.lock.code",
+    "rules.lock.colours",
+    "rules.house.wing"
+  ],
   "offers": {}
 }

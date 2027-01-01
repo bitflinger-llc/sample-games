@@ -1,15 +1,16 @@
 {
   "name": "Slabwise Sparks",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Slabwise with a squash on every landing, and a bounce and a burst of sparks for a perfect one.",
-  "added": "a bounce, sparks",
+  "summary": "The Lantern Festival: nine towers where perfect landings feed flames, light lanterns and launch rockets, and a show made of how you played.",
+  "added": "a squash and sparks on every landing, a flame to carry, lanterns that ask for a colour, rockets to launch or hold, ledges to light, two flames, a dragon, a fuse, and a closing show",
   "genre": "arcade",
   "perspective": "isometric",
   "players": "1",
-  "session": "under-5",
+  "session": "5-15",
   "difficulty": "moderate",
-  "controls": "Tap anywhere, or press any key, to stop the sliding slab over the tower.",
+  "saving": "checkpoints",
+  "controls": "Tap, or press Space, to stop the sliding slab. H or the button launches a rocket. P pauses.",
   "cover": {"sky": "#20304A", "ground": "#E9D8A6", "accent": "#EE6C4D"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/slabwise-sparks",
@@ -20,8 +21,8 @@
     "rules": {
       "spring.landing": {"type": "float", "range": [1, 2], "about": "How high a slab springs back after landing. 1 is no spring."},
       "spring.perfect": {"type": "float", "range": [1, 2], "about": "How high it springs after a perfect landing."},
-      "sparks.count": {"type": "int", "range": [1, 400], "about": "Sparks from a perfect landing."},
-      "sparks.colour": {"type": "String", "about": "The sparks' hex colour."}
+      "sparks.count": {"type": "int", "range": [1, 400], "about": "Sparks from a perfect landing. Each perfect in a row adds ten, up to six times, and an ordinary landing throws a fifth."},
+      "sparks.colour": {"type": "String", "about": "The sparks' hex colour. Empty for the colour opposite the slab's own."}
     }
   }
 }

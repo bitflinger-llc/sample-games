@@ -1,15 +1,16 @@
 {
   "name": "Reedmere",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Fishing from a small boat: lower the line past the minnows to reach the big ones before the light goes.",
-  "added": "a boat, a line you lower and reel, fish that swim at their own depths, snags, a timed outing",
-  "genre": "arcade",
+  "summary": "A season of fishing on four waters: find the depth, strike at the bite, and play each fish to the boat.",
+  "added": "a twelve-outing season, thirteen kinds of fish that bite and fight, bait and tackle, a fish book, free fishing, saving, and the quick outing with its old numbers",
+  "genre": "simulation",
   "perspective": "side-on",
   "players": "1",
-  "session": "under-5",
-  "difficulty": "gentle",
-  "controls": "Touch and hold to lower the line where you touch, let go to reel in. Keys: A and D row, space lowers.",
+  "session": "15-30",
+  "difficulty": "moderate",
+  "saving": "checkpoints",
+  "controls": "Touch where the hook should go, tap at the bite, hold to reel, let go when it runs. Keys: A D S W, Space.",
   "cover": {"sky": "#F4A261", "ground": "#264653", "accent": "#E9C46A"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/reedmere",
@@ -19,18 +20,27 @@
   "seal": [],
   "offers": {
     "rules": {
-      "outing.seconds": {"type": "float", "range": [20, 600], "about": "How long the outing lasts."},
-      "fish": {"type": "Array", "about": "Each kind of fish: `name`, `colour`, `depth` as `[from, to]` in parts of the water from 0 to 1, `speed`, `length` in pixels, `points` and `count`."},
+      "outing.seconds": {"type": "float", "range": [20, 600], "about": "How long the quick outing lasts. The season's outings say their own."},
+      "fish": {"type": "Array", "about": "Each kind of fish: `name`, `colour`, `depth` as `[from, to]` in parts of the water from 0 to 1, `speed`, `length` in pixels, `points` and `count`, which is how many swim in the quick outing. Optional: `cm` (centimetres to a pixel of length), `shape`, `taste` (how much it likes each bait, 0 to 1), `fight` (a name in `fights`), `nibbles`, `habit`, `about`. A kind of your own also swims in every season outing."},
       "snags": {"type": "int", "range": [0, 20], "about": "Old boots drifting about. One on the hook is worth nothing and reels in slowly."},
       "line.speed": {"type": "float", "range": [0.1, 3], "about": "Parts of the water the hook travels a second."},
       "boat.speed": {"type": "float", "range": [50, 2000], "about": "Pixels a second the boat rows."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `water`, `deep`, `boat`, `line`, `ink` and `snag`."}
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `water`, `deep`, `boat`, `line`, `ink` and `snag`."},
+      "campaign": {"type": "Dictionary", "about": "The season: `id` (its save part), `game`, `title`, `start`, `chapters`, `tackle_after`, `ending` and `outings`. An outing has `id`, `name`, `water`, `hours`, `seconds`, `stock`, `wants`, `order`, `tip`, and may have `twists`, `boots`, `baits`, `choice`, `flow`, `weed`, `dark`, `silhouettes`, `suggest`, `extra`, `clue`, `after` (words for the result), `plain` (no bait), `fights` (by fish), and `side` with `opens`."},
+      "waters": {"type": "Dictionary", "about": "Each water by name: `name`, `about`, `dress` (lilies, stones, reeds or cliffs) and the hex colours `water`, `deep`, `bed` and `far`."},
+      "baits": {"type": "Dictionary", "about": "Each bait: `name`, `about`, and optionally `depth` as `[from, to]` where it works, and `moving` when it has to move."},
+      "tackle": {"type": "Dictionary", "about": "Each piece of tackle: `name`, `about`, and what it changes: `notice`, `tension`, `reel` (times), `window` (seconds more), `nibbles` (more), `names`."},
+      "moves": {"type": "Dictionary", "about": "What a hooked fish may do: `warn`, `now`, `good` and `bad` in words, `tell` and `lasts` in seconds, `answer` (give or hold), `arrow`, and where the pull goes while holding (`reel`) and letting go (`give`): over 1, the line parts."},
+      "fights": {"type": "Dictionary", "about": "How a kind fights: `power`, `tires` (moves to answer before it comes in), `gap`, `moves` with weights, optional `phases`, or a `driver`: a script with `begin(sim, fight)` and `step(sim, fight, delta)` that runs the whole fight itself."},
+      "twists": {"type": "Dictionary", "about": "What makes one outing unlike another, by name: each a script that extends `res://layers/reedmere/twist.gd`."}
     },
     "events": {
-      "world.ready": {"about": "The boat is out.", "payload": {"water": "Control"}},
+      "world.ready": {"about": "The lake is there, behind the first screen.", "payload": {"water": "Control"}},
       "fish.hooked": {"about": "Something took the hook.", "payload": {"kind": "String"}},
       "fish.landed": {"about": "The hook came up with something on it.", "payload": {"kind": "String", "points": "int", "total": "int"}},
-      "outing.ended": {"about": "The light went.", "payload": {"points": "int", "landed": "int"}}
+      "fish.lost": {"about": "A hooked fish got away.", "payload": {"kind": "String"}},
+      "outing.ended": {"about": "The light went, or the order was filled.", "payload": {"points": "int", "landed": "int"}},
+      "order.ended": {"about": "A season outing was won or lost.", "payload": {"outing": "String", "won": "bool", "extra": "bool"}}
     }
   }
 }
