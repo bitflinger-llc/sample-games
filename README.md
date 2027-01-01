@@ -35,6 +35,7 @@ root opened and nothing below it sealed.
 | ↳ [Four Abreast Blocker](four-abreast-blocker) | [Four Abreast](four-abreast) | Four in a row against Blocker, a bot that always blocks you first. Beat it seven ways, on seven racks. |
 | [Glasswork](glasswork) | a root | A brick-breaker in stained glass: twenty windows to shatter, each a picture with a trick of its own. |
 | ↳ [Glasswork Fireglass](glasswork-fireglass) | [Glasswork](glasswork) | Glasswork with a fire boon: for six seconds your beads melt through glass. Sixteen windows of iron and ice to use it on. |
+| [Glint Grid](glint-grid) | a root | A quick paint race for two to eight: glide over a grid of gems, turn tiles your colour, and grab the glint for a burst. Most tiles in 90 seconds wins. |
 | [Hivelines](hivelines) | a root | Plan and grow a honeycomb colony across twelve themed gardens and 36 distinct trials, or play a classic match. |
 | [Hushwick](hushwick) | a root | A storybook sneaking game: 24 puzzle rooms in a sleepy old house, and a quick night of slipping past the wardens' lamplight. |
 | ↳ [Hushwick Heartbeat](hushwick-heartbeat) | [Hushwick](hushwick) | Hushwick with a heartbeat in place of the alarm bar: the closer the wardens come, the faster it beats. |

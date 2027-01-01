@@ -1,0 +1,50 @@
+{
+  "name": "Glint Grid",
+  "version": "1.0.0",
+  "rating": "all",
+  "summary": "A quick paint race for two to eight: glide over a grid of gems, turn tiles your colour, and grab the glint for a burst. Most tiles in 90 seconds wins.",
+  "added": "a shared grid that everyone paints at once, glints that burst into colour, rounds of a minute and a half, bots to play offline, emotes, and online rooms for up to eight",
+  "genre": "party",
+  "perspective": "top-down",
+  "players": "1-4",
+  "session": "under-5",
+  "difficulty": "gentle",
+  "controls": "Arrows or WASD steer; or touch and drag the way to go. 1-8 send emotes. Esc or P opens the players menu.",
+  "cover": {"sky": "#17141F", "ground": "#2EE6C5", "accent": "#E3386B"},
+  "creator": "Bitflinger Demos",
+  "source": "https://github.com/bitflinger-llc/sample-games/tree/main/glint-grid",
+  "parent": null,
+  "entry": "layer.gd",
+  "open": ["rules.*"],
+  "seal": ["rules.grid.size"],
+  "offers": {
+    "rules": {
+      "grid.size": {"type": "int", "range": [8, 12], "about": "Tiles across and down. Sealed: every player in a room must have the same grid."},
+      "round.seconds": {"type": "float", "range": [5, 300], "about": "How long a round lasts."},
+      "step.seconds": {"type": "float", "range": [0.08, 0.5], "about": "Seconds a player takes to glide one tile. Only the player who runs the room uses it."},
+      "glint.radius": {"type": "int", "range": [0, 4], "about": "How far a glint's burst of colour reaches, in tiles."},
+      "bots": {"type": "int", "range": [0, 6], "about": "Bots that join a game played offline or in practice, besides the practice partner."}
+    },
+    "events": {
+      "world.ready": {"about": "The grid is on screen.", "payload": {"arena": "Control"}},
+      "round.began": {"about": "A round has started.", "payload": {"players": "int"}},
+      "round.ended": {"about": "A round is over. `tiles` has each colour's count, by seat.", "payload": {"tiles": "Dictionary", "winner": "int"}}
+    }
+  },
+  "network": {
+    "players": "2-8",
+    "messages": {
+      "dir": {"d": {"int": [0, 4]}},
+      "step": {
+        "n": {"int": [0, 1000000000]},
+        "at": {"ints": [-1, 143], "max": 8},
+        "bots": {"ints": [0, 1], "max": 8},
+        "gem": {"int": [-1, 143]},
+        "burst": {"int": [-1, 7]},
+        "phase": {"pick": ["wait", "count", "play", "over"]},
+        "left": {"int": [0, 600]}
+      },
+      "board": {"cells": {"ints": [0, 531440], "max": 24}}
+    }
+  }
+}
