@@ -1,7 +1,12 @@
 extends Control
 ## The base every minigame extends. The board shows `title` and `how`, adds the
 ## minigame full screen for one player at a time, and waits for `finished`.
-## The player with the highest score wins the stars.
+## The player with the highest score wins the stars, and players who tie share
+## them. `party_game.gd` builds on this one with fair difficulty and drawing
+## that suits any screen: start there for a new minigame.
+##
+## The board only passes on the input of the player whose go it is: the first
+## finger or key down, until it comes up. So `released` is always their own.
 
 signal finished(score: float)
 

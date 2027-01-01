@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk.
+A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk. Twelve days on a ranch you keep, or one quick day.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Mossling Hollow* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Replace a 3D model](https://docs.godot.bitflinger.net/guide/ways-to-extend/replace-a-3d-model.html) |
 | Games built on it | [Mossling Hollow Snowfall](../mossling-hollow-snowfall) |
@@ -37,7 +37,20 @@ Rules Mossling Hollow sets:
 | `keeper.speed` | float, 1 to 20 | How fast you walk. |
 | `keeper.carries` | int, 1 to 20 | Berries you can carry at once. |
 | `seed` | int | The number the hollow is laid out from. |
-| `colours` | Dictionary | Hex colours for `sky`, `grass`, `bush`, `berry`, `glint`, `well` and `keeper`. |
+| `colours` | Dictionary | Hex colours for `sky`, `grass`, `bush`, `berry`, `glint`, `well` and `keeper`. A child can add `path`, `roof`, `tuft`, `print` and the others art.gd reads. |
+| `season` | Array | The days of the season, in order: each has an `id`, `title`, `say`, `light` in seconds, `steps` of goals and a `star`, and switches such as `storm`, `cold` and `night`. See season.gd. Empty leaves only the one-day game. |
+| `season.herd_start` | int, 1 to 20 | Mosslings on the ranch's first morning. |
+| `season.herd_most` | int, 4 to 40 | How many the ranch has room for. |
+| `berries` | Dictionary | Each kind of berry: its `name`, `colour` and `shape`. |
+| `kinds` | Dictionary | Each kind of mossling: its `name`, `colour`, the meals it comes `from`, the berry it `loves` and what it is good at. |
+| `lands` | Dictionary | Each land: where it is, its size, colours, berry and what its gate costs. |
+| `places` | Dictionary | Where roofs, beds, lanterns, the nest and the fair ring can stand. |
+| `shop` | Array | What the well sells, and what each costs. |
+| `cost.roof` | int, 0 to 99 | Glints to put up a roof. |
+| `cost.bed` | int, 0 to 99 | Glints to plant a bed. |
+| `cost.lantern` | int, 0 to 99 | Glints to light a lantern. |
+| `lantern.seconds` | float, 10 to 600 | How long a lantern burns. |
+| `cold.seconds` | float, 10 to 600 | How long a mossling lasts in the cold before it needs warming. |
 
 Events Mossling Hollow sends:
 
@@ -48,6 +61,10 @@ Events Mossling Hollow sends:
 | `mossling.split` | A well-fed mossling became two. | `herd` (int) |
 | `glints.banked` | You dropped glints in the well. | `banked` (int) |
 | `day.ended` | Dusk. The day is scored. | `banked` (int), `herd` (int) |
+| `day.began` | A day of the season starts, or is gone back to. | `day` (int), `id` (String) |
+| `goal.reached` | One of the day's goals is done. | `day` (String), `goal` (String) |
+| `goals.finished` | All of the day's work is done. | `day` (String) |
+| `season.ended` | The last day of the season is over. | `stars` (int), `kinds` (int) |
 
 Items:
 
@@ -62,7 +79,13 @@ Items:
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`art.gd`](art.gd) | The hollow's models, cut from flat facets. |
+| [`game.gd`](game.gd) | Runs the days: which one it is, its goals, what the ranch owns, the cards and the save. |
+| [`hollow.gd`](hollow.gd) | The hollow and everything alive in it: walking, the herd, berries, glints, weather, lanterns and the magpie. |
+| [`hud.gd`](hud.gd) | Everything flat on the screen: numbers, goals, the basket, buttons, cards, and the marks over the herd. |
 | [`layer.gd`](layer.gd) | Mossling Hollow: a creature ranch root. |
+| [`season.gd`](season.gd) | A season at the hollow, as data. |
+| [`sounds.gd`](sounds.gd) | A few short sounds, made from numbers when the game starts. |
 
 ## Making your own game from it
 

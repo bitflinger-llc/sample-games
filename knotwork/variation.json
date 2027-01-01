@@ -1,15 +1,16 @@
 {
   "name": "Knotwork",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A tangle puzzle: drag the knots until no two threads cross.",
-  "added": "knots you drag, threads that light up when they cross, tangles that grow",
+  "summary": "Drag the knots until no two threads cross, and see what picture was hiding. 36 pictures in six chapters, and quick tangles without end.",
+  "added": "knots you drag, threads that light up when they cross, a picture in every tangle, nailed knots, mirror twins, stones, threads in two colours, hints and undo, quick tangles made from a seed",
   "genre": "puzzle",
   "perspective": "board",
   "players": "1",
-  "session": "5-15",
+  "session": "15-30",
+  "saving": "checkpoints",
   "difficulty": "gentle",
-  "controls": "Drag the knots with a finger until no two threads cross.",
+  "controls": "Drag knots until no threads cross. Keys: arrows choose, Enter picks up/puts down, U undo, H hint, R restart, Esc.",
   "cover": {"sky": "#10212B", "ground": "#1D3B4A", "accent": "#F2A65A"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/knotwork",
@@ -19,15 +20,19 @@
   "seal": [],
   "offers": {
     "rules": {
-      "tangles": {"type": "Array", "about": "How many knots each tangle has, in the order they are played."},
-      "threads.per_knot": {"type": "float", "range": [1, 2.8], "about": "Threads for every knot. More is harder."},
-      "seed": {"type": "int", "about": "The number the tangles are made from. The same seed gives the same tangles, for every player. 0 gives new tangles every time."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `knot`, `held`, `thread` and `crossed`."}
+      "tangles": {"type": "Array", "about": "How many knots each quick tangle has, 5 to 36, in the order they are played. With `daily` on, a day has one tangle for each number here."},
+      "threads.per_knot": {"type": "float", "range": [1, 2.8], "about": "Threads for every knot in a quick tangle. More is harder. There are always enough to hold it in one piece."},
+      "seed": {"type": "int", "about": "The number the quick tangles are made from. The same seed gives the same tangles, for every player. 0 gives new tangles every time."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `knot`, `held`, `thread` and `crossed`. `cloth`, `gold` and `blue` may be left out."},
+      "daily": {"type": "bool", "about": "True when `seed` is a date such as 20261231. The game then plays that day's tangles instead of quick ones, keeps the first try at each, counts days in a row, and offers the five days before for practice."},
+      "title": {"type": "String", "about": "What the game calls itself on its first page."},
+      "chapters": {"type": "Array", "about": "The pictures: a list of chapters, each a Dictionary with `name`, `rule`, `tip` and `tangles`. A tangle has an `id` nobody else uses, a `name`, `knots` (where they lie when untangled, as \"500,80 220,380\" on a cloth 1000 by 1000), `start` (where they begin), `threads` (\"0-1 1-2b\", a b for blue) and `best` (the fewest moves you know). It may have `patches` (\"r:0-1-2\"), `nails` ([0, 4]), `twins` (\"1-2\"), `stones` (\"500,500,100\", the last their size) and `allowed` (crossings that may stay). Empty for none."}
     },
     "events": {
-      "world.ready": {"about": "The first tangle is on screen.", "payload": {"board": "Control"}},
-      "knot.moved": {"about": "A knot was let go.", "payload": {"crossings": "int"}},
-      "tangle.solved": {"about": "No threads cross.", "payload": {"tangle": "int", "moves": "int"}}
+      "world.ready": {"about": "The first page, or the tangle the player left, is on screen. The board has `knots`, `threads` and `crossings()`.", "payload": {"board": "Control"}},
+      "seed.asked": {"about": "The game is about to read `seed`: its first page is coming up, or a day's tangle was just finished. Set the rule here if it may have changed.", "payload": {}},
+      "knot.moved": {"about": "A knot was moved and let go. A tap, or a knot that went back, is not a move. `crossings` is what is left to put right.", "payload": {"crossings": "int"}},
+      "tangle.solved": {"about": "The tangle came free. `tangle` counts quick tangles, or a day's, from 0; `id` is a picture's id. `stars` is 1 to 3, and 1 where no goal is known.", "payload": {"tangle": "int", "moves": "int", "id": "String", "stars": "int"}}
     }
   }
 }

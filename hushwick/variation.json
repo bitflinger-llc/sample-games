@@ -1,15 +1,16 @@
 {
   "name": "Hushwick",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A stealth game: slip past the wardens' lamplight, take the ledger and get out unseen.",
-  "added": "wardens on rounds with cones of lamplight, shadows to stand in, a ledger to lift, an alarm that fills while you are seen",
+  "summary": "A storybook sneaking game: 24 puzzle rooms in a sleepy old house, and a quick night of slipping past the wardens' lamplight.",
+  "added": "wardens on rounds with cones of lamplight, shadows to stand in, a story of 24 rooms with bookcases to push, moonbeams to turn, runes, riddles and looking glasses, a lullaby to collect, saving",
   "genre": "action",
   "perspective": "top-down",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
+  "saving": "checkpoints",
   "difficulty": "moderate",
-  "controls": "Drag anywhere to creep. Stay out of the lamplight; dark patches hide you. WASD or the arrow keys work too.",
+  "controls": "Drag to creep, tap to use what you face. Keys: WASD/arrows, Space uses, Z undoes a push, R restarts, Esc menu.",
   "cover": {"sky": "#101419", "ground": "#232B33", "accent": "#F2C14E"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/hushwick",
@@ -20,7 +21,8 @@
   "offers": {
     "rules": {
       "map": {"type": "Array", "about": "Rows of text. `#` is a wall, `~` is shadow, `P` is where you start, `L` is the ledger, `E` is the way out, anything else is floor."},
-      "wardens": {"type": "Array", "about": "Each warden's round as a list of squares `[x, y, x, y, ...]`, walked there and back."},
+      "wardens": {"type": "Array", "about": "Each warden's round as a list of squares `[x, y, x, y, ...]`, walked there and back. One square `[x, y]` stands still, and `[x, y, turn]` stands and looks about."},
+      "chapters": {"type": "Array", "about": "The story: chapters with `name`, `about`, `colours` and `rooms`. A room has `id`, `name`, `about`, `line`, `map`, `things`, `wardens` and `nudges`, as in `rooms.gd`. Empty means no story. A new `map` without new chapters has none either."},
       "warden.speed": {"type": "float", "about": "How fast a warden walks, in squares a second."},
       "lamp.reach": {"type": "float", "range": [1, 12], "about": "How far lamplight reaches, in squares."},
       "lamp.spread": {"type": "float", "range": [10, 170], "about": "How wide the cone of lamplight is, in degrees."},
@@ -29,14 +31,19 @@
       "colours": {"type": "Dictionary", "about": "Hex colours for `floor`, `wall`, `shadow`, `thief`, `warden`, `lamp`, `ledger`, `exit` and `ink`."}
     },
     "slots": {
-      "hud": "A Control laid over the house. Hushwick calls its `show_state(state)` every frame with `note`, `alarm` from 0 to 1, `has_ledger`, `tries`, `seconds` and `hidden`. Hushwick's own draws the note and an alarm bar."
+      "hud": "A Control laid over the house. Hushwick calls its `show_state(state)` every frame with `note`, `alarm` from 0 to 1, `has_ledger`, `tries`, `seconds`, `hidden`, `seen`, `asleep`, `goal`, `danger` from 0 (no warden near) to 1, and `scale` for the size of the screen. Hushwick's own draws the note and an alarm bar."
     },
     "events": {
       "world.ready": {"about": "The house is quiet.", "payload": {"house": "Control"}},
       "thief.seen": {"about": "A warden's lamp found you.", "payload": {"alarm": "float"}},
       "ledger.taken": {"about": "You have the ledger. Now get out."},
-      "thief.caught": {"about": "The alarm filled and the night started over.", "payload": {"tries": "int"}},
-      "thief.escaped": {"about": "You left with the ledger.", "payload": {"seconds": "float", "tries": "int"}}
+      "thief.caught": {"about": "The alarm filled, and you are back at the door.", "payload": {"tries": "int"}},
+      "thief.escaped": {"about": "You left with the ledger.", "payload": {"seconds": "float", "tries": "int"}},
+      "room.entered": {"about": "You are at the door of a room. `id` is empty in the quick night.", "payload": {"id": "String", "name": "String"}},
+      "room.left": {"about": "A room of the story is finished.", "payload": {"id": "String", "stars": "int", "seconds": "float"}},
+      "thing.used": {"about": "A lever, mirror, glyph, book, chime or hourglass was worked.", "payload": {"id": "String", "kind": "String"}},
+      "shelf.pushed": {"about": "A bookcase slid to a new square.", "payload": {"to": "Vector2i"}},
+      "keepsake.taken": {"about": "You found what a room was hiding."}
     }
   }
 }

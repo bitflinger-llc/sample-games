@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Coldharbour with flax on the shore, and a basket made from it that doubles every berry you pick.
+Coldharbour with flax on the shore: weave a basket for berries, a cloak against the cold, a net for fish and a sail for the way home.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Coldharbour Flax* |
 | Built on | [Coldharbour](../coldharbour) |
-| What it adds | flax, a basket |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | flax, a basket, a cloak, a net, a sail |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Add two things that fit together](https://docs.godot.bitflinger.net/guide/ways-to-extend/add-two-things-that-fit-together.html) |
 
@@ -28,14 +28,21 @@ Rules Coldharbour sets:
 | Rule | Type | What it does |
 |---|---|---|
 | `shore.size` | Array | Squares across and down. |
-| `shore.things` | Dictionary | Each thing to gather by name: how `many` there are, what it `gives`, how many seconds it takes to `regrow` (0 for never) and a hex `colour`. `shape` is `peak`, `block`, `diamond` or `dot`; leave it out and the shore picks one. |
-| `recipes` | Dictionary | Each recipe by name: what it `needs` as a dictionary of counts, and what it does: `warms` (a fire, in squares), `feeds`, `shelters` true, or `doubles` a thing you gather. |
-| `day.seconds` | float | How long the daylight lasts. |
+| `shore.things` | Dictionary | Each thing to gather by name: how `many` there are, what it `gives`, how many seconds it takes to `regrow` (0 for never) and a hex `colour`. `look` draws it as a `tree`, `rock`, `bush`, `reeds`, `flower`, `mussels`, `herb` or `shell`; or give a plain `shape`: `peak`, `block`, `diamond` or `dot`. Leave both out and the shore picks a shape. In the journey, `zone` lists the map letters it grows on (grass if left out), and everything grows back. |
+| `recipes` | Dictionary | Each recipe by name: what it `needs` as a dictionary of counts, and what it does: `warms` (a fire, in squares), `feeds`, `shelters` true, `doubles` a thing you gather (or a list of them), `slows_cold` (0.6 is 40% slower), `carries` (how many more of each thing), `sails` (how much faster the boat goes), `lights` (a torch, in seconds), or `gives` other things. `by_fire` true needs a fire near by. `chapters` lists the only chapters that offer it. |
+| `chapters` | Array | The journey, in order, each a Dictionary; the layer's `chapters.gd` says what goes in one. Empty for a game that is only one night. |
+| `journey.things` | Dictionary | Things that grow only in the chapters that name them, in the same form as `shore.things`. |
+| `journey.recipes` | Dictionary | Recipes only for the chapters that name them, in the same form as `recipes`. |
+| `journey.hunger_seconds` | float | How long a full belly lasts in the journey. |
+| `journey.cold_seconds` | float | How long you last in the journey's night air. |
+| `journey.fire_seconds` | float | How long a new fire burns in the journey before it needs wood. |
+| `journey.pack` | int | How many of each thing you can carry in the journey. |
+| `day.seconds` | float | How long one night's daylight lasts. |
 | `night.seconds` | float | How long the night lasts. Outlasting it wins. |
 | `hunger.seconds` | float | How long a full belly lasts. |
 | `cold.seconds` | float | How long you last in the night air without a fire or a shelter. |
 | `seed` | int | 0 lays the shore out differently each time. |
-| `colours` | Dictionary | Hex colours for `day`, `night`, `you`, `fire`, `shelter`, `ink` and `button`. |
+| `colours` | Dictionary | Hex colours for `day` (the grass), `night`, `you`, `fire`, `shelter`, `ink`, `button`, `sand` and `sea`. |
 
 Events Coldharbour sends:
 
@@ -45,14 +52,18 @@ Events Coldharbour sends:
 | `thing.gathered` | You picked something up. | `thing` (String), `held` (int) |
 | `recipe.crafted` | You made something. | `recipe` (String) |
 | `night.fell` | The light has gone. |  |
-| `night.ended` | You lasted until dawn, or did not. | `survived` (bool) |
+| `night.ended` | A night is over: you lasted until dawn, or did not. | `survived` (bool) |
+| `chapter.began` | A chapter was started from its beginning. | `id` (String) |
+| `goal.reached` | One of a chapter's goals is done. `goal` counts from 1. | `chapter` (String), `goal` (int) |
+| `place.finished` | Something was built, brought in, or someone was helped. | `chapter` (String), `place` (String) |
+| `chapter.ended` | A chapter's last goal is done. | `id` (String), `nights` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Coldharbour Flax: two additions that only work together. |
+| [`layer.gd`](layer.gd) | Coldharbour Flax: additions that only work together. |
 
 ## Making your own game from it
 

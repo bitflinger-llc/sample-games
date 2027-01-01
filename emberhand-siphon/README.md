@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Emberhand with a new kind of card: Siphon harms the foe and mends you by as much as got through.
+Three distinct deck-building journeys with Siphon healing actual harm, elite drafts and noncombat routes. Complete the Chronicle, or play a short warm-up.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Emberhand Siphon* |
 | Built on | [Emberhand](../emberhand) |
 | What it adds | a Siphon card with an effect Emberhand doesn't know, done by the child |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.3.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [A new kind of card](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-new-kind-of-card.html) |
 
@@ -33,7 +33,7 @@ Rules Emberhand sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `cards` | Dictionary | Each card by name: `cost` in sparks, and any of `harm`, `guard`, `draw`, `mend`, `sparks` and `weaken`, with a hex `colour`. A card can also name an `effect` of its own, with an `amount` and the `words` shown on the card. `reward` false keeps it out of the rewards. |
+| `cards` | Dictionary | Each card by name: `cost` in sparks, and any of `harm`, `guard`, `draw`, `mend`, `sparks` and `weaken`, with a hex `colour`. A card can also name an `effect` of its own, with an `amount` and the `words` shown on the card. `reward` false keeps it out of the rewards. Expedition adds pierce, break_guard, ember, focus, and carry effects. |
 | `deck.start` | Array | The names of the cards you begin with. |
 | `foes` | Array | Each foe as `name`, `health`, a hex `colour` and a `plan`: a list of `[what, amount]` it repeats, where what is `strike` or `guard`. |
 | `hero.health` | int | Your health for the whole run. |
@@ -41,6 +41,9 @@ Rules Emberhand sets:
 | `turn.draw` | int, 1 to 8 | Cards drawn each turn. |
 | `rewards.offered` | int, 0 to 4 | Cards to choose from after a fight. 0 skips the choice. |
 | `colours` | Dictionary | Hex colours for `back`, `card`, `ink`, `guard` and `button`. |
+| `expedition.routes` | Array | Expedition encounters by act, place, story and choices; a choice is a foe with a plan, art, clue and optional phase, or a noncombat kind rest/forge/shrine. Replacing the authored route leaves the child route intact. |
+| `display.title` | String | Optional title text for a child to distinguish its own presentation. |
+| `expedition.profiles` | Dictionary | Chronicle archetypes by balanced/ember/ward: name, subtitle, story, colour and rare card names. The authored profiles use different starter build and opening effects. |
 
 Events Emberhand sends:
 
@@ -48,7 +51,7 @@ Events Emberhand sends:
 |---|---|---|
 | `world.ready` | The first fight is set. | `table` (Control) |
 | `card.played` | A card was played. | `card` (String) |
-| `card.effect` | A card with an `effect` was played. Do the effect with the functions handed over: `harm(amount)` answers with how much got past the foe's guard. | `card` (String), `effect` (String), `amount` (int), `harm` (Callable), `guard` (Callable), `mend` (Callable), `draw` (Callable), `say` (Callable) |
+| `card.effect` | A card with an effect was played. The supplied harm(amount) returns actual foe health removed past guard; mend(amount) returns actual hero health restored. | `card` (String), `effect` (String), `amount` (int), `harm` (Callable), `guard` (Callable), `mend` (Callable), `draw` (Callable), `say` (Callable) |
 | `turn.ended` | The foe has acted. | `health` (int) |
 | `foe.beaten` | A foe fell. | `foe` (String) |
 | `card.taken` | A reward was added to the deck. | `card` (String) |

@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Kettleworks with gentler prices and a nearer goal, for a shorter, easier brew.
+A sunny Kettleworks for younger players: a picnic for bears, a season with no clocks, and gentler prices in the classic race.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Kettleworks Easy Does It* |
 | Built on | [Kettleworks](../kettleworks) |
-| What it adds | gentler prices, a nearer goal |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | the Bears' Picnic, guests who wait, gentler prices, a nearer goal |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [A rule can be a function](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-rule-can-be-a-function.html) |
 
@@ -35,11 +35,18 @@ Rules Kettleworks sets:
 |---|---|---|
 | `machines` | Dictionary | Each machine by name, cheapest first: its first `cost` in cups and the cups it `brews` each second. |
 | `price.growth` | float, 1 to 2 | Each machine of a kind costs this many times the one before. |
-| `price` | Callable | A function `(cost: float, owned: int) -> float` that says what the next machine costs, from its first `cost` and how many you own. Kettleworks' own grows by `price.growth` each time. |
+| `price` | Callable | A function `(cost: float, owned: int) -> float` that says what the next machine costs, from its first `cost` and how many you own. Kettleworks' own grows by `price.growth` each time. The answer is rounded up to a whole cup. |
 | `tap.cups` | float | Cups a tap brews. |
+| `hold.taps` | float, 0.5 to 20 | Taps a second while the kettle, or the space key, is held. |
 | `tap.share` | float, 0 to 1 | A tap also brews this share of what the machines brew in a second. |
-| `goal` | float | Cups to brew. Reaching it ends the sitting and shows your time. Nothing is saved. |
-| `colours` | Dictionary | Hex colours for `back`, `kettle`, `steam`, `card`, `ink` and `dim`. |
+| `goal` | float | Cups to brew in the classic race. Reaching it ends the race and shows your time. |
+| `colours` | Dictionary | Hex colours for `back`, `kettle`, `steam`, `card`, `ink` and `dim`, and for `brass`, `wall`, `floor`, `panel`, `good` and `bad`. A light `back` makes it day outside. |
+| `season.contracts` | Array | The contracts, in the order they open. Each has an `id`, `name`, `place`, `about`, `intro`, `outro` and `stages`. `contracts.gd` shows every kind of stage: `serve`, `floor` and `taste`. |
+| `season.teas` | Dictionary | Each leaf by name: its `colour`, the `heat` it likes (0 gentle, 1 hot, 2 boiling), seconds to `steep`, `price` a cup, `taste`, and how guests ask for it in `says`. |
+| `season.upgrades` | Dictionary | The machines the shop sells: `name`, `about`, and a `cost` for each one of a kind. |
+| `season.helpers` | Dictionary | Who can help for a shift: `name` and `about`. |
+| `season.relaxed` | bool | Whether a new season starts with no clocks: guests and trains wait, and the needle stops in the band. |
+| `season.ease` | Dictionary | Multiplies how long guests wait (`patience`), what a star takes (`targets`), the time between guests (`gaps`) and how long tea keeps (`fresh`). |
 
 Events Kettleworks sends:
 
@@ -47,7 +54,10 @@ Events Kettleworks sends:
 |---|---|---|
 | `world.ready` | The kettle is on. | `works` (Control) |
 | `machine.bought` | A machine was bought. | `machine` (String), `owned` (int) |
-| `goal.reached` | The goal was brewed. | `seconds` (float), `taps` (int) |
+| `goal.reached` | The race's goal was brewed. | `seconds` (float), `taps` (int) |
+| `shift.started` | A stage of a contract began. | `contract` (String), `stage` (int) |
+| `shift.finished` | A stage ended. No stars means it has to be tried again. | `contract` (String), `stage` (int), `stars` (int), `coins` (int) |
+| `contract.finished` | A contract's last stage was done. | `contract` (String), `stars` (int) |
 
 ## The files
 
@@ -55,6 +65,7 @@ Events Kettleworks sends:
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
 | [`layer.gd`](layer.gd) | Kettleworks Easy Does It: the same works, with gentler prices for younger players. |
+| [`picnic.gd`](picnic.gd) | The Bears' Picnic, and the shorter season around it. |
 
 ## Making your own game from it
 

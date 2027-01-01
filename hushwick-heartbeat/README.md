@@ -12,7 +12,7 @@ Hushwick with a heartbeat in place of the alarm bar: the closer the wardens come
 | Play it | Open **Bitflinger Games** and search for *Hushwick Heartbeat* |
 | Built on | [Hushwick](../hushwick) |
 | What it adds | a heartbeat |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Replace the HUD](https://docs.godot.bitflinger.net/guide/ways-to-extend/replace-the-hud.html) |
 
@@ -42,7 +42,8 @@ Rules Hushwick sets:
 | Rule | Type | What it does |
 |---|---|---|
 | `map` | Array | Rows of text. `#` is a wall, `~` is shadow, `P` is where you start, `L` is the ledger, `E` is the way out, anything else is floor. |
-| `wardens` | Array | Each warden's round as a list of squares `[x, y, x, y, ...]`, walked there and back. |
+| `wardens` | Array | Each warden's round as a list of squares `[x, y, x, y, ...]`, walked there and back. One square `[x, y]` stands still, and `[x, y, turn]` stands and looks about. |
+| `chapters` | Array | The story: chapters with `name`, `about`, `colours` and `rooms`. A room has `id`, `name`, `about`, `line`, `map`, `things`, `wardens` and `nudges`, as in `rooms.gd`. Empty means no story. A new `map` without new chapters has none either. |
 | `warden.speed` | float | How fast a warden walks, in squares a second. |
 | `lamp.reach` | float, 1 to 12 | How far lamplight reaches, in squares. |
 | `lamp.spread` | float, 10 to 170 | How wide the cone of lamplight is, in degrees. |
@@ -57,22 +58,27 @@ Events Hushwick sends:
 | `world.ready` | The house is quiet. | `house` (Control) |
 | `thief.seen` | A warden's lamp found you. | `alarm` (float) |
 | `ledger.taken` | You have the ledger. Now get out. |  |
-| `thief.caught` | The alarm filled and the night started over. | `tries` (int) |
+| `thief.caught` | The alarm filled, and you are back at the door. | `tries` (int) |
 | `thief.escaped` | You left with the ledger. | `seconds` (float), `tries` (int) |
+| `room.entered` | You are at the door of a room. `id` is empty in the quick night. | `id` (String), `name` (String) |
+| `room.left` | A room of the story is finished. | `id` (String), `stars` (int), `seconds` (float) |
+| `thing.used` | A lever, mirror, glyph, book, chime or hourglass was worked. | `id` (String), `kind` (String) |
+| `shelf.pushed` | A bookcase slid to a new square. | `to` (Vector2i) |
+| `keepsake.taken` | You found what a room was hiding. |  |
 
 Slots:
 
 | Name | What it is |
 |---|---|
-| `hud` | A Control laid over the house. Hushwick calls its `show_state(state)` every frame with `note`, `alarm` from 0 to 1, `has_ledger`, `tries`, `seconds` and `hidden`. Hushwick's own draws the note and an alarm bar. |
+| `hud` | A Control laid over the house. Hushwick calls its `show_state(state)` every frame with `note`, `alarm` from 0 to 1, `has_ledger`, `tries`, `seconds`, `hidden`, `seen`, `asleep`, `goal`, `danger` from 0 (no warden near) to 1, and `scale` for the size of the screen. Hushwick's own draws the note and an alarm bar. |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`heart.gd`](heart.gd) | A heart in the corner that beats faster as the alarm rises, in place of Hushwick's bar. |
-| [`layer.gd`](layer.gd) | Hushwick Heartbeat: the alarm bar becomes a heart that beats faster the closer you are to being caught, and pales while you hide in shadow. |
+| [`heart.gd`](heart.gd) | A heart in the corner in place of Hushwick's bar. |
+| [`layer.gd`](layer.gd) | Hushwick Heartbeat: the alarm bar becomes a heart that beats faster the nearer a warden is, and pales while you hide in shadow. |
 
 ## Making your own game from it
 

@@ -1,15 +1,16 @@
 {
   "name": "Looproom",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A music toy: tap squares on a grid to build a loop of notes and drums that plays round and round.",
-  "added": "a step grid, voices made in code with no sound files, tempo buttons, no score and no end",
+  "summary": "A music toy: tap squares to build loops of notes and drums, chain them into songs, and try 13 small projects.",
+  "added": "a step grid, voices made in code with no sound files, four patterns and a song, instruments you can swap, 13 projects, a shelf of saved tunes, no score and no end",
   "genre": "rhythm",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "30-plus",
+  "saving": "checkpoints",
   "difficulty": "gentle",
-  "controls": "Tap a square to turn a note on or off. Slower, Faster and Clear are along the bottom. Keys: minus, plus and C.",
+  "controls": "Tap or drag squares to paint notes; tap a row's name to change its sound. Keys: Space plays, arrows+Enter, Z undo.",
   "cover": {"sky": "#1B1B3A", "ground": "#693668", "accent": "#F4D35E"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/looproom",
@@ -24,13 +25,22 @@
       "rows": {"type": "Array", "about": "Each row from the top: `name`, `voice` (a name in `voices`), `note` as a MIDI number for the tuned voices, and `colour`."},
       "pattern": {"type": "Array", "about": "The loop to start with, a line of text for each row: `x` is on, anything else is off."},
       "voices": {"type": "Dictionary", "about": "Each voice by name, as a function `(t: float, hertz: float) -> float`: the sound `t` seconds into a note of that pitch, from -1 to 1. Comes with `bell`, `pluck`, `kick` and `tick`."},
-      "volume": {"type": "float", "range": [0, 1], "about": "How loud."},
+      "volume": {"type": "float", "range": [0, 1], "about": "How loud. The player has a volume of their own on top."},
+      "note.seconds": {"type": "float", "range": [0.05, 3], "about": "The longest a note may ring. The next note on its row cuts it off."},
+      "scale": {"type": "Array", "about": "The notes a row can be moved to, as semitones above C, from 0 to 11."},
+      "dials": {"type": "Array", "about": "Rules the player can turn while playing, each {key, name, about, low, high, stops, voices}: `key` is the rule, `stops` its settings from least to most, and `voices` the ones it changes. Kept with each tune."},
+      "projects": {"type": "Array", "about": "Small things to try, each {id, name, about, bpm, goals}, with `pattern` to begin from, or `start` true for the starting loop, or `echo` true for tunes that are heard and not seen. goals.gd lists the kinds of goal."},
+      "title": {"type": "String", "about": "The name on the first page."},
+      "title.line": {"type": "String", "about": "The line under the name."},
+      "help": {"type": "Array", "about": "What How it works says, a paragraph each."},
       "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `cell`, `beat`, `ink` and `button`."}
     },
     "events": {
-      "world.ready": {"about": "The loop is playing.", "payload": {"desk": "Control"}},
-      "cell.toggled": {"about": "A square was tapped.", "payload": {"row": "int", "step": "int", "on": "bool"}},
-      "loop.turned": {"about": "The loop came round to its first step.", "payload": {"turns": "int", "notes": "int"}}
+      "world.ready": {"about": "The desk is on screen. Nothing sounds until the player presses Play.", "payload": {"desk": "Control"}},
+      "cell.toggled": {"about": "A square was tapped or painted.", "payload": {"row": "int", "step": "int", "on": "bool"}},
+      "loop.turned": {"about": "The loop came round to its first step.", "payload": {"turns": "int", "notes": "int"}},
+      "round.done": {"about": "A hidden rhythm or tune was copied.", "payload": {"project": "String", "round": "int"}},
+      "project.done": {"about": "Every goal of a project was met.", "payload": {"id": "String"}}
     }
   }
 }

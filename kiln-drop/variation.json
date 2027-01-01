@@ -1,15 +1,16 @@
 {
   "name": "Kiln Drop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A falling-block puzzle: turn and drop clay shapes to fill rows before the kiln fills up.",
-  "added": "a well, falling shapes, rows that clear, a score",
+  "summary": "A falling-block puzzle: turn and drop clay shapes to fill rows. Thirty workshop puzzles, five firings against the clock, and endless play.",
+  "added": "a well, falling shapes, rows that clear, a workshop of 35 jobs with pots, cracked tiles, wet clay and bricks, endless play",
   "genre": "puzzle",
   "perspective": "side-on",
   "players": "1",
-  "session": "5-15",
+  "session": "30-plus",
+  "saving": "checkpoints",
   "difficulty": "moderate",
-  "controls": "Tap the left or right third to move, the middle to turn, and swipe down to drop. Arrow keys work too.",
+  "controls": "Buttons, or drag to move, tap to turn, flick down to drop. Keys: arrows, Space to drop, C to hold.",
   "cover": {"sky": "#1F1612", "ground": "#5A3A2A", "accent": "#FFB86B"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/kiln-drop",
@@ -26,13 +27,21 @@
       "clear.mode": {"type": "String", "about": "`rows` clears full rows. `groups` clears touching cells of one colour and lets the rest fall."},
       "clear.group": {"type": "int", "range": [2, 12], "about": "How many touching cells of one colour clear in `groups` mode."},
       "fall.interval": {"type": "float", "range": [0.05, 3], "about": "Seconds between one-row falls at the start."},
-      "fall.quicken": {"type": "float", "range": [0.5, 1], "about": "The interval is multiplied by this after every clear."}
+      "fall.quicken": {"type": "float", "range": [0.5, 1], "about": "In endless play, the interval is multiplied by this after every clear."},
+      "hold": {"type": "bool", "about": "True lets the player put a piece aside in endless play. A job says so for itself."},
+      "look": {"type": "String", "about": "`clay` for tiles in a brick kiln, `gems` for cut jewels."},
+      "title": {"type": "String", "about": "The name on the first page."},
+      "title.line": {"type": "String", "about": "The line under the name."},
+      "help": {"type": "Array", "about": "What How to play says, a paragraph each."},
+      "tour": {"type": "Array", "about": "The workshop: kilns, each {name, about, jobs}. A job has an id, a name, a goal (`rows`, `cells`, `at_once`, `chain`, `marked`, `slag`, `empty` or `fit`), and either a map, pieces and an answer, or `live` for a firing against the clock. See tour.gd."}
     },
     "events": {
       "world.ready": {"about": "The well is on screen.", "payload": {"well": "Control"}},
       "shape.locked": {"about": "A shape came to rest.", "payload": {"cells": "int"}},
-      "cells.cleared": {"about": "Cells were cleared.", "payload": {"count": "int", "score": "int"}},
-      "game.over": {"about": "A new shape had no room.", "payload": {"score": "int"}}
+      "cells.cleared": {"about": "Cells were cleared.", "payload": {"count": "int", "score": "int", "rows": "int", "chain": "int"}},
+      "game.over": {"about": "The kiln is full, in endless play or a firing.", "payload": {"score": "int"}},
+      "job.started": {"about": "A workshop job began.", "payload": {"id": "String"}},
+      "job.done": {"about": "A workshop job was finished.", "payload": {"id": "String", "star": "bool"}}
     }
   }
 }

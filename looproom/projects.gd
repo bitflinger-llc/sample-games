@@ -1,0 +1,122 @@
+extends RefCounted
+## Looproom's projects: small things to try, each with goals that tick
+## themselves. See goals.gd for the kinds of goal. Rows count from the top:
+## 0 to 2 are bells, 3 to 5 plucks, 6 the tick and 7 the kick.
+##
+## In a project with `echo`, each goal is a rhythm or a tune the player hears
+## and does not see.
+
+const LIST := [
+	{"id": "beat", "name": "First beat", "bpm": 96.0,
+		"about": "Most beats stand on a kick you can walk to. Build one, then put ticks in the gaps.",
+		"goals": [
+			{"say": "A kick at the start of each of the four beats", "kind": "on", "rows": [7], "steps": [0, 4, 8, 12]},
+			{"say": "At least 4 ticks", "kind": "count", "rows": [6], "least": 4},
+			{"say": "No tick lands on a kick's first step", "kind": "off", "rows": [6], "steps": [0, 4, 8, 12]},
+			{"say": "Press Play and hear it go round twice", "kind": "heard", "turns": 2},
+		]},
+	{"id": "echo-beat", "name": "Copy the beat", "bpm": 92.0, "echo": true,
+		"about": "Tap Hear it. A beat plays, but its squares stay hidden. Put it down from what you heard. Hear it as often as you like, and tap Check to see how near you are.",
+		"goals": [
+			{"say": "Kicks only", "kind": "echo", "rows": [7], "lines": ["x...x...x.x....."]},
+			{"say": "Kicks that hurry", "kind": "echo", "rows": [7], "lines": ["x..x..x...x.x..."]},
+			{"say": "Kick and tick", "kind": "echo", "rows": [6, 7], "lines": ["....x.......x...", "x.......x.x....."]},
+			{"say": "A busy one", "kind": "echo", "rows": [6, 7], "lines": ["..x...x...x.x.x.", "x..x....x..x...."]},
+		]},
+	{"id": "five", "name": "One voice at a time", "bpm": 100.0,
+		"about": "A person can only sing one note at a time. Write a tune that somebody could hum.",
+		"pattern": ["", "", "", "", "", "", "....x.......x...", "x.......x......."],
+		"goals": [
+			{"say": "At least 6 notes on the bells and plucks", "kind": "count", "rows": [0, 1, 2, 3, 4, 5], "least": 6},
+			{"say": "At least 4 different notes", "kind": "kinds", "rows": [0, 1, 2, 3, 4, 5], "least": 4},
+			{"say": "Never two of them at once", "kind": "single", "rows": [0, 1, 2, 3, 4, 5]},
+			{"say": "Hear it go round twice. Can you hum it?", "kind": "heard", "turns": 2},
+		]},
+	{"id": "answer", "name": "Question and answer", "bpm": 104.0,
+		"about": "The first half of this loop asks something and stops. Write what comes back. An answer often borrows the question's rhythm and ends lower.",
+		"pattern": ["......x.........", "....x...........", "x.x.............", "", "", "", "", "x.......x......."],
+		"goals": [
+			{"say": "Leave the question alone: E, E, G, A", "kind": "on", "rows": [0, 1, 2], "steps": [0, 2, 4, 6]},
+			{"say": "Beats 3 and 4 hold at least 3 more notes (7 in all)", "kind": "count", "rows": [0, 1, 2, 3, 4, 5], "least": 7},
+			{"say": "The answer uses a pluck", "kind": "count", "rows": [3, 4, 5], "least": 1},
+			{"say": "A breath: nothing but drums on the last two steps", "kind": "off", "rows": [0, 1, 2, 3, 4, 5], "steps": [14, 15]},
+			{"say": "Hear both halves twice", "kind": "heard", "turns": 2},
+		]},
+	{"id": "loud", "name": "Loud and soft", "bpm": 98.0,
+		"about": "Sixteen ticks all alike sound like a machine. Tap the Plain button to change your touch to Loud or Soft, then paint over some of them.",
+		"pattern": ["", "", "", "", "", "", "xxxxxxxxxxxxxxxx", "x.......x......."],
+		"goals": [
+			{"say": "At least 6 soft ticks", "kind": "levels", "rows": [6], "soft": 6},
+			{"say": "At least 3 loud ticks", "kind": "levels", "rows": [6], "loud": 3},
+			{"say": "Still at least 12 ticks", "kind": "count", "rows": [6], "least": 12},
+			{"say": "Hear it go round twice", "kind": "heard", "turns": 2},
+		]},
+	{"id": "rain", "name": "Rain on a window", "bpm": 104.0,
+		"about": "Few notes, slow and high. The gaps are what makes it rain.",
+		"goals": [
+			{"say": "Slow it to 76 or less", "kind": "bpm", "high": 76.0},
+			{"say": "Between 4 and 9 notes in all", "kind": "count", "least": 4, "most": 9},
+			{"say": "At least 3 of them soft", "kind": "levels", "soft": 3},
+			{"say": "No kick", "kind": "count", "rows": [7], "most": 0},
+			{"say": "Listen to it fall three times round", "kind": "heard", "turns": 3},
+		]},
+	{"id": "echo-tune", "name": "Copy the tune", "bpm": 84.0, "echo": true,
+		"about": "The same game with notes. Tap a row's name to hear its note, then find which rows were played.",
+		"goals": [
+			{"say": "Three plucks, going down", "kind": "echo", "rows": [3, 4, 5], "lines": ["x...............", "....x...........", "........x......."]},
+			{"say": "Bells, up and back", "kind": "echo", "rows": [0, 1, 2], "lines": ["........x.......", "....x.......x...", "x..............."]},
+			{"say": "One note comes twice", "kind": "echo", "rows": [2, 3, 4, 5], "lines": ["....x.x.........", "........x.......", "x...............", "............x..."]},
+			{"say": "A whole phrase", "kind": "echo", "rows": [0, 1, 2, 3, 4], "lines": ["..........x.....", "........x.......", "....x.......x...", "..x.............", "x..............."]},
+		]},
+	{"id": "band", "name": "Choose your band", "bpm": 104.0, "start": true,
+		"about": "The same notes can be a music box or a bass guitar. Tap a row's name to give it another instrument, pitch or volume.",
+		"goals": [
+			{"say": "Give at least 2 rows another instrument", "kind": "voices", "least": 2},
+			{"say": "Move at least 1 row to another pitch", "kind": "notes", "least": 1},
+			{"say": "Change the volume of at least 2 rows", "kind": "mix", "least": 2},
+			{"say": "Hear your band twice round", "kind": "heard", "turns": 2},
+		]},
+	{"id": "space", "name": "Take things away", "bpm": 108.0,
+		"about": "This loop is so full that nothing stands out. Take notes away until something does.",
+		"pattern": ["x.x.x.x.x.x.x.x.", ".x.x.x.x.x.x.x.x", "x...x...x...x...", "xx..xx..xx..xx..", "..xx..xx..xx..xx", "x.x.x.x.x.x.x.x.", "xxxxxxxxxxxxxxxx", "x.x.x.x.x.x.x.x."],
+		"goals": [
+			{"say": "Keep between 8 and 18 notes", "kind": "count", "least": 8, "most": 18},
+			{"say": "Keep a kick on the very first step", "kind": "on", "rows": [7], "steps": [0]},
+			{"say": "Leave a hole: nothing at all on steps 7 and 8", "kind": "off", "steps": [6, 7]},
+			{"say": "Hear what is left twice round", "kind": "heard", "turns": 2},
+		]},
+	{"id": "walk", "name": "Walk and swing", "bpm": 116.0,
+		"about": "In a walking bass the low notes step along on every beat. Swing makes every second step come late, like a skip.",
+		"goals": [
+			{"say": "A pluck on every beat", "kind": "on", "rows": [3, 4, 5], "steps": [0, 4, 8, 12]},
+			{"say": "Walk over all 3 plucks", "kind": "kinds", "rows": [3, 4, 5], "least": 3},
+			{"say": "At least 3 ticks or bells between the beats", "kind": "count", "rows": [0, 1, 2, 6], "least": 3},
+			{"say": "Turn on Swing", "kind": "swing"},
+			{"say": "Skip along with it twice round", "kind": "heard", "turns": 2},
+		]},
+	{"id": "ab", "name": "A and B", "bpm": 104.0, "start": true,
+		"about": "Pattern A is done. Make B its partner: the same drums, another tune. More, Copy A to another pattern, saves you the drums. Then put them in a song.",
+		"goals": [
+			{"say": "B has the same tick and kick as A", "kind": "same", "pattern": 1, "as": 0, "rows": [6, 7]},
+			{"say": "B has a tune of its own", "kind": "other", "pattern": 1, "as": 0, "rows": [0, 1, 2, 3, 4, 5]},
+			{"say": "B has at least 4 bells or plucks", "kind": "count", "pattern": 1, "rows": [0, 1, 2, 3, 4, 5], "least": 4},
+			{"say": "A song of 4 or more, with both in it", "kind": "chain", "least": 4, "kinds": 2},
+			{"say": "Switch Loop to Song and hear it to the end", "kind": "song"},
+		]},
+	{"id": "echo-groove", "name": "Copy the groove", "bpm": 88.0, "echo": true,
+		"about": "Drums and notes together. Listen for one thing at a time: the kick first, then the low notes, then the high ones.",
+		"goals": [
+			{"say": "Kick and low notes", "kind": "echo", "rows": [4, 5, 7], "lines": ["......x.........", "x.........x.....", "x.......x......."]},
+			{"say": "Now with a tick", "kind": "echo", "rows": [3, 5, 6, 7], "lines": ["......x.......x.", "x.......x.......", "....x.......x...", "x.....x.x......."]},
+			{"say": "All of it", "kind": "echo", "rows": [0, 2, 4, 6, 7], "lines": ["............x...", "....x.....x.....", "x.......x.......", "..x...x...x...x.", "x.......x..x...."]},
+		]},
+	{"id": "song", "name": "A whole song", "bpm": 104.0,
+		"about": "Everything together: a quiet way in, a fuller middle and a way out. Three patterns are enough.",
+		"goals": [
+			{"say": "A song of 8 or more, from at least 3 patterns", "kind": "chain", "least": 8, "kinds": 3},
+			{"say": "It opens with fewer notes than its busiest part", "kind": "opens"},
+			{"say": "At least 8 notes in pattern B", "kind": "count", "pattern": 1, "least": 8},
+			{"say": "Something is loud and something is soft in B", "kind": "levels", "pattern": 1, "soft": 1, "loud": 1},
+			{"say": "Hear your song from start to end", "kind": "song"},
+		]},
+]

@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Tidepool Trio with pearls in the pool: every pearl in a match doubles its points.
+Tidepool with pearls: 12 pearl beds where pearls sink to be gathered, and pearl shells that double a match.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Tidepool Pearls* |
 | Built on | [Tidepool Trio](../tidepool-trio) |
-| What it adds | pearls |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | the pearl beds: pearls that sink, and pearl shells |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Change an outcome through an event](https://docs.godot.bitflinger.net/guide/ways-to-extend/change-an-outcome.html) |
 
@@ -39,6 +39,10 @@ Rules Tidepool Trio sets:
 | `goal` | int | Points to reach before the moves run out. |
 | `seed` | int | 0 fills the pool differently every game. Any other number fills it the same way. |
 | `colours` | Dictionary | Hex colours for `back`, `pool` and `ink`. |
+| `campaign` | Array | The pools in order: each a Dictionary with id, name, about, map or size, kinds, moves, goals and high. See pools.gd. |
+| `title` | String | The name on the title card. |
+| `about` | String | The words on the title card. |
+| `finale` | String | Said when the last pool's goal is met. |
 
 Events Tidepool Trio sends:
 
@@ -47,13 +51,17 @@ Events Tidepool Trio sends:
 | `world.ready` | The pool is filled. | `pool` (Control) |
 | `match.found` | Shells are about to clear. `kinds` counts them by colour. Change `points` to change what this clear is worth, and set `note` to say why. | `count` (int), `chain` (int), `kinds` (Dictionary), `points` (int), `note` (String) |
 | `shells.cleared` | A line or more cleared. | `count` (int), `chain` (int), `points` (int) |
-| `game.ended` | The moves ran out. | `points` (int), `reached` (bool) |
+| `game.ended` | The first pool, as it was, is over. | `points` (int), `reached` (bool) |
+| `pool.started` | A pool has started. | `pool` (String), `moves` (int) |
+| `goal.reached` | A pool's goals are all met. | `pool` (String), `points` (int), `moves_left` (int) |
+| `card.shown` | A card came up: title, list, intro, pause or done. | `kind` (String) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`beds.gd`](beds.gd) | The pearl beds: Tidepool Pearls' own pools. |
 | [`layer.gd`](layer.gd) | Tidepool Pearls: a sixth shell, the pearl, and every pearl in a match doubles what that match is worth. |
 
 ## Making your own game from it

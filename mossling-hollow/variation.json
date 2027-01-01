@@ -1,19 +1,20 @@
 {
   "name": "Mossling Hollow",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk.",
-  "added": "a herd that wanders and grows, berries to carry, glints to bank at the well, one day on the clock",
+  "summary": "A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk. Twelve days on a ranch you keep, or one quick day.",
+  "added": "a season of twelve days with rain, a magpie, a cold night and a fair, eight kinds of mossling raised by what they eat, lands to open, roofs and beds to place, and a ranch that is saved",
   "genre": "simulation",
   "perspective": "third-person",
   "players": "1",
-  "session": "under-5",
+  "session": "30-plus",
   "difficulty": "gentle",
-  "controls": "Drag anywhere to walk, or use WASD. Walk into berries, mosslings, glints and the well.",
+  "controls": "Drag or WASD to walk into berries, mosslings, glints and the well. E acts, B bell, 1-4 pick a berry, Esc rests.",
   "cover": {"sky": "#A8D5BA", "ground": "#4F7F5A", "accent": "#F6C453"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/mossling-hollow",
   "parent": null,
+  "saving": "checkpoints",
   "entry": "layer.gd",
   "open": ["rules.*", "items"],
   "seal": [],
@@ -31,7 +32,20 @@
       "keeper.speed": {"type": "float", "range": [1, 20], "about": "How fast you walk."},
       "keeper.carries": {"type": "int", "range": [1, 20], "about": "Berries you can carry at once."},
       "seed": {"type": "int", "about": "The number the hollow is laid out from."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `grass`, `bush`, `berry`, `glint`, `well` and `keeper`."}
+      "colours": {"type": "Dictionary", "about": "Hex colours for `sky`, `grass`, `bush`, `berry`, `glint`, `well` and `keeper`. A child can add `path`, `roof`, `tuft`, `print` and the others art.gd reads."},
+      "season": {"type": "Array", "about": "The days of the season, in order: each has an `id`, `title`, `say`, `light` in seconds, `steps` of goals and a `star`, and switches such as `storm`, `cold` and `night`. See season.gd. Empty leaves only the one-day game."},
+      "season.herd_start": {"type": "int", "range": [1, 20], "about": "Mosslings on the ranch's first morning."},
+      "season.herd_most": {"type": "int", "range": [4, 40], "about": "How many the ranch has room for."},
+      "berries": {"type": "Dictionary", "about": "Each kind of berry: its `name`, `colour` and `shape`."},
+      "kinds": {"type": "Dictionary", "about": "Each kind of mossling: its `name`, `colour`, the meals it comes `from`, the berry it `loves` and what it is good at."},
+      "lands": {"type": "Dictionary", "about": "Each land: where it is, its size, colours, berry and what its gate costs."},
+      "places": {"type": "Dictionary", "about": "Where roofs, beds, lanterns, the nest and the fair ring can stand."},
+      "shop": {"type": "Array", "about": "What the well sells, and what each costs."},
+      "cost.roof": {"type": "int", "range": [0, 99], "about": "Glints to put up a roof."},
+      "cost.bed": {"type": "int", "range": [0, 99], "about": "Glints to plant a bed."},
+      "cost.lantern": {"type": "int", "range": [0, 99], "about": "Glints to light a lantern."},
+      "lantern.seconds": {"type": "float", "range": [10, 600], "about": "How long a lantern burns."},
+      "cold.seconds": {"type": "float", "range": [10, 600], "about": "How long a mossling lasts in the cold before it needs warming."}
     },
     "items": {
       "mossling": {"about": "One mossling, standing on the ground at its origin and facing +z. Its part named `Body` takes the mossling's colour."},
@@ -43,7 +57,11 @@
       "mossling.fed": {"about": "A mossling ate a berry.", "payload": {"herd": "int"}},
       "mossling.split": {"about": "A well-fed mossling became two.", "payload": {"herd": "int"}},
       "glints.banked": {"about": "You dropped glints in the well.", "payload": {"banked": "int"}},
-      "day.ended": {"about": "Dusk. The day is scored.", "payload": {"banked": "int", "herd": "int"}}
+      "day.ended": {"about": "Dusk. The day is scored.", "payload": {"banked": "int", "herd": "int"}},
+      "day.began": {"about": "A day of the season starts, or is gone back to.", "payload": {"day": "int", "id": "String"}},
+      "goal.reached": {"about": "One of the day's goals is done.", "payload": {"day": "String", "goal": "String"}},
+      "goals.finished": {"about": "All of the day's work is done.", "payload": {"day": "String"}},
+      "season.ended": {"about": "The last day of the season is over.", "payload": {"stars": "int", "kinds": "int"}}
     }
   }
 }

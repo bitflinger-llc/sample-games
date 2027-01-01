@@ -1,15 +1,16 @@
 {
   "name": "Kettleworks",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "An idle clicker: tap to brew, buy machines that brew for you, and watch the numbers run away.",
-  "added": "a kettle to tap, machines that brew on their own, prices that climb, a goal to race to in one sitting",
+  "summary": "Run a tea works for a season: heat, steep and pour through six contracts, or race to a million cups in the classic clicker.",
+  "added": "six contracts with orders, a market, trains, blends and factory floors, a shop, and the classic race with machines that brew on their own",
   "genre": "simulation",
   "perspective": "board",
   "players": "1",
-  "session": "5-15",
-  "difficulty": "gentle",
-  "controls": "Tap the kettle to brew a cup. Tap a machine on the right to buy it when you can afford it.",
+  "session": "30-plus",
+  "saving": "checkpoints",
+  "difficulty": "moderate",
+  "controls": "Tap a tea, then a kettle; tap when the needle is in the band, then pour. Classic: hold the kettle, tap machines.",
   "cover": {"sky": "#FFF1D0", "ground": "#DD1C1A", "accent": "#086788"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/kettleworks",
@@ -21,16 +22,26 @@
     "rules": {
       "machines": {"type": "Dictionary", "about": "Each machine by name, cheapest first: its first `cost` in cups and the cups it `brews` each second."},
       "price.growth": {"type": "float", "range": [1, 2], "about": "Each machine of a kind costs this many times the one before."},
-      "price": {"type": "Callable", "about": "A function `(cost: float, owned: int) -> float` that says what the next machine costs, from its first `cost` and how many you own. Kettleworks' own grows by `price.growth` each time."},
+      "price": {"type": "Callable", "about": "A function `(cost: float, owned: int) -> float` that says what the next machine costs, from its first `cost` and how many you own. Kettleworks' own grows by `price.growth` each time. The answer is rounded up to a whole cup."},
       "tap.cups": {"type": "float", "about": "Cups a tap brews."},
+      "hold.taps": {"type": "float", "range": [0.5, 20], "about": "Taps a second while the kettle, or the space key, is held."},
       "tap.share": {"type": "float", "range": [0, 1], "about": "A tap also brews this share of what the machines brew in a second."},
-      "goal": {"type": "float", "about": "Cups to brew. Reaching it ends the sitting and shows your time. Nothing is saved."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `kettle`, `steam`, `card`, `ink` and `dim`."}
+      "goal": {"type": "float", "about": "Cups to brew in the classic race. Reaching it ends the race and shows your time."},
+      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `kettle`, `steam`, `card`, `ink` and `dim`, and for `brass`, `wall`, `floor`, `panel`, `good` and `bad`. A light `back` makes it day outside."},
+      "season.contracts": {"type": "Array", "about": "The contracts, in the order they open. Each has an `id`, `name`, `place`, `about`, `intro`, `outro` and `stages`. `contracts.gd` shows every kind of stage: `serve`, `floor` and `taste`."},
+      "season.teas": {"type": "Dictionary", "about": "Each leaf by name: its `colour`, the `heat` it likes (0 gentle, 1 hot, 2 boiling), seconds to `steep`, `price` a cup, `taste`, and how guests ask for it in `says`."},
+      "season.upgrades": {"type": "Dictionary", "about": "The machines the shop sells: `name`, `about`, and a `cost` for each one of a kind."},
+      "season.helpers": {"type": "Dictionary", "about": "Who can help for a shift: `name` and `about`."},
+      "season.relaxed": {"type": "bool", "about": "Whether a new season starts with no clocks: guests and trains wait, and the needle stops in the band."},
+      "season.ease": {"type": "Dictionary", "about": "Multiplies how long guests wait (`patience`), what a star takes (`targets`), the time between guests (`gaps`) and how long tea keeps (`fresh`)."}
     },
     "events": {
       "world.ready": {"about": "The kettle is on.", "payload": {"works": "Control"}},
       "machine.bought": {"about": "A machine was bought.", "payload": {"machine": "String", "owned": "int"}},
-      "goal.reached": {"about": "The goal was brewed.", "payload": {"seconds": "float", "taps": "int"}}
+      "goal.reached": {"about": "The race's goal was brewed.", "payload": {"seconds": "float", "taps": "int"}},
+      "shift.started": {"about": "A stage of a contract began.", "payload": {"contract": "String", "stage": "int"}},
+      "shift.finished": {"about": "A stage ended. No stars means it has to be tried again.", "payload": {"contract": "String", "stage": "int", "stars": "int", "coins": "int"}},
+      "contract.finished": {"about": "A contract's last stage was done.", "payload": {"contract": "String", "stars": "int"}}
     }
   }
 }

@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A falling-block puzzle: turn and drop clay shapes to fill rows before the kiln fills up.
+A falling-block puzzle: turn and drop clay shapes to fill rows. Thirty workshop puzzles, five firings against the clock, and endless play.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Kiln Drop* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | Games built on it | [Gem Kiln](../gem-kiln) |
 
@@ -33,7 +33,13 @@ Rules Kiln Drop sets:
 | `clear.mode` | String | `rows` clears full rows. `groups` clears touching cells of one colour and lets the rest fall. |
 | `clear.group` | int, 2 to 12 | How many touching cells of one colour clear in `groups` mode. |
 | `fall.interval` | float, 0.05 to 3 | Seconds between one-row falls at the start. |
-| `fall.quicken` | float, 0.5 to 1 | The interval is multiplied by this after every clear. |
+| `fall.quicken` | float, 0.5 to 1 | In endless play, the interval is multiplied by this after every clear. |
+| `hold` | bool | True lets the player put a piece aside in endless play. A job says so for itself. |
+| `look` | String | `clay` for tiles in a brick kiln, `gems` for cut jewels. |
+| `title` | String | The name on the first page. |
+| `title.line` | String | The line under the name. |
+| `help` | Array | What How to play says, a paragraph each. |
+| `tour` | Array | The workshop: kilns, each {name, about, jobs}. A job has an id, a name, a goal (`rows`, `cells`, `at_once`, `chain`, `marked`, `slag`, `empty` or `fit`), and either a map, pieces and an answer, or `live` for a firing against the clock. See tour.gd. |
 
 Events Kiln Drop sends:
 
@@ -41,16 +47,23 @@ Events Kiln Drop sends:
 |---|---|---|
 | `world.ready` | The well is on screen. | `well` (Control) |
 | `shape.locked` | A shape came to rest. | `cells` (int) |
-| `cells.cleared` | Cells were cleared. | `count` (int), `score` (int) |
-| `game.over` | A new shape had no room. | `score` (int) |
+| `cells.cleared` | Cells were cleared. | `count` (int), `score` (int), `rows` (int), `chain` (int) |
+| `game.over` | The kiln is full, in endless play or a firing. | `score` (int) |
+| `job.started` | A workshop job began. | `id` (String) |
+| `job.done` | A workshop job was finished. | `id` (String), `star` (bool) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`goals.gd`](goals.gd) | Reads one job of the `tour` rule: sets a kiln up for it, says what it asks for in words, and knows when it is done. |
+| [`kiln.gd`](kiln.gd) | The rules of the kiln, with nothing to draw: the grid, the falling piece, what is next and held, and what clears. |
 | [`layer.gd`](layer.gd) | Kiln Drop: a falling-block puzzle root. |
-| [`well.gd`](well.gd) | The well: the grid, the falling shape, clearing, scoring and the drawing. |
+| [`paint.gd`](paint.gd) | How the kiln looks: bricks, the arch, clay tiles, gems and the marks on them. |
+| [`sounds.gd`](sounds.gd) | A few short sounds, made from numbers when the game starts. |
+| [`tour.gd`](tour.gd) | The jobs of Kiln Drop's workshop: five kilns, each with six puzzles and one firing against the clock. |
+| [`well.gd`](well.gd) | The game on screen: its pages, the well, the buttons and every way to play it. |
 
 ## Making your own game from it
 

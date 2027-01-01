@@ -1,27 +1,18 @@
 extends Node
-## Hushwick: a stealth root. The house is rows of text and each warden's round
+## Hushwick: a stealth root. A house is rows of text and each warden's round
 ## is a list of squares, so a game built on this one is a new house by
-## rewriting two rules.
+## rewriting two rules. The story is a third: `chapters`, a list of rooms with
+## levers, moonbeams and bookcases in them.
 
 const House := preload("house.gd")
 const Meter := preload("meter.gd")
+const Rooms := preload("rooms.gd")
 
 
 func _ready() -> void:
-	Variations.set_rule("map", [
-		"####################",
-		"#P...#......#.....E#",
-		"#....#.~~...#..~...#",
-		"#....#......#......#",
-		"#.~..........~.....#",
-		"#....#......#......#",
-		"###.####.####..~####",
-		"#......#....#......#",
-		"#.~....#..L.....~..#",
-		"#......~....#......#",
-		"####################",
-	])
-	Variations.set_rule("wardens", [[8, 1, 8, 5, 10, 5, 10, 1], [14, 3, 17, 3, 17, 5, 14, 5], [2, 9, 5, 9, 5, 7, 2, 7], [9, 7, 9, 9, 13, 9]])
+	Variations.set_rule("map", Rooms.HOUSE)
+	Variations.set_rule("wardens", [[8, 1, 8, 5, 10, 5, 10, 1], [14, 3, 17, 3, 17, 5, 14, 5], [2, 9, 5, 9, 5, 7, 2, 7], [9, 7, 9, 9, 11, 9, 11, 7]])
+	Variations.set_rule("chapters", Rooms.CHAPTERS)
 	Variations.set_rule("warden.speed", 1.6)
 	Variations.set_rule("lamp.reach", 4.2)
 	Variations.set_rule("lamp.spread", 64.0)

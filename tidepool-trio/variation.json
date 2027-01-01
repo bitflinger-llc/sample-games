@@ -1,36 +1,129 @@
 {
   "name": "Tidepool Trio",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "A match-three: swap two shells to line up three, and let the tide bring more.",
+  "summary": "A match-three by the sea: 24 pools with sand to wash away, barnacles, rocks, waves and whirls, three medals each.",
   "added": "a pool of shells to swap, lines that clear, falls that chain, a count of moves",
   "genre": "puzzle",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "gentle",
-  "controls": "Swipe a shell toward a neighbour to swap them. A swap must line up three or more.",
-  "cover": {"sky": "#0B3954", "ground": "#087E8B", "accent": "#FF5A5F"},
+  "controls": "Tap a shell, then a neighbour, or swipe it. Keys: arrows move, Space picks up, arrow swaps. H shows a swap.",
+  "cover": {
+    "sky": "#0B3954",
+    "ground": "#087E8B",
+    "accent": "#FF5A5F"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/tidepool-trio",
   "parent": null,
   "entry": "layer.gd",
-  "open": ["rules.*"],
+  "open": [
+    "rules.*"
+  ],
   "seal": [],
   "offers": {
     "rules": {
-      "pool.size": {"type": "Array", "about": "Shells across and down."},
-      "shells": {"type": "Array", "about": "Hex colours, one for each kind of shell. Fewer kinds is easier."},
-      "moves": {"type": "int", "range": [1, 99], "about": "Swaps in a game."},
-      "goal": {"type": "int", "about": "Points to reach before the moves run out."},
-      "seed": {"type": "int", "about": "0 fills the pool differently every game. Any other number fills it the same way."},
-      "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `pool` and `ink`."}
+      "pool.size": {
+        "type": "Array",
+        "about": "Shells across and down."
+      },
+      "shells": {
+        "type": "Array",
+        "about": "Hex colours, one for each kind of shell. Fewer kinds is easier."
+      },
+      "moves": {
+        "type": "int",
+        "range": [
+          1,
+          99
+        ],
+        "about": "Swaps in a game."
+      },
+      "goal": {
+        "type": "int",
+        "about": "Points to reach before the moves run out."
+      },
+      "seed": {
+        "type": "int",
+        "about": "0 fills the pool differently every game. Any other number fills it the same way."
+      },
+      "colours": {
+        "type": "Dictionary",
+        "about": "Hex colours for `back`, `pool` and `ink`."
+      },
+      "campaign": {
+        "type": "Array",
+        "about": "The pools in order: each a Dictionary with id, name, about, map or size, kinds, moves, goals and high. See pools.gd."
+      },
+      "title": {
+        "type": "String",
+        "about": "The name on the title card."
+      },
+      "about": {
+        "type": "String",
+        "about": "The words on the title card."
+      },
+      "finale": {
+        "type": "String",
+        "about": "Said when the last pool's goal is met."
+      }
     },
     "events": {
-      "world.ready": {"about": "The pool is filled.", "payload": {"pool": "Control"}},
-      "match.found": {"about": "Shells are about to clear. `kinds` counts them by colour. Change `points` to change what this clear is worth, and set `note` to say why.", "payload": {"count": "int", "chain": "int", "kinds": "Dictionary", "points": "int", "note": "String"}},
-      "shells.cleared": {"about": "A line or more cleared.", "payload": {"count": "int", "chain": "int", "points": "int"}},
-      "game.ended": {"about": "The moves ran out.", "payload": {"points": "int", "reached": "bool"}}
+      "world.ready": {
+        "about": "The pool is filled.",
+        "payload": {
+          "pool": "Control"
+        }
+      },
+      "match.found": {
+        "about": "Shells are about to clear. `kinds` counts them by colour. Change `points` to change what this clear is worth, and set `note` to say why.",
+        "payload": {
+          "count": "int",
+          "chain": "int",
+          "kinds": "Dictionary",
+          "points": "int",
+          "note": "String"
+        }
+      },
+      "shells.cleared": {
+        "about": "A line or more cleared.",
+        "payload": {
+          "count": "int",
+          "chain": "int",
+          "points": "int"
+        }
+      },
+      "game.ended": {
+        "about": "The first pool, as it was, is over.",
+        "payload": {
+          "points": "int",
+          "reached": "bool"
+        }
+      },
+      "pool.started": {
+        "about": "A pool has started.",
+        "payload": {
+          "pool": "String",
+          "moves": "int"
+        }
+      },
+      "goal.reached": {
+        "about": "A pool's goals are all met.",
+        "payload": {
+          "pool": "String",
+          "points": "int",
+          "moves_left": "int"
+        }
+      },
+      "card.shown": {
+        "about": "A card came up: title, list, intro, pause or done.",
+        "payload": {
+          "kind": "String"
+        }
+      }
     }
-  }
+  },
+  "saving": "checkpoints"
 }

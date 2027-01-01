@@ -1,9 +1,10 @@
 extends Node
 ## Emberhand: a deck-builder root. Cards and foes are rules, each one a short
 ## list of numbers, so a game built on this adds a card or a foe by adding a
-## line. A run is three fights and nothing is kept afterwards.
+## line. Quick Run retains three fights; the longer expedition adds routes.
 
 const Table := preload("table.gd")
+const Expedition := preload("expedition.gd")
 
 
 func _ready() -> void:
@@ -18,6 +19,14 @@ func _ready() -> void:
 		"feint": {"cost": 1, "harm": 4, "weaken": 4, "colour": "7b4fe0"},
 		"riposte": {"cost": 1, "harm": 5, "guard": 5, "colour": "7b4fe0"},
 	})
+	var cards: Dictionary = Variations.rule("cards").duplicate(true)
+	var additions := Expedition.cards()
+	for card in additions:
+		additions[card]["expedition"] = true
+	cards.merge(additions, true)
+	Variations.set_rule("cards", cards)
+	Variations.set_rule("expedition.routes", Expedition.routes())
+	Variations.set_rule("expedition.profiles", Expedition.profiles())
 	Variations.set_rule("deck.start", ["jab", "jab", "jab", "jab", "brace", "brace", "brace", "brace", "kindle"])
 	Variations.set_rule("foes", [
 		{"name": "Ash Hound", "health": 34, "colour": "f6b93b", "plan": [["strike", 7], ["strike", 9], ["guard", 6]]},

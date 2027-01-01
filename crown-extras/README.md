@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Crown Round with a third minigame, four players and a longer game.
+Crown Round with three hold-and-release minigames, a harbour board, four players and longer quick parties.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Crown Round: Steady Hands* |
 | Built on | [Crown Round](../crown-round) |
-| What it adds | the Steady minigame, a fourth player, six rounds |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | the Steady, Sky Lantern and Pour minigames, the Quiet Harbour board, a fourth player, six rounds |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 
 ## What you can change when you extend it
@@ -34,6 +34,8 @@ Items:
 | Name | What it is |
 |---|---|
 | `steady` | The Steady minigame. Register an item of your own and it joins the rotation. |
+| `sky-lantern` | The Sky Lantern minigame: hold to rise, let go to sink. |
+| `pour` | The Pour minigame: hold to fill a glass, let go at the line. |
 
 From [Crown Round](../crown-round):
 
@@ -41,15 +43,20 @@ Rules Crown Round sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `players.count` | int, 2 to 4 | How many players pass the phone around. |
+| `players.count` | int, 2 to 4 | How many players the setup screen starts with. |
 | `players.most` | int | The most players the board has room for. |
 | `players.colours` | Array | A hex colour for each player. |
-| `rounds.count` | int, 1 to 20 | How many rounds are played before the crown is given. |
-| `board.spaces` | Array | The ring of spaces, each `gain`, `lose`, `plain` or `swap`. |
+| `rounds.count` | int, 1 to 20 | How many rounds a quick party plays before the crown is given. |
+| `board.spaces` | Array | The ring a quick party plays on. Each space is `gain`, `lose`, `plain`, `swap`, `charm`, `duel`, `wheel`, `lantern`, `stall` or `throne`. |
 | `stars.gain` | int | Stars for landing on a `gain` space. |
 | `stars.lose` | int | Stars lost on a `lose` space. |
-| `stars.minigame` | int | Stars for winning a minigame. |
+| `stars.minigame` | int | Stars for winning a minigame. Players who tie each get all of them. |
+| `stars.runner_up` | int | Stars for coming second in a minigame, when nobody tied for first. |
+| `stars.duel` | int | Stars the loser of a duel pays the winner. |
 | `spin.most` | int, 2 to 12 | The highest number a spin can give. |
+| `spin.nudge` | int, 0 to 20 | What it costs to move one further than the spin. 0 takes the choice away. |
+| `festival.boards` | Array | The boards of a festival, in order. `boards.gd` says what each holds: a ring of spaces and side paths. |
+| `festival.rounds` | Array | Rounds on each festival board for two, three and four players. |
 
 Events Crown Round sends:
 
@@ -57,27 +64,31 @@ Events Crown Round sends:
 |---|---|---|
 | `world.ready` | The board is on screen. | `board` (Control) |
 | `turn.taken` | A player spun and moved. | `player` (int), `spin` (int), `space` (String) |
-| `minigame.won` | A minigame finished. | `minigame` (String), `player` (int) |
-| `game.over` | The last round ended. | `winner` (int), `stars` (int) |
+| `minigame.won` | A minigame finished. | `minigame` (String), `player` (int), `players` (Array) |
+| `duel.won` | A duel finished with a winner. | `minigame` (String), `player` (int), `loser` (int), `stars` (int) |
+| `game.over` | The last round ended. | `winner` (int), `stars` (int), `winners` (Array) |
 
 Items:
 
 | Name | What it is |
 |---|---|
-| `*` | Every item is a minigame: a function that returns a new node extending `minigame.gd`. Register one and it joins the rotation. |
+| `*` | Every item is a minigame: a function that returns a new node extending `minigame.gd`. Register one and it joins the rotation. A new deck starts with the ones later layers added, one in every two. |
 
 Scripts a game built on it can load:
 
 | Name | What it is |
 |---|---|
 | `minigame.gd` | The base every minigame extends. Set `title` and `how`, draw and take input, and call `finish(score)` when the player's go is over. The highest score wins. |
+| `party_game.gd` | Builds on `minigame.gd`: difficulty that is the same for every seat, drawing that suits any screen, and buttons for fingers and arrow keys. Set the go up in `begin`. |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`layer.gd`](layer.gd) | Adds one minigame to Crown Round's rotation by registering one more item, and changes two rules. |
+| [`feather.gd`](feather.gd) | Hold to lift the lantern, let go to let it sink. |
+| [`layer.gd`](layer.gd) | Adds three hold-and-release minigames to Crown Round's rotation by registering three more items, puts a board of its own in the festival, and changes three rules. |
+| [`pour.gd`](pour.gd) | Hold to pour, and let go at the line. |
 | [`steady.gd`](steady.gd) | Hold for exactly the `steady.seconds` rule, three seconds unless a game built on this one changes it, with no clock to look at. |
 
 ## Making your own game from it

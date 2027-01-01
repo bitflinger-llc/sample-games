@@ -23,39 +23,39 @@ root opened and nothing below it sealed.
 | [Burrowmate](burrowmate) | a root | A cosy eight-chapter pet care journey with little games, keepsakes and 40 untimed activity-book puzzles. Includes a classic 150-second day. |
 | ↳ [Burrowmate Name Tag](burrowmate-name-tag) | [Burrowmate](burrowmate) | The Burrowmate journey and activity book, plus a persistent personal name that follows your pet through care, growth and keepsakes. |
 | [Cinder Road](cinder-road) | a root | An amber RPG through Hearthwick, branching wood and marsh paths, working ruins and a two-phase Wyrm. |
-| [Coldharbour](coldharbour) | a root | A survival crafting game: gather, make a fire and a shelter, and last one night on the shore. |
-| ↳ [Coldharbour Flax](coldharbour-flax) | [Coldharbour](coldharbour) | Coldharbour with flax on the shore, and a basket made from it that doubles every berry you pick. |
-| [Crown Round](crown-round) | a root | A party board game for two to four players on one phone: spin, move, and win stars in quick minigames. |
-| ↳ [Crown Round: Steady Hands](crown-extras) | [Crown Round](crown-round) | Crown Round with a third minigame, four players and a longer game. |
+| [Coldharbour](coldharbour) | a root | A survival crafting game: gather, make fire and shelter, and find a way home over eight chapters, or just last one night. |
+| ↳ [Coldharbour Flax](coldharbour-flax) | [Coldharbour](coldharbour) | Coldharbour with flax on the shore: weave a basket for berries, a cloak against the cold, a net for fish and a sail for the way home. |
+| [Crown Round](crown-round) | a root | A party board game for two to four players on one phone: spin, choose your path, and win stars in twelve quick minigames. |
+| ↳ [Crown Round: Steady Hands](crown-extras) | [Crown Round](crown-round) | Crown Round with three hold-and-release minigames, a harbour board, four players and longer quick parties. |
 | [Dealer's Table](dealers-table) | a root | A short fictional score-only card game, plus 80 offline arithmetic, pattern, memory and logic puzzles. |
 | ↳ [Low Deck Twenty-One](low-deck-twenty-one) | [Dealer's Table](dealers-table) | Dealer's Table with no face cards, a target of 18 and a eight-chapter card logic journey. |
-| [Emberhand](emberhand) | a root | A deck-builder: play a hand of cards each turn, beat three foes, and add a card after each. |
-| ↳ [Emberhand Siphon](emberhand-siphon) | [Emberhand](emberhand) | Emberhand with a new kind of card: Siphon harms the foe and mends you by as much as got through. |
+| [Emberhand](emberhand) | a root | Three distinct deck-building journeys with starter archetypes, elite drafts and noncombat routes. Complete the Chronicle, or play a short three-foe warm-up. |
+| ↳ [Emberhand Siphon](emberhand-siphon) | [Emberhand](emberhand) | Three distinct deck-building journeys with Siphon healing actual harm, elite drafts and noncombat routes. Complete the Chronicle, or play a short warm-up. |
 | [Four Abreast](four-abreast) | a root | Drop counters in turn and be first to line up four. Quick games, six lessons, thirty puzzles and a league of ten opponents. |
 | ↳ [Four Abreast Blocker](four-abreast-blocker) | [Four Abreast](four-abreast) | Four in a row against Blocker, a bot that always blocks you first. Beat it seven ways, on seven racks. |
-| [Glasswork](glasswork) | a root | A brick-breaker: keep the bead in the air and shatter every pane. |
-| ↳ [Glasswork Fireglass](glasswork-fireglass) | [Glasswork](glasswork) | Glasswork with a fire boon: for six seconds your beads melt through every pane they touch. |
+| [Glasswork](glasswork) | a root | A brick-breaker in stained glass: twenty windows to shatter, each a picture with a trick of its own. |
+| ↳ [Glasswork Fireglass](glasswork-fireglass) | [Glasswork](glasswork) | Glasswork with a fire boon: for six seconds your beads melt through glass. Sixteen windows of iron and ice to use it on. |
 | [Hivelines](hivelines) | a root | Plan and grow a honeycomb colony across twelve themed gardens and 36 distinct trials, or play a classic match. |
-| [Hushwick](hushwick) | a root | A stealth game: slip past the wardens' lamplight, take the ledger and get out unseen. |
+| [Hushwick](hushwick) | a root | A storybook sneaking game: 24 puzzle rooms in a sleepy old house, and a quick night of slipping past the wardens' lamplight. |
 | ↳ [Hushwick Heartbeat](hushwick-heartbeat) | [Hushwick](hushwick) | Hushwick with a heartbeat in place of the alarm bar: the closer the wardens come, the faster it beats. |
-| [Kettleworks](kettleworks) | a root | An idle clicker: tap to brew, buy machines that brew for you, and watch the numbers run away. |
-| ↳ [Kettleworks Easy Does It](kettleworks-easy-does-it) | [Kettleworks](kettleworks) | Kettleworks with gentler prices and a nearer goal, for a shorter, easier brew. |
-| [Kiln Drop](kiln-drop) | a root | A falling-block puzzle: turn and drop clay shapes to fill rows before the kiln fills up. |
-| ↳ [Gem Kiln](gem-kiln) | [Kiln Drop](kiln-drop) | Kiln Drop turned into a colour-matching game: drop pairs of gems and join four of a colour. |
+| [Kettleworks](kettleworks) | a root | Run a tea works for a season: heat, steep and pour through six contracts, or race to a million cups in the classic clicker. |
+| ↳ [Kettleworks Easy Does It](kettleworks-easy-does-it) | [Kettleworks](kettleworks) | A sunny Kettleworks for younger players: a picnic for bears, a season with no clocks, and gentler prices in the classic race. |
+| [Kiln Drop](kiln-drop) | a root | A falling-block puzzle: turn and drop clay shapes to fill rows. Thirty workshop puzzles, five firings against the clock, and endless play. |
+| ↳ [Gem Kiln](gem-kiln) | [Kiln Drop](kiln-drop) | Kiln Drop turned into a colour-matching game: drop gems in twos and threes, join four of a colour and set off chains. |
 | [Kinesis Kit](kinesis-kit) | a root | The rules of Kinesis and a practice hall: warm things, chill things, learn routines, mind your Strain. Build a story on it. |
 | ↳ [Wrenfield](wrenfield) | [Kinesis Kit](kinesis-kit) | A school on a cold coast to walk through: a wet courtyard, a sealed atrium, a boathouse, an engine house, a drill hall, a classroom, a dining hall, a map room and a boiler house. |
 | ↳ ↳ [Kinesis](kinesis) | [Wrenfield](wrenfield) | Freshman year at a school where every mind bends heat its own way. Arrival day, and the first day of classes. |
-| [Knotwork](knotwork) | a root | A tangle puzzle: drag the knots until no two threads cross. |
-| ↳ [Knotwork Daily](knotwork-daily) | [Knotwork](knotwork) | Two new tangles every day, the same for every player, so friends can compare their moves. |
-| [Lantern Ward](lantern-ward) | a root | A tower defence: light lanterns along the road so the gloom never reaches the gate. |
-| ↳ [Lantern Ward Arc](lantern-ward-arc) | [Lantern Ward](lantern-ward) | Lantern Ward with an arc lantern whose light jumps from one gloom to the next. |
+| [Knotwork](knotwork) | a root | Drag the knots until no two threads cross, and see what picture was hiding. 36 pictures in six chapters, and quick tangles without end. |
+| ↳ [Knotwork Daily](knotwork-daily) | [Knotwork](knotwork) | Two new tangles every day, the same for every player, so friends can compare their moves. With Knotwork's 36 pictures for when today is done. |
+| [Lantern Ward](lantern-ward) | a root | A tower defence: light lanterns along the road so the gloom never reaches the gate. Ten wards, nine kinds of gloom, and a vigil without end. |
+| ↳ [Lantern Ward Arc](lantern-ward-arc) | [Lantern Ward](lantern-ward) | Lantern Ward with an arc lantern whose light jumps from one gloom to the next, and six wards made for it. |
 | [Letter Loom](letter-loom) | a root | A word game: spell words from seven letters and weave each one into a cloth, over 32 racks of hunts, clues, chains and ladders. |
-| [Looproom](looproom) | a root | A music toy: tap squares on a grid to build a loop of notes and drums that plays round and round. |
-| ↳ [Looproom Warble](looproom-warble) | [Looproom](looproom) | Looproom with two new sounds: a warble that wobbles in pitch, and a clap. |
-| [Mirrorbloom](mirrorbloom) | a root | A drawing toy: every stroke of your finger is mirrored round the middle into a kaleidoscope pattern. |
-| ↳ [Mirrorbloom Glitter](mirrorbloom-glitter) | [Mirrorbloom](mirrorbloom) | Mirrorbloom with a glitter brush that makes every stroke twinkle. |
-| [Mossling Hollow](mossling-hollow) | a root | A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk. |
-| ↳ [Mossling Hollow Snowfall](mossling-hollow-snowfall) | [Mossling Hollow](mossling-hollow) | Mossling Hollow in winter: mosslings with ears and scarves, pine trees and glints of ice. |
+| [Looproom](looproom) | a root | A music toy: tap squares to build loops of notes and drums, chain them into songs, and try 13 small projects. |
+| ↳ [Looproom Warble](looproom-warble) | [Looproom](looproom) | Looproom with a warble that wobbles in pitch and a clap, dials to bend them, and 8 projects of its own. |
+| [Mirrorbloom](mirrorbloom) | a root | A drawing toy: every stroke is mirrored round the middle into a kaleidoscope pattern. Seven brushes, a gallery and 12 small projects. |
+| ↳ [Mirrorbloom Glitter](mirrorbloom-glitter) | [Mirrorbloom](mirrorbloom) | Mirrorbloom with a glitter brush that twinkles, dials to change it, and 8 projects of its own. |
+| [Mossling Hollow](mossling-hollow) | a root | A creature ranch: feed the mosslings berries, gather the glints they drop, and bank them before dusk. Twelve days on a ranch you keep, or one quick day. |
+| ↳ [Mossling Hollow Snowfall](mossling-hollow-snowfall) | [Mossling Hollow](mossling-hollow) | Mossling Hollow in winter: mosslings with ears and scarves, pine trees and glints of ice, and ten winter days of their own. |
 | [Paper Run](paper-run) | a root | A cut-paper platformer: sixteen short courses in two parts to run, jump, spring and stomp through, with stars to find and best times to beat. |
 | ↳ [Dojo Duel](dojo-duel) | [Paper Run](paper-run) | Cartoon sparring on Paper Run: read each rival's tell, guard, strike back, and climb a ladder of seven. |
 | ↳ [Gap Glider](gap-glider) | [Paper Run](paper-run) | One button on Paper Run: ten short flights through gaps, moving gates, wind, a canyon and the dark, then endless, with a practice mode. |
@@ -93,8 +93,8 @@ root opened and nothing below it sealed.
 | [The Night Ferry](night-ferry) | a root | A visual novel in six night crossings, a month apart: a stranger with a locked case, the Mate's secret, a stopped clock, and six ways it can end. |
 | [Thornkeep](thornkeep) | a root | A top-down action adventure: nine keeps of keys, levers, brambles, wisps and brutes, down to the Thorn Warden. |
 | ↳ [Thornkeep Spikes](thornkeep-spikes) | [Thornkeep](thornkeep) | Thornkeep plus The Spike Road: six keeps of spike pits, timed spikes and bog, each with a quick way and a safe one. |
-| [Tidepool Trio](tidepool-trio) | a root | A match-three: swap two shells to line up three, and let the tide bring more. |
-| ↳ [Tidepool Pearls](tidepool-pearls) | [Tidepool Trio](tidepool-trio) | Tidepool Trio with pearls in the pool: every pearl in a match doubles its points. |
+| [Tidepool Trio](tidepool-trio) | a root | A match-three by the sea: 24 pools with sand to wash away, barnacles, rocks, waves and whirls, three medals each. |
+| ↳ [Tidepool Pearls](tidepool-pearls) | [Tidepool Trio](tidepool-trio) | Tidepool with pearls: 12 pearl beds where pearls sink to be gathered, and pearl shells that double a match. |
 | [Tramline Dash](tramline-dash) | a root | A lane runner: three tracks, things to hop over, duck under and dodge, and it only gets faster. |
 | ↳ [Tramline Nightfall](tramline-nightfall) | [Tramline Dash](tramline-dash) | Tramline Dash from sunset into the night: the sky darkens and the moon comes up as you run. |
 | [Tumbledown](tumbledown) | a root | A physics puzzle: take away the right props, in the right order, so each marble rolls, drops and settles in a cup. |

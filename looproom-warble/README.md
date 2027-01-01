@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Looproom with two new sounds: a warble that wobbles in pitch, and a clap.
+Looproom with a warble that wobbles in pitch and a clap, dials to bend them, and 8 projects of its own.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Looproom Warble* |
 | Built on | [Looproom](../looproom) |
-| What it adds | two voices made from numbers, added to the voices rule |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | two voices made from numbers, two dials to turn while it plays, 8 projects |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Make a sound from numbers](https://docs.godot.bitflinger.net/guide/ways-to-extend/make-a-sound-from-numbers.html) |
 
@@ -39,16 +39,25 @@ Rules Looproom sets:
 | `rows` | Array | Each row from the top: `name`, `voice` (a name in `voices`), `note` as a MIDI number for the tuned voices, and `colour`. |
 | `pattern` | Array | The loop to start with, a line of text for each row: `x` is on, anything else is off. |
 | `voices` | Dictionary | Each voice by name, as a function `(t: float, hertz: float) -> float`: the sound `t` seconds into a note of that pitch, from -1 to 1. Comes with `bell`, `pluck`, `kick` and `tick`. |
-| `volume` | float, 0 to 1 | How loud. |
+| `volume` | float, 0 to 1 | How loud. The player has a volume of their own on top. |
+| `note.seconds` | float, 0.05 to 3 | The longest a note may ring. The next note on its row cuts it off. |
+| `scale` | Array | The notes a row can be moved to, as semitones above C, from 0 to 11. |
+| `dials` | Array | Rules the player can turn while playing, each {key, name, about, low, high, stops, voices}: `key` is the rule, `stops` its settings from least to most, and `voices` the ones it changes. Kept with each tune. |
+| `projects` | Array | Small things to try, each {id, name, about, bpm, goals}, with `pattern` to begin from, or `start` true for the starting loop, or `echo` true for tunes that are heard and not seen. goals.gd lists the kinds of goal. |
+| `title` | String | The name on the first page. |
+| `title.line` | String | The line under the name. |
+| `help` | Array | What How it works says, a paragraph each. |
 | `colours` | Dictionary | Hex colours for `back`, `cell`, `beat`, `ink` and `button`. |
 
 Events Looproom sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The loop is playing. | `desk` (Control) |
-| `cell.toggled` | A square was tapped. | `row` (int), `step` (int), `on` (bool) |
+| `world.ready` | The desk is on screen. Nothing sounds until the player presses Play. | `desk` (Control) |
+| `cell.toggled` | A square was tapped or painted. | `row` (int), `step` (int), `on` (bool) |
 | `loop.turned` | The loop came round to its first step. | `turns` (int), `notes` (int) |
+| `round.done` | A hidden rhythm or tune was copied. | `project` (String), `round` (int) |
+| `project.done` | Every goal of a project was met. | `id` (String) |
 
 ## The files
 
@@ -56,6 +65,7 @@ Events Looproom sends:
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
 | [`layer.gd`](layer.gd) | Looproom Warble: two new sounds. |
+| [`projects.gd`](projects.gd) | Looproom Warble's projects, played by Looproom's own code. |
 
 ## Making your own game from it
 

@@ -4,6 +4,7 @@ extends Node
 ## are functions in its `voices` rule, so the child adds two more and gives
 ## them rows.
 
+const Projects := preload("projects.gd")
 
 var _speed := 6.0       # the `warble.speed` rule
 var _depth := 0.025     # the `warble.depth` rule
@@ -23,11 +24,23 @@ func _ready() -> void:
 	Variations.set_rule("rows", rows)
 	# How many times a second the warble's pitch wobbles, and by how much:
 	# 0.025 is about a fortieth either way. A voice runs for every sample, tens
-	# of thousands of times a second, so the child keeps its own copy of these
-	# two and updates it whenever any layer changes them.
+	# of thousands of times for one second of sound, so the child keeps its own
+	# copy of these two and updates it whenever they change.
 	Variations.rule_changed.connect(_on_rule_changed)
 	Variations.set_rule("warble.speed", 6.0)
 	Variations.set_rule("warble.depth", 0.025)
+	# Looproom gives every rule named in `dials` a page where the player can
+	# turn it, and makes those voices again when they do.
+	Variations.set_rule("dials", [
+		{"key": "warble.speed", "name": "Wobble speed", "about": "How many times a second the pitch wobbles.",
+			"low": 0.5, "high": 30.0, "stops": [1, 2, 3, 4, 6, 8, 11, 15, 20], "voices": ["warble"]},
+		{"key": "warble.depth", "name": "Wobble depth", "about": "How far the pitch bends. 0.06 is about a semitone either way.",
+			"low": 0.0, "high": 0.5, "stops": [0, 0.01, 0.025, 0.04, 0.06, 0.1, 0.16, 0.25], "voices": ["warble"]},
+	])
+	Variations.set_rule("projects", Projects.LIST)
+	Variations.set_rule("title", "Looproom Warble")
+	Variations.set_rule("title.line", "A voice that wobbles, a clap, and dials to bend them.")
+	Variations.set_rule("colours", {"back": "0e1a1f", "cell": "15272d", "beat": "1d3840", "ink": "eafaf6", "button": "1f6673"})
 
 
 func _on_rule_changed(key: String, value: Variant) -> void:
@@ -40,8 +53,10 @@ func _on_rule_changed(key: String, value: Variant) -> void:
 ## t is the seconds since the note began, hertz its pitch.
 func _warble(t: float, hertz: float) -> float:
 	# Wobble the pitch `warble.speed` times a second, by `warble.depth` either
-	# way. Adding to the phase, not the hertz, keeps the wave smooth.
-	var wobble := _depth * hertz / _speed * sin(TAU * _speed * t)
+	# way. Adding to the phase, not the hertz, keeps the wave smooth. How fast
+	# the phase moves is the pitch, and a sine's steepest slope is TAU times
+	# its speed, so dividing by TAU makes the depth come out true.
+	var wobble := _depth * hertz / (TAU * _speed) * sin(TAU * _speed * t)
 	var wave := sin(TAU * (hertz * t + wobble))
 	# Grow in quickly, then fade slowly.
 	var loudness := minf(1.0, t * 40.0) * exp(-t * 5.0)

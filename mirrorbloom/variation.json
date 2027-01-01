@@ -1,15 +1,16 @@
 {
   "name": "Mirrorbloom",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "rating": "all",
-  "summary": "A drawing toy: every stroke of your finger is mirrored round the middle into a kaleidoscope pattern.",
-  "added": "finger painting, strokes mirrored round a centre, a palette, undo and clear, no score and no end",
+  "summary": "A drawing toy: every stroke is mirrored round the middle into a kaleidoscope pattern. Seven brushes, a gallery and 12 small projects.",
+  "added": "finger painting, strokes mirrored round a centre, seven brushes, palettes and papers, undo and redo, 12 projects, a gallery of saved pictures, no score and no end",
   "genre": "simulation",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "30-plus",
+  "saving": "checkpoints",
   "difficulty": "gentle",
-  "controls": "Drag to paint. Tap a colour, Mirrors, Brush, Undo or Clear along the bottom. Keys: 1 to 6, M, B, Z and C.",
+  "controls": "Drag to paint. The buttons change colour, brush, width and mirrors. Keys: 1 to 6, B, W and M, Z undoes, C clears.",
   "cover": {"sky": "#10002B", "ground": "#3C096C", "accent": "#FF9E00"},
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/mirrorbloom",
@@ -19,18 +20,28 @@
   "seal": [],
   "offers": {
     "rules": {
-      "palette": {"type": "Array", "about": "The hex colours you can paint with."},
+      "palette": {"type": "Array", "about": "The hex colours you can paint with at first."},
+      "palettes": {"type": "Array", "about": "More sets of colours, each {name, colours}."},
+      "papers": {"type": "Array", "about": "Hex colours the paper can have, besides `back`."},
       "mirrors": {"type": "Array", "about": "The numbers of wedges the Mirrors button steps through. The first is where it starts."},
       "flip": {"type": "bool", "about": "Whether each wedge also holds its own reflection."},
-      "brushes": {"type": "Array", "about": "The brushes the Brush button steps through. Each has a `name`, and may have a `material`, such as a ShaderMaterial, that every stroke of that brush is drawn with."},
-      "brush.width": {"type": "float", "range": [1, 60], "about": "How wide a stroke is, in pixels."},
-      "points.most": {"type": "int", "range": [100, 50000], "about": "The most points kept. The oldest strokes fade out past it."},
+      "brushes": {"type": "Array", "about": "The brushes, the first the plainest. Each has a `name`, and may have a `material`, such as a ShaderMaterial, that each of its strokes is drawn with, and any of `about`, `taper` (0 to 1, thin at the ends), `soft` (0 to 1), `alpha`, `stamp` (`dot` or `leaf`, one every `gap` widths), `fill` (true to fill the shape drawn) and `paper` (true to paint with the paper's colour)."},
+      "brush.first": {"type": "String", "about": "The name of the brush in hand at the start."},
+      "brush.width": {"type": "float", "range": [1, 60], "about": "How wide a middling stroke is, in pixels of a page 720 high. The player can halve it or double it."},
+      "points.most": {"type": "int", "range": [100, 50000], "about": "The most points one picture can hold. Past it the page is full, and says so. A finished stroke keeps only the points its curve needs."},
+      "dials": {"type": "Array", "about": "Rules the player can turn while painting, each {key, name, about, low, high, stops}: `key` is the rule and `stops` its settings from least to most. Kept with each picture."},
+      "motion.calm": {"type": "bool", "about": "True when the player asked for less movement. Set by the game; a brush's shader can listen for it."},
+      "projects": {"type": "Array", "about": "Ways of working to try, each {id, name, about, mirrors, brush, goals}. goals.gd lists the kinds of goal."},
+      "title": {"type": "String", "about": "The name on the first page."},
+      "title.line": {"type": "String", "about": "The line under the name."},
+      "help": {"type": "Array", "about": "What How it works says, a paragraph each."},
       "colours": {"type": "Dictionary", "about": "Hex colours for `back`, `guide`, `ink` and `button`."}
     },
     "events": {
-      "world.ready": {"about": "The page is blank.", "payload": {"page": "Control"}},
+      "world.ready": {"about": "The page is on screen.", "payload": {"page": "Control"}},
       "stroke.drawn": {"about": "A finger lifted.", "payload": {"points": "int", "strokes": "int"}},
-      "page.cleared": {"about": "The page was wiped.", "payload": {}}
+      "page.cleared": {"about": "The page was wiped.", "payload": {}},
+      "project.done": {"about": "Every goal of a project was met.", "payload": {"id": "String"}}
     }
   }
 }

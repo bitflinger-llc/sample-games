@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A match-three: swap two shells to line up three, and let the tide bring more.
+A match-three by the sea: 24 pools with sand to wash away, barnacles, rocks, waves and whirls, three medals each.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Tidepool Trio* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Change an outcome through an event](https://docs.godot.bitflinger.net/guide/ways-to-extend/change-an-outcome.html) |
 | Games built on it | [Tidepool Pearls](../tidepool-pearls) |
@@ -31,6 +31,10 @@ Rules Tidepool Trio sets:
 | `goal` | int | Points to reach before the moves run out. |
 | `seed` | int | 0 fills the pool differently every game. Any other number fills it the same way. |
 | `colours` | Dictionary | Hex colours for `back`, `pool` and `ink`. |
+| `campaign` | Array | The pools in order: each a Dictionary with id, name, about, map or size, kinds, moves, goals and high. See pools.gd. |
+| `title` | String | The name on the title card. |
+| `about` | String | The words on the title card. |
+| `finale` | String | Said when the last pool's goal is met. |
 
 Events Tidepool Trio sends:
 
@@ -39,15 +43,22 @@ Events Tidepool Trio sends:
 | `world.ready` | The pool is filled. | `pool` (Control) |
 | `match.found` | Shells are about to clear. `kinds` counts them by colour. Change `points` to change what this clear is worth, and set `note` to say why. | `count` (int), `chain` (int), `kinds` (Dictionary), `points` (int), `note` (String) |
 | `shells.cleared` | A line or more cleared. | `count` (int), `chain` (int), `points` (int) |
-| `game.ended` | The moves ran out. | `points` (int), `reached` (bool) |
+| `game.ended` | The first pool, as it was, is over. | `points` (int), `reached` (bool) |
+| `pool.started` | A pool has started. | `pool` (String), `moves` (int) |
+| `goal.reached` | A pool's goals are all met. | `pool` (String), `points` (int), `moves_left` (int) |
+| `card.shown` | A card came up: title, list, intro, pause or done. | `kind` (String) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`board.gd`](board.gd) | The pool's rules, with nothing drawn: shells on a grid, swaps, lines that clear, falls and refills, and the things some pools have in them (sand under shells, barnacles on them, rocks, holes and pearl |
+| [`bot.gd`](bot.gd) | Picks a good swap for a pool's goals by trying each swap on a copy of the pool and seeing how far it gets. |
+| [`game.gd`](game.gd) | The Tidepool screen: the pools in order, each with its goals and moves, cards for the title, the pools, a pool's start, a pause and the result, and the first pool as it was. |
 | [`layer.gd`](layer.gd) | Tidepool Trio: a match-three root. |
-| [`pool.gd`](pool.gd) | The pool. |
+| [`pools.gd`](pools.gd) | The tidepool's pools, in order. |
+| [`view.gd`](view.gd) | Draws the pool and plays its steps slowly enough to follow: a swap slides, lines shrink away, shells drop into place. |
 
 ## Making your own game from it
 

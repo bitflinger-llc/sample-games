@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Lantern Ward with an arc lantern whose light jumps from one gloom to the next.
+Lantern Ward with an arc lantern whose light jumps from one gloom to the next, and six wards made for it.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Lantern Ward Arc* |
 | Built on | [Lantern Ward](../lantern-ward) |
-| What it adds | an arc lantern made from a script that extends the parent's lantern |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | an arc lantern made from a script that extends the parent's lantern, and the Storm Road, six wards for it |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Extend the parent's script](https://docs.godot.bitflinger.net/guide/ways-to-extend/extend-the-parents-script.html) |
 
@@ -26,6 +26,7 @@ Rules Lantern Ward Arc sets:
 | Rule | Type | What it does |
 |---|---|---|
 | `lanterns` | Dictionary | Adds `arc`, with three more numbers of its own: `jumps` (how many more gloom the light jumps to), `jump_reach` in squares, and `jump_keeps` (how much of its harm is left after each jump, 0 to 1). |
+| `journeys` | Array | Puts the Storm Road, six wards made for the arc lantern, in front of the parent's own road. |
 
 Scripts a game built on it can load:
 
@@ -39,11 +40,15 @@ Rules Lantern Ward sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `map` | Array | Rows of text. `S` is where gloom starts, `.` is road, `G` is the gate, `o` is a stone to build on, anything else is moor. The road must be one unbroken line. |
-| `lanterns` | Dictionary | Each lantern by name: `cost`, `reach` in squares, `harm`, seconds between `beats`, `slow` (0 to 1, how much it slows what it hits), `splash` in squares and a hex `colour`. With a `script` that extends `lantern.gd`, the lantern is made from that script. |
-| `waves` | Array | Each wave as `[count, health, speed, bounty]`. Speed is squares a second. |
-| `purse.start` | int | Coins you begin with. |
-| `gate.lives` | int, 1 to 99 | Gloom the gate can take. |
+| `map` | Array | The quick ward, as rows of text. `S` is where gloom starts, `.` is road, `G` is the gate, `o` is a stone to build on, `O` a high stone that sees 0.7 squares further, `t` a tree, `~` water, and anything else is moor. A single road must be one unbroken line. With more than one `S`, each takes the shortest way to a gate. |
+| `lanterns` | Dictionary | Each lantern by name: `cost`, `reach` in squares, `harm`, seconds between `beats`, `slow` (0 to 1, how much it slows what it hits), `splash` in squares and a hex `colour`. It may also have a `name`, an `about` line, `pierce` (true to go through shells), `brittle` (0.45 makes what it hits take 45% more harm), `boost` (what a beacon gives its neighbours), `quick` (false keeps it out of the quick ward), and `branches`: a list of two, each a `name`, an `about` and the numbers it changes, to choose from at the last brightening. With a `script` that extends `lantern.gd`, the lantern is made from that script. |
+| `glooms` | Dictionary | Each kind of gloom by name: `name`, `about`, `health`, `speed` in squares a second, `bounty`, and `gap`, the seconds between two in a row. It may have `shell` (taken off every hit), `warm` (0 to 1, how much of a slowing it shrugs off), `mends` (health a second it gives those around it), `splits` and `splits_into` (what it bursts into, and how many), `sheds` and `every` (what comes loose from it, and how often), `takes` (lights it puts out at the gate) and `size`. |
+| `waves` | Array | The quick ward's waves, each as `[count, health, speed, bounty]`, with a kind of gloom after it if you like, or a list of those. Or in words, as in `journeys`. |
+| `journeys` | Array | The roads on the first page: a list, each a Dictionary with a `name` and its `wards`. A ward has an `id` nobody else uses, `name`, `about`, `map`, `lanterns` (names), `purse`, `lives`, `waves` ("8 mist, 3 husk@2 & 2 wisp": a comma follows on, & comes at the same time, @2 takes the second road), `tough` (times the health in `glooms`) and `grows` (how much tougher each wave is than the last). It may have `tips`, `losses` (lights you may lose for the second star), `goal` for the third (`most` lanterns lit, `without` one kind, or `coins` left) and `unpaid` (true when gloom pays nothing). Empty for only the quick ward. |
+| `vigil` | Dictionary | The ward whose waves never end, written like a ward in `journeys` but with no `waves`. Give its map two roads. Empty for none. |
+| `title` | String | What the game calls itself on its first page. |
+| `purse.start` | int | Coins you begin the quick ward with. |
+| `gate.lives` | int, 1 to 99 | Gloom the gate can take in the quick ward. |
 | `brighten.most` | int, 1 to 9 | How many times a lantern can be brightened. |
 | `colours` | Dictionary | Hex colours for `moor`, `road`, `stone`, `gloom`, `gate`, `ink` and `button`. |
 
@@ -51,18 +56,19 @@ Events Lantern Ward sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The ward is on screen. | `ward` (Control) |
+| `world.ready` | The first page is on screen. | `ward` (Control) |
 | `lantern.built` | A lantern was built or brightened. | `lantern` (String), `level` (int) |
 | `wave.sent` | A wave started down the road. | `wave` (int) |
-| `gloom.faded` | A gloom was put out. | `bounty` (int) |
+| `wave.cleared` | A wave is over and more are to come. | `wave` (int) |
+| `gloom.faded` | A gloom was put out. | `bounty` (int), `kind` (String) |
 | `gate.reached` | A gloom got to the gate. | `lives` (int) |
-| `ward.ended` | Every wave is done, or the gate fell. | `held` (bool), `lives` (int) |
+| `ward.ended` | Every wave is done, or the gate fell. `ward` is its id, `quick` for the quick ward, and `stars` is 0 to 3. | `held` (bool), `lives` (int), `ward` (String), `stars` (int) |
 
 Scripts a game built on it can load:
 
 | Name | What it is |
 |---|---|
-| `lantern.gd` | The base every lantern extends. Override `aim(ward)` to choose what to shine at, or `strike(ward, gloom)` to change what happens when it does. The ward offers `glooms()`, `place(gloom)`, `hurt(gloom, amount)`, `slow(gloom, by, seconds)` and `flash(from, to, colour, splash)`. |
+| `lantern.gd` | The base every lantern extends. Override `aim(ward)` to choose what to shine at, or `strike(ward, gloom)` to change what happens when it does. The ward offers `glooms()`, `place(gloom)`, `hurt(gloom, amount)` (and `true` after the amount to go through a shell), `slow(gloom, by, seconds)`, `weaken(gloom, by, seconds)` and `flash(from, to, colour, splash)`. |
 
 ## The files
 
@@ -70,7 +76,8 @@ Scripts a game built on it can load:
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
 | [`arc.gd`](arc.gd) | The arc lantern. |
-| [`layer.gd`](layer.gd) | Lantern Ward Arc: a fourth lantern. |
+| [`layer.gd`](layer.gd) | Lantern Ward Arc: another lantern, and six wards made for it. |
+| [`wards.gd`](wards.gd) | Six wards made for the arc lantern. |
 
 ## Making your own game from it
 

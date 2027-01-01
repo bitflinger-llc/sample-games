@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Mirrorbloom with a glitter brush that makes every stroke twinkle.
+Mirrorbloom with a glitter brush that twinkles, dials to change it, and 8 projects of its own.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Mirrorbloom Glitter* |
 | Built on | [Mirrorbloom](../mirrorbloom) |
-| What it adds | a Glitter brush drawn through a shader of its own |
-| Version here | 1.1.0, the version in the catalogue |
+| What it adds | a Glitter brush drawn through a shader of its own, two dials, 8 projects |
+| Version here | 1.2.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [A brush with its own shader](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-brush-with-its-own-shader.html) |
 
@@ -34,29 +34,40 @@ Rules Mirrorbloom sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `palette` | Array | The hex colours you can paint with. |
+| `palette` | Array | The hex colours you can paint with at first. |
+| `palettes` | Array | More sets of colours, each {name, colours}. |
+| `papers` | Array | Hex colours the paper can have, besides `back`. |
 | `mirrors` | Array | The numbers of wedges the Mirrors button steps through. The first is where it starts. |
 | `flip` | bool | Whether each wedge also holds its own reflection. |
-| `brushes` | Array | The brushes the Brush button steps through. Each has a `name`, and may have a `material`, such as a ShaderMaterial, that every stroke of that brush is drawn with. |
-| `brush.width` | float, 1 to 60 | How wide a stroke is, in pixels. |
-| `points.most` | int, 100 to 50000 | The most points kept. The oldest strokes fade out past it. |
+| `brushes` | Array | The brushes, the first the plainest. Each has a `name`, and may have a `material`, such as a ShaderMaterial, that each of its strokes is drawn with, and any of `about`, `taper` (0 to 1, thin at the ends), `soft` (0 to 1), `alpha`, `stamp` (`dot` or `leaf`, one every `gap` widths), `fill` (true to fill the shape drawn) and `paper` (true to paint with the paper's colour). |
+| `brush.first` | String | The name of the brush in hand at the start. |
+| `brush.width` | float, 1 to 60 | How wide a middling stroke is, in pixels of a page 720 high. The player can halve it or double it. |
+| `points.most` | int, 100 to 50000 | The most points one picture can hold. Past it the page is full, and says so. A finished stroke keeps only the points its curve needs. |
+| `dials` | Array | Rules the player can turn while painting, each {key, name, about, low, high, stops}: `key` is the rule and `stops` its settings from least to most. Kept with each picture. |
+| `motion.calm` | bool | True when the player asked for less movement. Set by the game; a brush's shader can listen for it. |
+| `projects` | Array | Ways of working to try, each {id, name, about, mirrors, brush, goals}. goals.gd lists the kinds of goal. |
+| `title` | String | The name on the first page. |
+| `title.line` | String | The line under the name. |
+| `help` | Array | What How it works says, a paragraph each. |
 | `colours` | Dictionary | Hex colours for `back`, `guide`, `ink` and `button`. |
 
 Events Mirrorbloom sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The page is blank. | `page` (Control) |
+| `world.ready` | The page is on screen. | `page` (Control) |
 | `stroke.drawn` | A finger lifted. | `points` (int), `strokes` (int) |
 | `page.cleared` | The page was wiped. |  |
+| `project.done` | Every goal of a project was met. | `id` (String) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`glitter.gdshader`](glitter.gdshader) | Glitter: the stroke's own colour, with specks of white that twinkle. |
+| [`glitter.gdshader`](glitter.gdshader) | Glitter: the stroke's own colour, with bright specks that twinkle. |
 | [`layer.gd`](layer.gd) | Mirrorbloom Glitter: a glitter brush. |
+| [`projects.gd`](projects.gd) | Mirrorbloom Glitter's projects, played by Mirrorbloom's own code. |
 
 ## Making your own game from it
 

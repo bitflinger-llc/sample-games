@@ -1,9 +1,11 @@
 extends Node
 ## Tidepool Pearls: a sixth shell, the pearl, and every pearl in a match
 ## doubles what that match is worth. Tidepool Trio sends `match.found` before
-## it adds the points, so the child can change them.
+## it adds the points, so the child can change them. The child brings its
+## own pools too: the pearl beds, where pearls sink to be gathered.
 
 const PEARL := "f0ecfa"
+const Beds := preload("res://layers/tidepool-pearls/beds.gd")
 
 
 func _ready() -> void:
@@ -12,6 +14,10 @@ func _ready() -> void:
 	Variations.set_rule("shells", shells)
 	# What each pearl in a match multiplies its points by.
 	Variations.set_rule("pearl.times", 2)
+	Variations.set_rule("title", "Tidepool Pearls")
+	Variations.set_rule("about", Beds.ABOUT)
+	Variations.set_rule("finale", Beds.FINALE)
+	Variations.set_rule("campaign", Beds.BEDS)
 	Variations.event.connect(_on_event)
 
 

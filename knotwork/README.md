@@ -5,13 +5,13 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-A tangle puzzle: drag the knots until no two threads cross.
+Drag the knots until no two threads cross, and see what picture was hiding. 36 pictures in six chapters, and quick tangles without end.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Knotwork* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 1.1.0, the version in the catalogue |
+| Version here | 2.0.0, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Seeds: the same puzzle for everyone](https://docs.godot.bitflinger.net/guide/ways-to-extend/seeds.html) |
 | Games built on it | [Knotwork Daily](../knotwork-daily) |
@@ -25,26 +25,34 @@ Rules Knotwork sets:
 
 | Rule | Type | What it does |
 |---|---|---|
-| `tangles` | Array | How many knots each tangle has, in the order they are played. |
-| `threads.per_knot` | float, 1 to 2.8 | Threads for every knot. More is harder. |
-| `seed` | int | The number the tangles are made from. The same seed gives the same tangles, for every player. 0 gives new tangles every time. |
-| `colours` | Dictionary | Hex colours for `back`, `knot`, `held`, `thread` and `crossed`. |
+| `tangles` | Array | How many knots each quick tangle has, 5 to 36, in the order they are played. With `daily` on, a day has one tangle for each number here. |
+| `threads.per_knot` | float, 1 to 2.8 | Threads for every knot in a quick tangle. More is harder. There are always enough to hold it in one piece. |
+| `seed` | int | The number the quick tangles are made from. The same seed gives the same tangles, for every player. 0 gives new tangles every time. |
+| `colours` | Dictionary | Hex colours for `back`, `knot`, `held`, `thread` and `crossed`. `cloth`, `gold` and `blue` may be left out. |
+| `daily` | bool | True when `seed` is a date such as 20261231. The game then plays that day's tangles instead of quick ones, keeps the first try at each, counts days in a row, and offers the five days before for practice. |
+| `title` | String | What the game calls itself on its first page. |
+| `chapters` | Array | The pictures: a list of chapters, each a Dictionary with `name`, `rule`, `tip` and `tangles`. A tangle has an `id` nobody else uses, a `name`, `knots` (where they lie when untangled, as "500,80 220,380" on a cloth 1000 by 1000), `start` (where they begin), `threads` ("0-1 1-2b", a b for blue) and `best` (the fewest moves you know). It may have `patches` ("r:0-1-2"), `nails` ([0, 4]), `twins` ("1-2"), `stones` ("500,500,100", the last their size) and `allowed` (crossings that may stay). Empty for none. |
 
 Events Knotwork sends:
 
 | Event | When | What it carries |
 |---|---|---|
-| `world.ready` | The first tangle is on screen. | `board` (Control) |
-| `knot.moved` | A knot was let go. | `crossings` (int) |
-| `tangle.solved` | No threads cross. | `tangle` (int), `moves` (int) |
+| `world.ready` | The first page, or the tangle the player left, is on screen. The board has `knots`, `threads` and `crossings()`. | `board` (Control) |
+| `seed.asked` | The game is about to read `seed`: its first page is coming up, or a day's tangle was just finished. Set the rule here if it may have changed. |  |
+| `knot.moved` | A knot was moved and let go. A tap, or a knot that went back, is not a move. `crossings` is what is left to put right. | `crossings` (int) |
+| `tangle.solved` | The tangle came free. `tangle` counts quick tangles, or a day's, from 0; `id` is a picture's id. `stars` is 1 to 3, and 1 where no goal is known. | `tangle` (int), `moves` (int), `id` (String), `stars` (int) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
-| [`board.gd`](board.gd) | One tangle at a time. |
+| [`board.gd`](board.gd) | The cloth and the tangle on it: drawn here, dragged here. |
+| [`content.gd`](content.gd) | The campaign: six chapters of six tangles. |
 | [`layer.gd`](layer.gd) | Knotwork: a puzzle root played entirely by dragging. |
+| [`screens.gd`](screens.gd) | Everything around the cloth: the panel with its words and buttons, and the pages of pictures. |
+| [`sounds.gd`](sounds.gd) | A plucked string for each move, higher as fewer crossings are left, a soft thud when a knot goes back, and a chord when a tangle comes free. |
+| [`tangle.gd`](tangle.gd) | One tangle: where its knots are, how its threads join them, and whether it is untangled. |
 
 ## Making your own game from it
 

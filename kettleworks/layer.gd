@@ -1,9 +1,11 @@
 extends Node
-## Kettleworks: an idle clicker root, cut down to one sitting. A real one
-## would keep brewing while you are away; this one sets a goal and times you,
-## because nothing here is saved yet.
+## Kettleworks: a tea works to run. A season of six contracts at the stove,
+## the market, the railway, the festival, the harbour and the palace, and the
+## classic race: an idle clicker cut down to one sitting. Everything is saved
+## at the end of each shift.
 
 const Works := preload("works.gd")
+const Contracts := preload("contracts.gd")
 
 
 func _ready() -> void:
@@ -21,8 +23,16 @@ func _ready() -> void:
 		return cost * pow(float(Variations.rule("price.growth", 1.15)), owned))
 	Variations.set_rule("tap.cups", 1.0)
 	Variations.set_rule("tap.share", 0.05)
+	Variations.set_rule("hold.taps", 5.0)
 	Variations.set_rule("goal", 1000000.0)
-	Variations.set_rule("colours", {"back": "17141f", "kettle": "e3386b", "steam": "f6b93b", "card": "4a3c96", "ink": "f0ecfa", "dim": "9d94b8"})
+	Variations.set_rule("season.contracts", Contracts.CONTRACTS)
+	Variations.set_rule("season.teas", Contracts.TEAS)
+	Variations.set_rule("season.upgrades", Contracts.UPGRADES)
+	Variations.set_rule("season.helpers", Contracts.HELPERS)
+	Variations.set_rule("season.relaxed", false)
+	Variations.set_rule("season.ease", {"patience": 1.0, "targets": 1.0, "gaps": 1.0, "fresh": 1.0})
+	Variations.set_rule("colours", {"back": "17141f", "kettle": "e3386b", "steam": "f6b93b", "card": "4a3c96", "ink": "f0ecfa", "dim": "9d94b8",
+		"brass": "e0a33a", "wall": "2b2140", "floor": "3d2a35", "good": "5fd39a", "bad": "ff8a65", "panel": "241c38"})
 	Variations.event.connect(func(event_name: String, _payload: Dictionary) -> void:
 		if event_name == "start":
 			var layer := CanvasLayer.new()

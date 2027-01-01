@@ -2,23 +2,27 @@ extends Node
 ## Mossling Hollow Snowfall: the hollow in winter. The child registers its own
 ## `mossling`, `bush` and `glint` items, so every mossling Mossling Hollow
 ## hatches has ears and a scarf, every bush is a pine, and every glint is a
-## shard of ice. The game itself doesn't change at all.
+## shard of ice. The winter season, with its own days, lands and kinds, is
+## rules: see winter.gd.
+
+const Winter := preload("winter.gd")
 
 
 func _ready() -> void:
 	Variations.register_item("mossling", _mossling)
 	Variations.register_item("bush", _pine)
 	Variations.register_item("glint", _ice)
-	var colours: Dictionary = (Variations.rule("colours") as Dictionary).duplicate()
-	colours.grass = "e4ecf7"
-	colours.berry = "d7263d"
-	Variations.set_rule("colours", colours)
+	Variations.set_rule("colours", Winter.colours(Variations.rule("colours")))
+	Variations.set_rule("berries", Winter.berries(Variations.rule("berries")))
+	Variations.set_rule("kinds", Winter.kinds(Variations.rule("kinds")))
+	Variations.set_rule("lands", Winter.lands(Variations.rule("lands")))
+	Variations.set_rule("season", Winter.days())
 	Variations.set_rule("herd.colours", ["9b8cff", "f2a65a", "6ec6ff", "ff8fab"])
 	# Winter colours of the child's own: the mosslings' scarves, the pine
 	# needles and the ice glints. Read each time a model is made.
 	Variations.set_rule("winter.scarf", "e3386b")
 	Variations.set_rule("winter.pine", "2a7a5f")
-	Variations.set_rule("winter.ice", "8fd3ff")
+	Variations.set_rule("winter.ice", "2f9bff")
 
 
 func _mossling() -> Node3D:
@@ -53,7 +57,10 @@ func _pine() -> Node3D:
 
 
 func _ice() -> Node3D:
-	var shard := _part(_cone(0.22, 0.8), _colour("winter.ice"), Vector3(0, 0.45, 0), 1.2)
+	# Three points of ice, dark enough to show against the snow.
+	var shard := Node3D.new()
+	for tip in [[0.24, 0.95, Vector3(0, 0.5, 0)], [0.15, 0.6, Vector3(0.24, 0.32, 0.1)], [0.13, 0.5, Vector3(-0.22, 0.28, 0.12)]]:
+		shard.add_child(_part(_cone(tip[0], tip[1]), _colour("winter.ice"), tip[2], 0.5))
 	return shard
 
 

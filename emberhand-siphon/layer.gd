@@ -7,7 +7,7 @@ extends Node
 
 func _ready() -> void:
 	var cards: Dictionary = (Variations.rule("cards") as Dictionary).duplicate(true)
-	cards["siphon"] = {"cost": 1, "effect": "siphon", "amount": 7, "words": "siphon 7", "colour": "c0392b"}
+	cards["siphon"] = {"cost": 2, "effect": "siphon", "amount": 7, "words": "harm 7\nheal dealt HP", "colour": "c0392b"}
 	Variations.set_rule("cards", cards)
 	# Start with one, so you meet it in the first fight.
 	var deck: Array = (Variations.rule("deck.start") as Array).duplicate()
@@ -15,6 +15,7 @@ func _ready() -> void:
 	Variations.set_rule("deck.start", deck)
 	# How much of the harm that gets through comes back to you: 1.0 is all of it.
 	Variations.set_rule("siphon.share", 1.0)
+	Variations.set_rule("display.title", "Emberhand Siphon")
 	Variations.event.connect(_on_event)
 
 
@@ -23,8 +24,12 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 		return
 	var through: int = payload.harm.call(payload.amount)
 	var mended := int(round(through * float(Variations.rule("siphon.share", 1.0))))
-	payload.mend.call(mended)
+	var restored: Variant = payload.mend.call(mended)
 	if through > 0:
-		payload.say.call("Siphon drinks %d and mends you %d" % [through, mended])
+		if restored is int or restored is float:
+			payload.say.call("Siphon drinks %d and mends you %d" % [through, int(restored)])
+		else:
+			# A legacy parent may not return the actual healed amount.
+			payload.say.call("Siphon drinks %d and mends up to %d" % [through, mended])
 	else:
 		payload.say.call("Siphon hits the guard. Nothing to drink")

@@ -1,16 +1,20 @@
 {
   "name": "Tidepool Pearls",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "rating": "all",
-  "summary": "Tidepool Trio with pearls in the pool: every pearl in a match doubles its points.",
-  "added": "pearls",
+  "summary": "Tidepool with pearls: 12 pearl beds where pearls sink to be gathered, and pearl shells that double a match.",
+  "added": "the pearl beds: pearls that sink, and pearl shells",
   "genre": "puzzle",
   "perspective": "board",
   "players": "1",
-  "session": "under-5",
+  "session": "15-30",
   "difficulty": "gentle",
-  "controls": "Swipe a shell toward a neighbour to swap them. A swap must line up three or more.",
-  "cover": {"sky": "#0B3954", "ground": "#087E8B", "accent": "#FF5A5F"},
+  "controls": "Tap a shell, then a neighbour, or swipe it. Keys: arrows move, Space picks up, arrow swaps. H shows a swap.",
+  "cover": {
+    "sky": "#0B3954",
+    "ground": "#087E8B",
+    "accent": "#FF5A5F"
+  },
   "creator": "Bitflinger Demos",
   "source": "https://github.com/bitflinger-llc/sample-games/tree/main/tidepool-pearls",
   "parent": "tidepool-trio",
@@ -18,7 +22,14 @@
   "seal": [],
   "offers": {
     "rules": {
-      "pearl.times": {"type": "int", "range": [1, 10], "about": "What each pearl in a match multiplies its points by."}
+      "pearl.times": {
+        "type": "int",
+        "range": [
+          1,
+          10
+        ],
+        "about": "What each pearl in a match multiplies its points by."
+      }
     }
   }
 }
