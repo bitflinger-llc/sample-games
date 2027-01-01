@@ -16,7 +16,8 @@ extends Node
 ##           usher.say {text, seconds}, join {id, at, yaw}, leave {id},
 ##           become {id}, learn {id}, equip {student, slot, id},
 ##           rival.begin, title, checkpoint, room.state {room, state},
-##           finish {label}, unfinish
+##           finish {label}, unfinish, plan {tasks}, order.set {id}, gather,
+##           room.forget {room}
 ##   sent:   student.chosen {id, resumed, version, tasks, items, room,
 ##           spells, seen},
 ##           checkpoint.taken, checkpoint.saved {label},
@@ -31,7 +32,11 @@ extends Node
 ##           droid.hurt {droid, name, left, how}, droid.down {droid, name,
 ##           size}, droid.reached {droid, name, intent}, rival.hurt
 ##           {rival, name, left}, rival.pushed {rival, name}, rival.down
-##           {rival, name}
+##           {rival, name}, thing.anchored {name, node, way}, order.asked
+##           {id, node}, gap.bridged, lever.thrown, lever.early, lever.stuck,
+##           lever.freed, seam.shut, floe.laid, floe.tore, gauge.changed,
+##           lure.changed, ram.held, ram.shut, panel.missed, cue.called,
+##           steward.down (see gear.gd)
 ##
 ## The game is one of four things at any moment: on the title screen,
 ## playing, in a conversation, or in the pause menu. Only while playing does
@@ -53,7 +58,7 @@ const Story := preload("res://layers/kinesis-kit/storybook.gd")
 
 ## The shape of the kit's part of a save. Raise it when an older kit could
 ## no longer read what this one writes.
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 ## Seconds to wait for word that a save was written before saying it wasn't.
 const SAVE_WAIT := 4.0
 
@@ -65,6 +70,7 @@ var title: Control
 var room: Node3D
 var player: CharacterBody3D
 var student_id := ""
+var _gather_tries := 0
 var state := "title"
 var items: Array = []
 var tasks: Array = []
@@ -144,6 +150,9 @@ func _ready() -> void:
 	Variations.set_rule("kinesis.skills", {})
 	# Spells already taught when a new game starts: a list of ids.
 	Variations.set_rule("kinesis.spells", [])
+	# Orders a game has something to say about when one is Reworded: a list
+	# of ids. Any other order is settled as soon as it is asked about.
+	Variations.set_rule("kinesis.orders", [])
 	# How everything is drawn: one of Look.LOOKS.
 	Variations.set_rule("kinesis.look", "jewel")
 	# The rooms drawn as a storybook miniature instead, by zone.
@@ -155,6 +164,9 @@ func _ready() -> void:
 	# The room a finished story opens in, to look round in. Empty is wherever
 	# it ended.
 	Variations.set_rule("kinesis.revisit", "")
+	# Endings that have more after them now: a save finished with one of
+	# these labels, by an older version, carries on from where it was.
+	Variations.set_rule("kinesis.continues", [])
 	# When it is, for the title and the save slot, such as "Day 1". Empty
 	# leaves it out.
 	Variations.set_rule("kinesis.day", "")
@@ -181,6 +193,10 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 			note(str(payload.get("text", "")))
 		"give":
 			give(payload)
+		"plan":
+			plan(payload.get("tasks", []))
+		"gather":
+			gather()
 		"task.finish":
 			finish_task(str(payload.get("id", "")))
 		"toast":
@@ -236,6 +252,9 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 				var state_now: Dictionary = _rooms.get(str(payload.get("room", "")), {})
 				state_now.merge(about, true)
 				_rooms[str(payload.get("room", ""))] = state_now
+		"room.forget":
+			# To be done again from the start, the next time it is gone into.
+			_rooms.erase(str(payload.get("room", "")))
 		"rival.begin":
 			for rival in get_tree().get_nodes_in_group("rival"):
 				rival.begin()
@@ -392,6 +411,8 @@ func _carry_on() -> void:
 		_show_place()
 		return
 	_kept = (kept as Dictionary).duplicate(true)
+	if (Variations.rule("kinesis.continues", []) as Array).has(str(_kept.get("finished", ""))):
+		_kept.finished = ""
 	_taken = _kept.duplicate(true)
 	_saving = "saved"
 	if str(_kept.get("finished", "")) != "":
@@ -670,6 +691,18 @@ func _slot_pressed(slot: int) -> void:
 		_use_item(id)
 
 
+## Writes the Planner's lines afresh: each {id, text, done, side}. One with
+## `side` set is optional: it is listed apart, and is only ever the
+## objective once nothing else is left to do, or while it also has `now` set
+## because it is what is being done. A game that goes on for
+## longer than a day uses this to keep the list to what matters now.
+func plan(lines: Array) -> void:
+	tasks = []
+	for line in lines:
+		if line is Dictionary and str(line.get("id", "")) != "":
+			tasks.append({"id": str(line.id), "text": str(line.get("text", "")), "done": bool(line.get("done", false)), "side": bool(line.get("side", false)), "now": bool(line.get("now", false))})
+
+
 func finish_task(id: String) -> void:
 	for task in tasks:
 		if task.id == id and not task.done:
@@ -699,6 +732,49 @@ func join(id: String, at: Vector3, yaw := 0.0) -> void:
 	figure.add_to_group("standing")
 	room.add_child(figure)
 	_others.append({"id": id, "node": figure, "strain": float(_strains.get(id, 0.0))})
+
+
+## Brings everyone else in the room to the student's side: for a long room,
+## where a swap would otherwise be a walk back to where they were left. It
+## waits for the room to be running: in a conversation nothing in it is solid,
+## so there is no telling where there is room to stand.
+func gather() -> void:
+	_gather_tries = 10
+
+
+func _gather_now() -> void:
+	if player == null or room == null or _others.is_empty():
+		_gather_tries = 0
+		return
+	_gather_tries -= 1
+	var back := Basis(Vector3.UP, player.yaw).z
+	var side := Basis(Vector3.UP, player.yaw).x
+	var space := player.get_world_3d().direct_space_state
+	var taken: Array = []
+	for i in _others.size():
+		var found := false
+		var foot := Vector3.ZERO
+		# To either side and a little behind, and never straight behind, which
+		# is where the camera is. By a wall, everyone goes on the open side.
+		for place: Vector2 in [Vector2(1.1, 1.3), Vector2(-1.1, 1.3), Vector2(2.0, 1.3), Vector2(-2.0, 1.3), Vector2(1.2, 0.2), Vector2(-1.2, 0.2), Vector2(2.1, 0.2), Vector2(-2.1, 0.2), Vector2(1.1, -0.9), Vector2(-1.1, -0.9)]:
+			if taken.has(place):
+				continue
+			var to: Vector3 = player.position + side * place.x + back * place.y
+			var over := PhysicsRayQueryParameters3D.create(player.global_position + Vector3(0, 0.7, 0), room.to_global(to) + Vector3(0, 0.7, 0), 1)
+			var under := PhysicsRayQueryParameters3D.create(room.to_global(to) + Vector3(0, 0.7, 0), room.to_global(to) - Vector3(0, 0.6, 0), 1)
+			var ground := space.intersect_ray(under)
+			if space.intersect_ray(over).is_empty() and not ground.is_empty():
+				foot = room.to_local(ground.position)
+				taken.append(place)
+				found = true
+				break
+		if not found:
+			# Nowhere yet, so try again. Failing that they stay where they are.
+			continue
+		(_others[i].node as Node3D).position = foot
+		(_others[i].node as Node3D).rotation.y = player.yaw
+	if taken.size() == _others.size():
+		_gather_tries = 0
 
 
 ## Takes a student out of the player's hands. They are still in the room
@@ -833,6 +909,7 @@ func _clear_room() -> void:
 		player = null
 		_orbit = null
 	_others = []
+	_gather_tries = 0
 
 
 func _enter(id: String, strain: float) -> void:
@@ -974,11 +1051,17 @@ func _process(delta: float) -> void:
 		return
 	if state != "play" or player == null:
 		return
+	if _gather_tries > 0:
+		_gather_now()
 	hud.objective = ""
 	for task in tasks:
-		if not task.done:
-			hud.objective = task.text
-			break
+		if not task.done and (hud.objective == "" or not task.get("side", false)):
+			hud.objective = ("Optional: " if task.get("side", false) else "") + task.text
+			if not task.get("side", false):
+				break
+	for task in tasks:
+		if task.get("now", false) and not task.done:
+			hud.objective = "Optional: " + task.text
 	# Whoever is not being played gets their breath back.
 	for other in _others:
 		other.strain = maxf(0.0, float(other.strain) - Students.recovery(Students.get_student(str(other.id))) * delta)

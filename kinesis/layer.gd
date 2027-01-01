@@ -7,12 +7,18 @@ extends Node
 const Story := preload("res://layers/kinesis/story.gd")
 const Cast := preload("res://layers/kinesis/cast.gd")
 const Build := preload("res://layers/kinesis-kit/build.gd")
+const Year := preload("res://layers/kinesis/year.gd")
 
 ## The shape of the story's part of a save.
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 ## What each room is called on the title and in the save slot.
 const PLACES := {"courtyard": "Courtyard", "atrium": "Atrium", "corridor": "East corridor", "boathouse": "Boathouse", "enginehouse": "Engine house",
-	"drillhall": "Drill hall", "classroom": "Room 14", "dininghall": "Dining hall", "maproom": "Map room", "boilerhouse": "Boiler house"}
+	"drillhall": "Drill hall", "classroom": "Room 14", "dininghall": "Dining hall", "maproom": "Map room", "boilerhouse": "Boiler house",
+	"grounds": "The grounds", "trials": "The Winter Trials", "greenhouse": "The glasshouse", "lab": "Lab 3", "library": "The library", "cellars": "The coal cellar", "chapel": "The chapel",
+	"lawn": "The iced lawn", "infirmary": "The infirmary", "tunnels": "The steam tunnels", "machinehall": "The machine hall", "gallery": "The glass wing", "office": "The Dean's office", "boardroom": "The board room",
+	"culvert": "The culvert", "greathall": "The great hall", "terrace": "The terrace", "fogyard": "The yard, in fog", "belltower": "The bell tower", "clockroom": "The clock room",
+	"frostnight": "The glasshouse, at night", "cleanrun": "The empty drill hall", "serverroom": "The server room", "garage": "The bus garage, Ness", "labnight": "Lab 3, at night", "thirteenth": "The thirteenth way",
+	"pond": "The pond", "mirrors": "Backstage"}
 ## The Planner lines that belong to the first day of classes.
 const DAY_TWO := ["drill", "class", "lunch", "duty"]
 ## What is said on first walking into a room, by the tag it is said with.
@@ -68,8 +74,10 @@ var _you := ""
 var _room := ""
 var _node: Node3D
 var _told: Dictionary = {}
-## "arrival" until the first night, then "day2".
+## "arrival" until the first night, then "day2", then "year".
 var _phase := "arrival"
+## The rest of the year, once the first day is over.
+var _year: Node
 ## The story's part of the last checkpoint, copied as the kit takes it, so
 ## the two parts of a save are always from the same moment.
 var _taken: Dictionary = {}
@@ -82,7 +90,7 @@ var _hush := 0.0
 
 func _ready() -> void:
 	# Every room of the academy is drawn as a storybook miniature.
-	Variations.set_rule("kinesis.storybook", ["hall", "courtyard", "atrium", "corridor", "boathouse", "enginehouse", "drillhall", "classroom", "dininghall", "maproom", "boilerhouse"])
+	Variations.set_rule("kinesis.storybook", Variations.zones().keys())
 	Variations.set_rule("kinesis.cast", Cast.everyone())
 	Variations.set_rule("kinesis.tasks", [
 		{"id": "advisor", "text": "Find your pod advisor"},
@@ -105,11 +113,16 @@ func _ready() -> void:
 	Variations.set_rule("wrenfield.pump_needs_spark", true)
 	Variations.set_rule("kinesis.title", {"title": "K I N E S I S",
 		"line": "Wrenfield Academy. Arrival day. Who are you?",
-		"foot": "Arrival day, and the first day of classes.", "everyone": "The whole pod is yours to play."})
+		"foot": "A freshman year, from the gate to the end of June.", "everyone": "The whole pod is yours to play."})
 	# The story keeps who you are and what has already been said to you.
 	Variations.set_rule("kinesis.places", PLACES)
 	# From the yard every room can be walked to again.
-	Variations.set_rule("kinesis.revisit", "courtyard")
+	Variations.set_rule("kinesis.revisit", "grounds")
+	# 0.6.0 ended with the first day. There is a year after it now.
+	Variations.set_rule("kinesis.continues", ["First day complete"])
+	_year = Year.new()
+	_year.story = self
+	add_child(_year)
 	_set_phase("arrival")
 	Variations.save_part("kinesis-story", func() -> Dictionary: return _taken)
 	Variations.event.connect(_on_event)
@@ -134,19 +147,26 @@ func _on_event(event_name: String, payload: Dictionary) -> void:
 				_pick_up(payload)
 			_tell_pod()
 		"checkpoint.taken":
-			_taken = {"version": SAVE_VERSION, "you": _you, "phase": _phase, "told": _told.keys()}
+			_taken = {"version": SAVE_VERSION, "you": _you, "phase": _phase, "beat": _year.beat, "told": _told.keys()}
 		"checkpoint.saved":
 			_kept = _taken
 		"student.swapped":
 			# The story is told through whoever the player is now.
 			_you = str(payload.get("id", ""))
 		"room.entered":
+			if _year.entered(str(payload.get("room", "")), payload.get("node")):
+				_room = str(payload.get("room", ""))
+				_node = payload.get("node")
+				_barks = []
+				return
 			_entered(str(payload.get("room", "")), payload.get("node"), not _told.has("heard:" + str(INTROS.get(str(payload.get("room", "")), ""))))
 		"spot.used":
 			_used(str(payload.get("spot", "")))
 		"said":
 			_said(str(payload.get("tag", "")), payload.get("picks", []))
 		"student.winded":
+			if _phase == "year":
+				return
 			_say(Story.WINDED_AGAIN if str(payload.get("room", "")) == "drillhall" else Story.WINDED)
 		"atrium.iced", "enginehouse.iced":
 			if _once("ice"):
@@ -336,6 +356,10 @@ func _entered(room: String, node: Variant, first: bool) -> void:
 			if _phase == "day2":
 				_meet(id)
 	_meet(_you)
+	if _told.has("carry"):
+		_told.erase("carry")
+		_say(Story.DUTY_END, "end")
+		return
 	for one in PASSING.get(room, []):
 		Build.person(node, one[0], one[1], one[2], {"skin": ["c99a72", "8a5a3c", "e0b896", "5b3a29"][int(absf(one[0].x) * 10.0) % 4], "hair": "2a2420", "coat": one[5], "trim": "8a8790", "legs": "26242e", "cut": one[3], "wear": one[4]})
 	match room:
@@ -398,6 +422,8 @@ func _entered(room: String, node: Variant, first: bool) -> void:
 
 
 func _used(spot: String) -> void:
+	if _phase == "year" and _year.used(_room, spot):
+		return
 	match spot:
 		"abe":
 			if _once("abe"):
@@ -458,6 +484,8 @@ func _used(spot: String) -> void:
 func _said(tag: String, picks: Array = []) -> void:
 	# Heard once it has been heard, not once it has begun: someone who stops
 	# playing in the middle of it hears it again.
+	if _year.said(tag, picks):
+		return
 	if INTROS.values().has(tag):
 		_told["heard:" + tag] = true
 	match tag:
@@ -504,12 +532,11 @@ func _said(tag: String, picks: Array = []) -> void:
 		"bout":
 			Variations.emit_event("toast", {"text": "When his hand glows, get behind a mat, or Push first and spoil it.", "seconds": 6.0})
 		"end":
-			# Kept as finished, so the title doesn't offer the boiler house
-			# as somewhere to carry on from.
-			Variations.emit_event("finish", {"label": "First day complete"})
-			Variations.emit_event("title", {})
-	if tag != "end":
-		Variations.emit_event("checkpoint", {})
+			# The first day is over, and the year goes on from the grounds.
+			_set_phase("year")
+			_year.begin()
+			return
+	Variations.emit_event("checkpoint", {})
 
 
 ## Something one of the three says while the player is busy, once each, and
@@ -567,8 +594,10 @@ func _tell_pod() -> void:
 ## Moves the story on a day, and with it what the west door does.
 func _set_phase(phase: String) -> void:
 	_phase = phase
-	Variations.set_rule("kinesis.day", "Day 2" if phase == "day2" else "Day 1")
-	Variations.set_rule("wrenfield.west_open", phase == "day2")
+	if phase != "year":
+		Variations.set_rule("kinesis.day", "Day 2" if phase == "day2" else "Day 1")
+	Variations.set_rule("wrenfield.west_open", phase != "arrival")
+	Variations.set_rule("wrenfield.grounds_open", phase == "year")
 
 
 ## Puts the story's own part back: from the last checkpoint written while
@@ -582,9 +611,17 @@ func _pick_up(kit: Dictionary) -> void:
 		for key in told:
 			_told[str(key)] = true
 	if int(was.get("version", 1)) >= 2:
-		_set_phase("day2" if str(was.get("phase", "")) == "day2" else "arrival")
+		var phase := str(was.get("phase", ""))
+		_set_phase(phase if phase in ["day2", "year"] else "arrival")
 	else:
 		_bring_up(kit)
+	_year.pick_up(str(was.get("beat", "")))
+	# A save that had finished the first day before there was any more of it
+	# goes on to the rest from wherever it was left.
+	if _phase == "day2" and int(was.get("version", 1)) < 3:
+		for task in kit.get("tasks", []):
+			if str(task.get("id", "")) == "duty" and bool(task.get("done", false)):
+				_told["carry"] = true
 
 
 ## A save from 0.5.1 or before says which tasks are done and which rooms

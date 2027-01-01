@@ -122,8 +122,9 @@ func _rows() -> Array:
 			var rows := []
 			var next := true
 			for task in journal.get("tasks", []):
-				var row := {"title": ("Done: " if task.done else ("Next: " if next else "Later: ")) + str(task.text), "about": "", "dim": task.done}
-				if not task.done:
+				var side := bool(task.get("side", false))
+				var row := {"title": ("Done: " if task.done else ("Optional: " if side else ("Next: " if next else "Later: "))) + str(task.text), "about": "", "dim": task.done}
+				if not task.done and not side:
 					next = false
 				rows.append(row)
 			return rows

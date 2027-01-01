@@ -928,7 +928,7 @@ const PUMPING := [
 
 const DUTY_END := [
 	{"text": "End of the first day of classes. Six more nights of this, and somebody still has to tell the ceiling of Room 9 they're sorry."},
-	{"text": "More is on the way. Thank you for playing."},
+	{"text": "Then it's October, and nobody can say where September went. Then it's November, and there's frost on the inside of the boathouse windows."},
 ]
 
 const END := [

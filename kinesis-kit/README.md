@@ -11,7 +11,7 @@ The rules of Kinesis and a practice hall: warm things, chill things, learn routi
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Kinesis Kit* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 0.6.2, the version in the catalogue |
+| Version here | 0.7.0, the version in the catalogue |
 | Rating | Ages 13 and up |
 | Games built on it | [Wrenfield](../wrenfield) |
 
@@ -41,6 +41,8 @@ Rules Kinesis Kit sets:
 | `kinesis.places` | Dictionary | What each room is called on screen, by zone id. |
 | `kinesis.revisit` | String | The room a finished story opens in, to look round in. Empty is the room it ended in. |
 | `kinesis.day` | String | The day it is in the story, shown with the place on the title screen and in the menu. |
+| `kinesis.orders` | Array | The ids of orders a game asks a question about when they are Reworded. Any other order is settled at once. |
+| `kinesis.continues` | Array | Finish labels of older versions that have more after them now. A save finished with one carries on. |
 
 Events Kinesis Kit sends:
 
@@ -97,6 +99,28 @@ Events Kinesis Kit sends:
 | `join` | Heard: puts another student from the cast in this room. | `id` (String), `at` (Vector3), `yaw` (float) |
 | `leave` | Heard: takes that student out of the player's hands. | `id` (String) |
 | `student.swapped` | The player became another student in the room. | `id` (String), `from` (String) |
+| `plan` | Heard: write the Planner's lines afresh, each {id, text, done, side, now}. A line with side set is optional, and now puts it at the top of the screen while it is being done. | `tasks` (Array) |
+| `gather` | Heard: bring everyone else in the room to the student's side. |  |
+| `room.forget` | Heard: forget what was solved in a room, so it can be done again. | `room` (String) |
+| `order.asked` | Someone Reworded an order. | `id` (String), `node` (Node3D) |
+| `order.set` | Heard: the order is settled. | `id` (String) |
+| `thing.anchored` | An Anchor left something warming or cooling by itself. way is 1 or -1. | `name` (String), `node` (Node3D), `way` (float) |
+| `gap.bridged` | A Jury-rig bridged a break. | `name` (String), `node` (Node3D) |
+| `lever.freed` | A stuck lever was warmed loose. | `name` (String), `node` (Node3D) |
+| `lever.thrown` | A lever was thrown. | `name` (String), `node` (Node3D) |
+| `lever.early` | Someone tried a lever before its time. | `name` (String), `node` (Node3D) |
+| `lever.stuck` | Someone tried a lever that is rusted. | `name` (String), `node` (Node3D) |
+| `seam.shut` | A damp gap was frozen shut. | `name` (String), `node` (Node3D) |
+| `floe.laid` | Ice was laid on a tile of water. | `name` (String), `node` (Node3D) |
+| `floe.tore` | Ice tore, because nothing was under it. | `name` (String), `node` (Node3D) |
+| `floe.melted` | A tile of ice melted. | `name` (String), `node` (Node3D) |
+| `gauge.changed` | A gauge came into its band or left it. | `name` (String), `node` (Node3D), `held` (bool) |
+| `lure.changed` | A warm bench or rack became warm enough to draw machines, or stopped. | `name` (String), `node` (Node3D), `warm` (bool) |
+| `ram.held` | A Lean is holding a ram door. | `node` (Node3D) |
+| `ram.shut` | A ram door closed, and is opening again. | `node` (Node3D) |
+| `panel.missed` | Someone wrote to a changing panel while its lamps were dim. | `name` (String), `node` (Node3D) |
+| `cue.called` | A cue lamp changed: wait, and or now. | `node` (Node3D), `word` (String) |
+| `steward.down` | A heat steward's knee froze and it knelt. | `node` (Node3D) |
 
 ## The files
 
@@ -108,6 +132,7 @@ Events Kinesis Kit sends:
 | [`controls.gd`](controls.gd) | One set of controls for touch, a controller and the keyboard. |
 | [`figure.gd`](figure.gd) | A person: one mesh of flat planes that bends on a skeleton, built in code, so none of it adds to the size of the layer. |
 | [`foes.gd`](foes.gd) | What fights back: droids of three sizes and four temperaments, and other students. |
+| [`gear.gd`](gear.gd) | More things that react to heat: what the eight signature routines are for, and the fittings later rooms are made from. |
 | [`hall.gd`](hall.gd) | The practice hall: one room with a puddle, a leaking pipe, an Usher, a crate, a small droid, and a board that teaches a spell each time it is read, for trying everything with nothing at stake. |
 | [`hud.gd`](hud.gd) | What is on screen while playing: Strain, who you are, what is in the two slots, the next thing on the Planner, a prompt when something can be used, and passing remarks. |
 | [`layer.gd`](layer.gd) | Kinesis Kit: the rules and machinery of Kinesis, with no story in it. |

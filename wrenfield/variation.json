@@ -1,9 +1,9 @@
 {
   "name": "Wrenfield",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "rating": "13+",
-  "summary": "A school on a cold coast to walk through: a wet courtyard, a sealed atrium, a boathouse, an engine house, a drill hall, a classroom, a dining hall, a map room and a boiler house.",
-  "added": "ten places for the Kinesis Kit: the courtyard, atrium, east corridor, boathouse, engine house and drill hall, a classroom with three flasks to hold, a dining hall with kitchen arms, a quiet map room, and a boiler house with valves, steam and a pump",
+  "summary": "A school on a cold coast to walk through: the first day's rooms, and behind them the grounds with twenty-seven more, from a glasshouse to a clock tower.",
+  "added": "thirty-eight places for the Kinesis Kit: the courtyard, atrium, east corridor, boathouse, engine house and drill hall, a classroom with three flasks to hold, a dining hall with kitchen arms, a quiet map room, and a boiler house with valves, steam and a pump, then the grounds and everything round them: a trials course, glasshouse, lab, library, chapel, coal cellar, infirmary, steam tunnels, machine hall, great hall, bell tower and more",
   "genre": "puzzle",
   "perspective": "third-person",
   "players": "1",
@@ -30,7 +30,35 @@
       "dininghall": "The dining hall: tables, two walls of tray racks, two kitchen arms that put every trolley back, and the hatch.",
       "boilerhouse": "The boiler house: three bays, three valves, two steam vents and the number two pump.",
       "maproom": "The old map room: small, warm, on no plan of the school, and the only room with two doors.",
-      "boathouse": "The boathouse the pod lives in: a long table, a stove to warm, and eight bunks either side of a pine wall."
+      "boathouse": "The boathouse the pod lives in: a long table, a stove to warm, and eight bunks either side of a pine wall.",
+      "grounds": "The grounds behind the main house: eight ways in, and eight corners.",
+      "trials": "The trials course: weights on chains, crates, frost glass and two droids.",
+      "cleanrun": "The empty drill hall: three crates to move only on green.",
+      "greenhouse": "The glasshouse: fuses, vents that open in one order, and a gardener.",
+      "frostnight": "The glasshouse on a night of frost: six root beds to keep warm.",
+      "lab": "Lab 3: two door panels and a cascade of eight vessels.",
+      "labnight": "Lab 3 at night: five flasks, and one that won't sit still.",
+      "library": "The library: boards that creak, a cold aisle and an old office.",
+      "cellars": "The coal cellar: tubs, a hatch on a ram and two warmers.",
+      "chapel": "The chapel: a proctor, five organ pipes and a stair.",
+      "lawn": "The iced lawn at night: four stone benches and a frozen chute.",
+      "infirmary": "The infirmary: an Usher with seized wrists and four beds to warm.",
+      "tunnels": "The steam tunnels: jets, a fork, quick machines and ice walls.",
+      "machinehall": "The machine hall: a steward that wants warm things about it.",
+      "pond": "The pond in January: ice that holds only where something is under it.",
+      "gallery": "The glass wing on open day: three show flasks and one small crate.",
+      "office": "The Dean's office: a proctor and five locks.",
+      "boardroom": "The board room: three questions and four pieces of evidence.",
+      "culvert": "Under the boathouse: boards, a sunken gate and the sea.",
+      "greathall": "The great hall, with everyone told to sit still.",
+      "terrace": "The terrace: two hunters, two benches and a key in a vent.",
+      "fogyard": "The yard full of fog, with one warm line through it.",
+      "belltower": "The bell tower: a red door, a gutter in the wind and a latch.",
+      "clockroom": "The clock room and the main breaker.",
+      "garage": "The bus garage in the town: a heater to mend.",
+      "serverroom": "The server room: four racks to keep cool.",
+      "mirrors": "Backstage: four faces to match and a stage door.",
+      "thirteenth": "A way across the school that is on no plan."
     },
     "events": {
       "atrium.dried": {
@@ -188,6 +216,90 @@
           "bay": "int",
           "waiting": "Array"
         }
+      },
+      "place.step": {
+        "about": "A step in a room made with a Plan was done for the first time.",
+        "payload": {
+          "room": "String",
+          "step": "String"
+        }
+      },
+      "place.done": {
+        "about": "The last step in a room was done.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.left": {
+        "about": "Someone went out of a room, by the spot named.",
+        "payload": {
+          "room": "String",
+          "by": "String"
+        }
+      },
+      "place.sat": {
+        "about": "Someone used a spot that is for talking at.",
+        "payload": {
+          "room": "String",
+          "spot": "String"
+        }
+      },
+      "place.talked": {
+        "about": "Heard: the talk begun by place.sat is over.",
+        "payload": {
+          "spot": "String"
+        }
+      },
+      "place.settled": {
+        "about": "One of a row of gauges was fixed for good.",
+        "payload": {
+          "room": "String",
+          "at": "int"
+        }
+      },
+      "place.walked": {
+        "about": "The student was walked back to somewhere safe.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.heard": {
+        "about": "A board creaked and the student was heard.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.early": {
+        "about": "Something was moved before the lamp was green, and goes back.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.uneven": {
+        "about": "The two wrists drifted too far apart and gripped.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.lost": {
+        "about": "The student took a wrong turn.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.wet": {
+        "about": "The student went in the water.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "place.wrong": {
+        "about": "The wrong thing was shown for a question.",
+        "payload": {
+          "room": "String",
+          "step": "String",
+          "with": "String"
+        }
       }
     },
     "rules": {
@@ -218,6 +330,34 @@
       "wrenfield.pump_needs_spark": {
         "type": "bool",
         "about": "Whether the number two pump starts only for a Spark. Otherwise warming it will do."
+      },
+      "wrenfield.after_place": {
+        "type": "String",
+        "about": "Where a room made with a Plan leads when someone leaves it. \"\" leaves it to a game on top."
+      },
+      "wrenfield.grounds_open": {
+        "type": "bool",
+        "about": "Whether the way from the front yard round to the grounds is open."
+      },
+      "wrenfield.season": {
+        "type": "String",
+        "about": "How the grounds are drawn: autumn, winter, spring or summer."
+      },
+      "wrenfield.doors": {
+        "type": "Dictionary",
+        "about": "The rooms that can be gone into from the grounds, {place: prompt}."
+      },
+      "wrenfield.marks": {
+        "type": "Dictionary",
+        "about": "Which of those doors are marked, {place: main or side}."
+      },
+      "wrenfield.nooks": {
+        "type": "Dictionary",
+        "about": "Whose corner of the grounds has something in it, {student: prompt}."
+      },
+      "wrenfield.talk": {
+        "type": "bool",
+        "about": "Whether a game on top answers place.sat with place.talked."
       }
     }
   }

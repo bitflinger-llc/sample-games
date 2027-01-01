@@ -4,6 +4,8 @@ extends Node3D
 ## left alone it drifts back. Things that react extend this and override
 ## `_crossed`, which is called when heat passes a threshold either way.
 
+const Skills := preload("res://layers/kinesis-kit/skills.gd")
+
 signal state_changed(target: Node3D, state: String)
 
 const FROZEN := -0.8
@@ -25,6 +27,10 @@ var live := true
 var state := "ambient"
 ## Seconds left of a Steady. While it lasts heat neither drifts nor moves.
 var steadied := 0.0
+## Seconds left of an Anchor, and which way it is taking the heat: 1 up, -1
+## down. It goes on with nobody near.
+var anchored := 0.0
+var _anchor_way := 1.0
 var _touched := 0.0
 
 
@@ -49,6 +55,9 @@ func apply(amount: float) -> void:
 func _physics_process(delta: float) -> void:
 	_touched = maxf(0.0, _touched - delta)
 	steadied = maxf(0.0, steadied - delta)
+	if anchored > 0.0:
+		anchored = maxf(0.0, anchored - delta)
+		apply(_anchor_way * 0.45 * delta)
 	if _touched <= 0.0 and steadied <= 0.0 and not is_zero_approx(heat):
 		heat = move_toward(heat, 0.0, drift * delta)
 		_settle()
@@ -87,19 +96,35 @@ func _tick(_delta: float) -> void:
 ## held where it is with Steady. A thing that overrides this decides for
 ## itself.
 func takes(skill: String) -> bool:
-	return skill == "steady" and live
+	return live and (skill == "steady" or (skill == "anchor" and absf(heat) > 0.05))
 
 
 ## A skill landed on this. `by` is the student who cast it and `strength`
 ## runs from about 0.7 to 1.1 with their Output. Return true if it did
 ## anything. Things that can be pushed, broken or stunned override this.
-func struck(skill: String, _by: Node3D, _strength: float) -> bool:
+func struck(skill: String, by: Node3D, _strength: float) -> bool:
+	if skill == "anchor" and live and absf(heat) > 0.05:
+		_anchor(by)
+		return true
 	if skill != "steady" or not live:
 		return false
 	# A second Steady lets go of it, in case it was caught in the wrong place.
 	steadied = 0.0 if steadied > 0.0 else STEADY
 	Variations.emit_event("thing.steadied", {"name": title, "node": self, "heat": heat, "held": steadied > 0.0})
 	return true
+
+
+## Leaves whatever was being done to this running, and lets go of the
+## oldest one if that makes too many.
+func _anchor(_by: Node3D) -> void:
+	steadied = 0.0
+	_anchor_way = signf(heat)
+	anchored = Skills.ANCHOR
+	var running := get_tree().get_nodes_in_group("thermal").filter(func(other: Node) -> bool: return other != self and other.anchored > 0.0)
+	if running.size() >= Skills.ANCHORS:
+		running.sort_custom(func(a: Node, b: Node) -> bool: return a.anchored < b.anchored)
+		running[0].anchored = 0.0
+	Variations.emit_event("thing.anchored", {"name": title, "node": self, "way": _anchor_way})
 
 
 ## The colour heat gives a thing: aqua when cold, citrine to ruby when hot.

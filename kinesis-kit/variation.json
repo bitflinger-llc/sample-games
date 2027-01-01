@@ -1,9 +1,9 @@
 {
   "name": "Kinesis Kit",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "rating": "13+",
   "summary": "The rules of Kinesis and a practice hall: warm things, chill things, learn routines, mind your Strain. Build a story on it.",
-  "added": "a 3D student with a camera behind, Excite and Draw, nine routines to learn and two slots to carry them in, reach and Strain, Ushers, droids and rivals to fight, crates, plates, gates, keypads, flasks and valves, conversations, a pause menu and a title screen",
+  "added": "a 3D student with a camera behind, Excite and Draw, nine routines and eight more that belong to one mind each to learn and two slots to carry them in, reach and Strain, Ushers, droids and rivals to fight, crates, plates, gates, keypads, flasks, valves, levers, gauges, ice to lay and doors on rams, conversations, a pause menu and a title screen",
   "genre": "puzzle",
   "perspective": "third-person",
   "players": "1",
@@ -121,6 +121,14 @@
       "kinesis.day": {
         "type": "String",
         "about": "The day it is in the story, shown with the place on the title screen and in the menu."
+      },
+      "kinesis.orders": {
+        "type": "Array",
+        "about": "The ids of orders a game asks a question about when they are Reworded. Any other order is settled at once."
+      },
+      "kinesis.continues": {
+        "type": "Array",
+        "about": "Finish labels of older versions that have more after them now. A save finished with one carries on."
       }
     },
     "zones": {
@@ -462,6 +470,153 @@
         "payload": {
           "id": "String",
           "from": "String"
+        }
+      },
+      "plan": {
+        "about": "Heard: write the Planner's lines afresh, each {id, text, done, side, now}. A line with side set is optional, and now puts it at the top of the screen while it is being done.",
+        "payload": {
+          "tasks": "Array"
+        }
+      },
+      "gather": {
+        "about": "Heard: bring everyone else in the room to the student's side."
+      },
+      "room.forget": {
+        "about": "Heard: forget what was solved in a room, so it can be done again.",
+        "payload": {
+          "room": "String"
+        }
+      },
+      "order.asked": {
+        "about": "Someone Reworded an order.",
+        "payload": {
+          "id": "String",
+          "node": "Node3D"
+        }
+      },
+      "order.set": {
+        "about": "Heard: the order is settled.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "thing.anchored": {
+        "about": "An Anchor left something warming or cooling by itself. way is 1 or -1.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "way": "float"
+        }
+      },
+      "gap.bridged": {
+        "about": "A Jury-rig bridged a break.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "lever.freed": {
+        "about": "A stuck lever was warmed loose.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "lever.thrown": {
+        "about": "A lever was thrown.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "lever.early": {
+        "about": "Someone tried a lever before its time.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "lever.stuck": {
+        "about": "Someone tried a lever that is rusted.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "seam.shut": {
+        "about": "A damp gap was frozen shut.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "floe.laid": {
+        "about": "Ice was laid on a tile of water.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "floe.tore": {
+        "about": "Ice tore, because nothing was under it.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "floe.melted": {
+        "about": "A tile of ice melted.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "gauge.changed": {
+        "about": "A gauge came into its band or left it.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "held": "bool"
+        }
+      },
+      "lure.changed": {
+        "about": "A warm bench or rack became warm enough to draw machines, or stopped.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D",
+          "warm": "bool"
+        }
+      },
+      "ram.held": {
+        "about": "A Lean is holding a ram door.",
+        "payload": {
+          "node": "Node3D"
+        }
+      },
+      "ram.shut": {
+        "about": "A ram door closed, and is opening again.",
+        "payload": {
+          "node": "Node3D"
+        }
+      },
+      "panel.missed": {
+        "about": "Someone wrote to a changing panel while its lamps were dim.",
+        "payload": {
+          "name": "String",
+          "node": "Node3D"
+        }
+      },
+      "cue.called": {
+        "about": "A cue lamp changed: wait, and or now.",
+        "payload": {
+          "node": "Node3D",
+          "word": "String"
+        }
+      },
+      "steward.down": {
+        "about": "A heat steward's knee froze and it knelt.",
+        "payload": {
+          "node": "Node3D"
         }
       }
     }

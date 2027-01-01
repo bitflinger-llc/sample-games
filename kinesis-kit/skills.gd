@@ -10,7 +10,8 @@ extends RefCounted
 ## take to. They can use a spell once it has been taught and it is on their
 ## list, and never see the others. What a spell does is up to the thing it
 ## lands on: every thermal target has `struck(skill, by, strength)`. A
-## spell with `self` set needs no target: it acts on whoever cast it.
+## spell with `self` set needs no target: it acts on whoever cast it, and
+## with `lasts` it goes on for that many seconds (see the student's `under`).
 ##
 ## A big spell must cost enough Strain that spamming it is never the best
 ## way through a room or a fight. Overclocking has a price in the story
@@ -36,6 +37,23 @@ const BASIC := {
 		"about": "Count a thing's heat and keep counting. It stays exactly as warm or as cold as it is, for a while."},
 	"write": {"name": "Write", "strain": 6.0,
 		"about": "A machine reads warm and cold as ones and noughts. Aim at its panel and give it the code its lamps show."},
+	# One each: what a particular mind does that no other does.
+	"brace": {"name": "Brace", "strain": 14.0,
+		"about": "Take the heat out of every damp gap in a thing at once. A door sets in its frame. A split pipe makes a wall."},
+	"rime": {"name": "Rime", "strain": 9.0,
+		"about": "Lay a skin of ice along the line the water already wants to go. It holds only where there is something under it."},
+	"trace": {"name": "Trace", "strain": 6.0, "self": true,
+		"about": "Shut your eyes and listen. Warm hums, cold rings, and for a while everyone can see what you heard."},
+	"jury": {"name": "Jury-rig", "strain": 10.0,
+		"about": "Bridge what is broken with what is in your bag. Ugly, and it holds."},
+	"reword": {"name": "Reword", "strain": 5.0,
+		"about": "Ask a machine what its order means. If you can say what it is for, and where it stops, it will listen."},
+	"anchor": {"name": "Anchor", "strain": 11.0,
+		"about": "Set a thing warming or cooling, let go of it, and leave it running in the back of your head. Two at once."},
+	"lean": {"name": "Lean", "strain": 15.0,
+		"about": "A Push that doesn't stop. It holds a heavy thing where it is, and no harder than it has to."},
+	"glaze": {"name": "Glaze", "strain": 9.0, "self": true, "lasts": 12.0,
+		"about": "Warm your own face a little here and a little there. A machine that knows people by their heat sees somebody else."},
 }
 
 ## How long a Ward waits for a knock, and how long a Hush lasts, in seconds.
@@ -43,11 +61,14 @@ const WARD := 8.0
 const HUSH := 6.0
 ## Strain a Mend takes off each of the others.
 const MEND := 30.0
+## How long an Anchor keeps at it, in seconds, and how many run at once.
+const ANCHOR := 60.0
+const ANCHORS := 2
 ## Seconds before the same slot can be used again.
 const COOLDOWN := 0.35
 
 
-## Every spell there is: the basic nine, and any a game adds or changes
+## Every spell there is: the ones above, and any a game adds or changes
 ## with the `kinesis.skills` rule.
 static func all() -> Dictionary:
 	var out := BASIC.duplicate(true)

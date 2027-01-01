@@ -5,14 +5,14 @@
 > from it, and build on it in the app. This GitHub copy is read-only: it
 > isn't where the game is changed, and pull requests here aren't merged.
 
-Freshman year at a school where every mind bends heat its own way. Arrival day, and the first day of classes.
+Freshman year at a school where every mind bends heat its own way: a gate in the rain, an ice storm, and one lever at the end of June.
 
 | | |
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Kinesis* |
 | Built on | [Wrenfield](../wrenfield) |
-| What it adds | the story: Pod 8, arrival day, an owner who knows every name, a drill hall, a class on stopping, lunch with kitchen arms, and evening duty in the boiler house |
-| Version here | 0.6.2, the version in the catalogue |
+| What it adds | the story: Pod 8, arrival day, the first day of classes, and then the whole year. Lessons, a school to search, an ice storm, evidence to gather and a clock tower to climb, with an optional quest for each of the eight |
+| Version here | 0.7.0, the version in the catalogue |
 | Rating | Ages 13 and up |
 
 ## What you can change when you extend it
@@ -25,6 +25,9 @@ Events Kinesis sends:
 | Event | When | What it carries |
 |---|---|---|
 | `prologue.done` | The arrival chapter ended. |  |
+| `beat.done` | A part of the year was finished. | `id` (String) |
+| `quest.done` | One of the eight optional quests was finished. | `id` (String) |
+| `campaign.done` | The year was finished, and the grounds are open to walk about in. |  |
 
 From [Wrenfield](../wrenfield):
 
@@ -39,6 +42,13 @@ Rules Wrenfield sets:
 | `wrenfield.after_maproom` | String | Where the map room's far door leads. "" leaves it to a game on top. |
 | `wrenfield.west_open` | bool | Whether the atrium's west door, to the drill hall, may open once the floor is dry. |
 | `wrenfield.pump_needs_spark` | bool | Whether the number two pump starts only for a Spark. Otherwise warming it will do. |
+| `wrenfield.after_place` | String | Where a room made with a Plan leads when someone leaves it. "" leaves it to a game on top. |
+| `wrenfield.grounds_open` | bool | Whether the way from the front yard round to the grounds is open. |
+| `wrenfield.season` | String | How the grounds are drawn: autumn, winter, spring or summer. |
+| `wrenfield.doors` | Dictionary | The rooms that can be gone into from the grounds, {place: prompt}. |
+| `wrenfield.marks` | Dictionary | Which of those doors are marked, {place: main or side}. |
+| `wrenfield.nooks` | Dictionary | Whose corner of the grounds has something in it, {student: prompt}. |
+| `wrenfield.talk` | bool | Whether a game on top answers place.sat with place.talked. |
 
 Events Wrenfield sends:
 
@@ -78,6 +88,19 @@ Events Wrenfield sends:
 | `boiler.nospark` | Someone tried to start the pump without a Spark. |  |
 | `drillhall.bay` | The student reached a bay of the drill hall for the first time. | `bay` (int) |
 | `drillhall.locked` | The student came to a gate that is waiting for something. | `bay` (int), `waiting` (Array) |
+| `place.step` | A step in a room made with a Plan was done for the first time. | `room` (String), `step` (String) |
+| `place.done` | The last step in a room was done. | `room` (String) |
+| `place.left` | Someone went out of a room, by the spot named. | `room` (String), `by` (String) |
+| `place.sat` | Someone used a spot that is for talking at. | `room` (String), `spot` (String) |
+| `place.talked` | Heard: the talk begun by place.sat is over. | `spot` (String) |
+| `place.settled` | One of a row of gauges was fixed for good. | `room` (String), `at` (int) |
+| `place.walked` | The student was walked back to somewhere safe. | `room` (String) |
+| `place.heard` | A board creaked and the student was heard. | `room` (String) |
+| `place.early` | Something was moved before the lamp was green, and goes back. | `room` (String) |
+| `place.uneven` | The two wrists drifted too far apart and gripped. | `room` (String) |
+| `place.lost` | The student took a wrong turn. | `room` (String) |
+| `place.wet` | The student went in the water. | `room` (String) |
+| `place.wrong` | The wrong thing was shown for a question. | `room` (String), `step` (String), `with` (String) |
 
 From [Kinesis Kit](../kinesis-kit):
 
@@ -102,6 +125,8 @@ Rules Kinesis Kit sets:
 | `kinesis.places` | Dictionary | What each room is called on screen, by zone id. |
 | `kinesis.revisit` | String | The room a finished story opens in, to look round in. Empty is the room it ended in. |
 | `kinesis.day` | String | The day it is in the story, shown with the place on the title screen and in the menu. |
+| `kinesis.orders` | Array | The ids of orders a game asks a question about when they are Reworded. Any other order is settled at once. |
+| `kinesis.continues` | Array | Finish labels of older versions that have more after them now. A save finished with one carries on. |
 
 Events Kinesis Kit sends:
 
@@ -158,15 +183,40 @@ Events Kinesis Kit sends:
 | `join` | Heard: puts another student from the cast in this room. | `id` (String), `at` (Vector3), `yaw` (float) |
 | `leave` | Heard: takes that student out of the player's hands. | `id` (String) |
 | `student.swapped` | The player became another student in the room. | `id` (String), `from` (String) |
+| `plan` | Heard: write the Planner's lines afresh, each {id, text, done, side, now}. A line with side set is optional, and now puts it at the top of the screen while it is being done. | `tasks` (Array) |
+| `gather` | Heard: bring everyone else in the room to the student's side. |  |
+| `room.forget` | Heard: forget what was solved in a room, so it can be done again. | `room` (String) |
+| `order.asked` | Someone Reworded an order. | `id` (String), `node` (Node3D) |
+| `order.set` | Heard: the order is settled. | `id` (String) |
+| `thing.anchored` | An Anchor left something warming or cooling by itself. way is 1 or -1. | `name` (String), `node` (Node3D), `way` (float) |
+| `gap.bridged` | A Jury-rig bridged a break. | `name` (String), `node` (Node3D) |
+| `lever.freed` | A stuck lever was warmed loose. | `name` (String), `node` (Node3D) |
+| `lever.thrown` | A lever was thrown. | `name` (String), `node` (Node3D) |
+| `lever.early` | Someone tried a lever before its time. | `name` (String), `node` (Node3D) |
+| `lever.stuck` | Someone tried a lever that is rusted. | `name` (String), `node` (Node3D) |
+| `seam.shut` | A damp gap was frozen shut. | `name` (String), `node` (Node3D) |
+| `floe.laid` | Ice was laid on a tile of water. | `name` (String), `node` (Node3D) |
+| `floe.tore` | Ice tore, because nothing was under it. | `name` (String), `node` (Node3D) |
+| `floe.melted` | A tile of ice melted. | `name` (String), `node` (Node3D) |
+| `gauge.changed` | A gauge came into its band or left it. | `name` (String), `node` (Node3D), `held` (bool) |
+| `lure.changed` | A warm bench or rack became warm enough to draw machines, or stopped. | `name` (String), `node` (Node3D), `warm` (bool) |
+| `ram.held` | A Lean is holding a ram door. | `node` (Node3D) |
+| `ram.shut` | A ram door closed, and is opening again. | `node` (Node3D) |
+| `panel.missed` | Someone wrote to a changing panel while its lamps were dim. | `name` (String), `node` (Node3D) |
+| `cue.called` | A cue lamp changed: wait, and or now. | `node` (Node3D), `word` (String) |
+| `steward.down` | A heat steward's knee froze and it knelt. | `node` (Node3D) |
 
 ## The files
 
 | File | What |
 |---|---|
 | [`variation.json`](variation.json) | The game's name, details, and what it opens and seals |
+| [`campaign.gd`](campaign.gd) | Everything after the first day, in order: the rest of the school year, as a list of beats. |
 | [`cast.gd`](cast.gd) | The eight students of Pod 8. |
 | [`layer.gd`](layer.gd) | Kinesis: the story, and only the story. |
+| [`quests.gd`](quests.gd) | One each: something that belongs to a particular member of the pod, found in their own corner of the grounds and never needed to finish the year. |
 | [`story.gd`](story.gd) | Every line spoken on arrival day, keyed by the student being played. |
+| [`year.gd`](year.gd) | Plays the rest of the year: the beats in campaign.gd and the quests in quests.gd, from the grounds and back to them. |
 
 ## Making your own game from it
 

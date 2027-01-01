@@ -93,6 +93,7 @@ static func courtyard() -> Node3D:
 		{"id": "paper", "at": Vector3(14.0, 0, -2.4), "radius": 1.8, "prompt": "Read the paper"},
 		{"id": "door", "at": Vector3(19.0, 0, 0), "radius": 1.6, "prompt": "Go in"},
 		{"id": "cellar", "at": Vector3(8.0, 0, -7.0), "radius": 1.5, "prompt": "Go down"},
+		{"id": "grounds", "at": Vector3(3.0, 0, 7.8), "radius": 1.6, "prompt": "Walk round to the grounds", "when": func() -> bool: return bool(Variations.rule("wrenfield.grounds_open", true))},
 	]
 	# The trunks are the first thing to jump, so it says how until someone has.
 	var seen := {"over": false}

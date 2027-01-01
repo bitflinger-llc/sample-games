@@ -43,8 +43,8 @@ root opened and nothing below it sealed.
 | [Kiln Drop](kiln-drop) | a root | A falling-block puzzle: turn and drop clay shapes to fill rows. Thirty workshop puzzles, five firings against the clock, and endless play. |
 | ↳ [Gem Kiln](gem-kiln) | [Kiln Drop](kiln-drop) | Kiln Drop turned into a colour-matching game: drop gems in twos and threes, join four of a colour and set off chains. |
 | [Kinesis Kit](kinesis-kit) | a root | The rules of Kinesis and a practice hall: warm things, chill things, learn routines, mind your Strain. Build a story on it. |
-| ↳ [Wrenfield](wrenfield) | [Kinesis Kit](kinesis-kit) | A school on a cold coast to walk through: a wet courtyard, a sealed atrium, a boathouse, an engine house, a drill hall, a classroom, a dining hall, a map room and a boiler house. |
-| ↳ ↳ [Kinesis](kinesis) | [Wrenfield](wrenfield) | Freshman year at a school where every mind bends heat its own way. Arrival day, and the first day of classes. |
+| ↳ [Wrenfield](wrenfield) | [Kinesis Kit](kinesis-kit) | A school on a cold coast to walk through: the first day's rooms, and behind them the grounds with twenty-seven more, from a glasshouse to a clock tower. |
+| ↳ ↳ [Kinesis](kinesis) | [Wrenfield](wrenfield) | Freshman year at a school where every mind bends heat its own way: a gate in the rain, an ice storm, and one lever at the end of June. |
 | [Knotwork](knotwork) | a root | Drag the knots until no two threads cross, and see what picture was hiding. 36 pictures in six chapters, and quick tangles without end. |
 | ↳ [Knotwork Daily](knotwork-daily) | [Knotwork](knotwork) | Two new tangles every day, the same for every player, so friends can compare their moves. With Knotwork's 36 pictures for when today is done. |
 | [Lantern Ward](lantern-ward) | a root | A tower defence: light lanterns along the road so the gloom never reaches the gate. Ten wards, nine kinds of gloom, and a vigil without end. |

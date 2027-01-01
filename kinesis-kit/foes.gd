@@ -79,6 +79,11 @@ class Droid extends Node3D:
 	var leash := 8.0
 	## Where it may go. Left empty, anywhere.
 	var yard := AABB()
+	## Finds people by their heat, so anything warm enough draws it off:
+	## see `Lure` in gear.gd.
+	var by_heat := false
+	## Knows people by face and heat, so a Glaze makes a stranger of anyone.
+	var by_face := false
 	## While false it stands idle and can't be hurt: a drill not begun.
 	var active := true
 	var colour := Color("56646e")
@@ -373,6 +378,16 @@ class Droid extends Node3D:
 			var side := -1.0 if i == 0 else 1.0
 			_turn(3 + i, Vector3((0.12 + 1.15 * _chase + 0.1 * sin(t * 5.0 + i * 2.0) * _chase) * live + 0.03 * _slump - shove * 2.0, 0, (0.05 + 0.1 * _chase) * -side + reel * 0.1))
 
+	func _warmest() -> Node3D:
+		var best: Node3D = null
+		for lure: Node3D in get_tree().get_nodes_in_group("lure"):
+			if lure.warm and (not yard.has_volume() or yard.has_point(lure.global_position + Vector3(0, 0.5, 0))) and (best == null or lure.heat > best.heat):
+				best = lure
+		return best
+
+	func _stranger(student: Node3D) -> bool:
+		return by_face and student.under.has("glaze")
+
 	## Moves by `step`, sliding along whatever it meets. Returns false if
 	## it could not move at all.
 	func _move(step: Vector3) -> bool:
@@ -427,7 +442,16 @@ class Droid extends Node3D:
 				goal = to if _toward else from
 				if Vector2(goal.x - position.x, goal.z - position.z).length() < 0.2:
 					_toward = not _toward
-			if student != null and temper != "calm" and _bored <= 0.0 and not student.locked and student.hushed <= 0.0:
+			var warm: Node3D = _warmest() if by_heat else null
+			if warm != null:
+				goal = warm.global_position
+				pace = 1.0
+				var apart := goal - global_position
+				if Vector2(apart.x, apart.z).length() < float(_d.wide) + 1.1:
+					# It has found what it was looking for, and asks it if it
+					# feels all right.
+					goal = position
+			elif student != null and temper != "calm" and _bored <= 0.0 and not student.locked and student.hushed <= 0.0 and not _stranger(student):
 				var gap := student.global_position - global_position
 				var seen := gap.length() < sight and not Aid.blocked(self, global_position + Vector3(0, height() * 0.8, 0), student.global_position + Vector3(0, 1.2, 0))
 				if temper == "hunter":
@@ -448,7 +472,7 @@ class Droid extends Node3D:
 			_lens.albedo_color = Jewel.CITRINE if stunned > 0.0 else (Jewel.RUBY if chasing else Jewel.AQUA)
 		_pose(delta)
 		# Reaching someone.
-		if student != null and active and not down and not seized and stunned <= 0.0 and _bored <= 0.0 and temper != "calm" and student.hushed <= 0.0:
+		if student != null and active and not down and not seized and stunned <= 0.0 and _bored <= 0.0 and temper != "calm" and student.hushed <= 0.0 and not _stranger(student):
 			var gap := student.global_position - global_position
 			if Vector2(gap.x, gap.z).length() < float(_d.wide) + 0.5 and absf(gap.y) < height():
 				_rest = 0.8

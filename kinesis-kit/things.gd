@@ -589,10 +589,13 @@ class Brittle extends Thermal:
 	var _pane: MeshInstance3D
 	var _shards: Node3D
 
-	func _ready() -> void:
-		title = "practice pane"
+	func _init() -> void:
 		mass = 1.8
 		drift = 0.05
+
+	func _ready() -> void:
+		if title == "something":
+			title = "practice pane"
 		anchor = Vector3(0, size.y * 0.5, 0)
 		_body = Look.solid(self, size, Vector3(0, size.y / 2.0, 0))
 		_glass = StandardMaterial3D.new()
@@ -665,12 +668,14 @@ class Vessel extends Thermal:
 	var _bulb: StandardMaterial3D
 	var _ring: MeshInstance3D
 
-	func _ready() -> void:
-		if title == "something":
-			title = "flask"
+	func _init() -> void:
 		# Slow to move, so a hand has time to stop inside the band.
 		mass = 2.5
 		drift = 0.04
+
+	func _ready() -> void:
+		if title == "something":
+			title = "flask"
 		anchor = Vector3(0, 0.3 * big, 0)
 		add_to_group("vessel")
 		var iron := Look.surface(Look.paint(Color("3f3d49")), "iron")
@@ -816,13 +821,17 @@ class Keypad extends Thermal:
 	func takes(skill: String) -> bool:
 		return skill == "write" and not done
 
-	func struck(skill: String, _by: Node3D, _strength: float) -> bool:
-		if skill != "write" or done:
-			return false
+	## Written before anyone came in: nothing is sent.
+	func put_done() -> void:
 		done = true
 		live = false
 		for lamp in _lamps:
 			(lamp.material_override as StandardMaterial3D).albedo_color = Jewel.EMERALD
+
+	func struck(skill: String, _by: Node3D, _strength: float) -> bool:
+		if skill != "write" or done:
+			return false
+		put_done()
 		Variations.emit_event("panel.written", {"name": title, "node": self})
 		return true
 

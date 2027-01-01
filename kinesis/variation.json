@@ -1,9 +1,9 @@
 {
   "name": "Kinesis",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "rating": "13+",
-  "summary": "Freshman year at a school where every mind bends heat its own way. Arrival day, and the first day of classes.",
-  "added": "the story: Pod 8, arrival day, an owner who knows every name, a drill hall, a class on stopping, lunch with kitchen arms, and evening duty in the boiler house",
+  "summary": "Freshman year at a school where every mind bends heat its own way: a gate in the rain, an ice storm, and one lever at the end of June.",
+  "added": "the story: Pod 8, arrival day, the first day of classes, and then the whole year. Lessons, a school to search, an ice storm, evidence to gather and a clock tower to climb, with an optional quest for each of the eight",
   "genre": "rpg",
   "perspective": "third-person",
   "players": "1",
@@ -23,6 +23,21 @@
     "events": {
       "prologue.done": {
         "about": "The arrival chapter ended."
+      },
+      "beat.done": {
+        "about": "A part of the year was finished.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "quest.done": {
+        "about": "One of the eight optional quests was finished.",
+        "payload": {
+          "id": "String"
+        }
+      },
+      "campaign.done": {
+        "about": "The year was finished, and the grounds are open to walk about in."
       }
     }
   }

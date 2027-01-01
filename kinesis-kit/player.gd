@@ -109,6 +109,8 @@ var _cool := 0.0
 ## Seconds a Ward will still wait for a knock, and a Hush will still last.
 var warded := 0.0
 var hushed := 0.0
+## Any other spell on this student that lasts, by id: the seconds left.
+var under: Dictionary = {}
 var _flash_at := Vector3.ZERO
 
 
@@ -185,10 +187,16 @@ func _physics_process(delta: float) -> void:
 	_stun = maxf(0.0, _stun - delta)
 	warded = maxf(0.0, warded - delta)
 	hushed = maxf(0.0, hushed - delta)
+	for id in under.keys():
+		under[id] = float(under[id]) - delta
+		if under[id] <= 0.0:
+			under.erase(id)
 	# A Ward shows as a pale shell and a Hush as a dim one, and each thins
 	# as it runs out.
-	_shell.visible = warded > 0.0 or hushed > 0.0
-	if _shell.visible:
+	_shell.visible = warded > 0.0 or hushed > 0.0 or under.has("glaze")
+	if under.has("glaze") and warded <= 0.0 and hushed <= 0.0:
+		(_shell.material_override as StandardMaterial3D).albedo_color = Color(Jewel.CITRINE, 0.05 + 0.1 * clampf(float(under.glaze) / 4.0, 0.0, 1.0))
+	elif _shell.visible:
 		var left := warded / Skills.WARD if warded > 0.0 else hushed / Skills.HUSH
 		(_shell.material_override as StandardMaterial3D).albedo_color = Color(Jewel.AQUA if warded > 0.0 else Jewel.AMETHYST, 0.05 + 0.13 * left)
 	var free := not locked and _stun <= 0.0
@@ -617,6 +625,11 @@ func cast_spell(id: String) -> bool:
 				warded = Skills.WARD
 			"hush":
 				hushed = Skills.HUSH
+			"trace":
+				for hint in get_tree().get_nodes_in_group("hint"):
+					hint.show_now()
+		if float(skill.get("lasts", 0.0)) > 0.0:
+			under[id] = float(skill.lasts)
 	else:
 		# If focus had settled on something that can't take it, it moves to
 		# the nearest thing in reach that can. A thing the player picked is
