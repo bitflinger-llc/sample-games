@@ -312,8 +312,7 @@ func show_goal(say_: String, goals: Array, star: Array) -> void:
 	if now == _goal_now:
 		return
 	_goal_now = now.duplicate(true)
-	for child in _goal_words.get_children():
-		child.free()
+	_empty(_goal_words)
 	_goal.visible = not goals.is_empty() or say_ != ""
 	_goal.add_theme_stylebox_override("panel", _box(Color(DEEP, 0.82), Color.TRANSPARENT, 10.0))
 	_goal_words.add_theme_constant_override("separation", roundi(3 * u))
@@ -347,8 +346,7 @@ func show_bag(counts: Dictionary, hand: String, most: int) -> void:
 	if now == _bag_now:
 		return
 	_bag_now = now.duplicate(true)
-	for child in _bag.get_children():
-		child.free()
+	_empty(_bag)
 	_bag.add_theme_constant_override("separation", roundi(5 * u))
 	var held := 0
 	for kind in counts:
@@ -465,6 +463,15 @@ func _draw_mark(mark: Dictionary) -> void:
 				draw_string(ThemeDB.fallback_font, spot + Vector2(-dot * 0.55, dot * 1.1), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(20 * u), Color("8a4bd0"))
 
 
+## Takes a box's children out now and frees them once nothing is using them.
+## Freeing at once crashed the game when the button being clicked built a new
+## card, because that button was still sending its click.
+func _empty(box: Node) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
 # --- Cards -------------------------------------------------------------------------
 
 ## A card over everything: a title, lines, and buttons as [id, words]. A line
@@ -475,8 +482,7 @@ func card(title: String, lines: Array, buttons: Array) -> void:
 	_pick = 0
 	_choices.clear()
 	_card_asked = [title, lines, buttons]
-	for child in _card.get_children():
-		child.free()
+	_empty(_card)
 	_card.add_theme_stylebox_override("panel", _box(Color("fff6e0"), Color("c9945a"), 18.0))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

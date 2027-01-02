@@ -12,7 +12,7 @@ Mossling Hollow in winter: mosslings with ears and scarves, pine trees and glint
 | Play it | Open **Bitflinger Games** and search for *Mossling Hollow Snowfall* |
 | Built on | [Mossling Hollow](../mossling-hollow) |
 | What it adds | new mossling, bush and glint models, made by registering items with the same names, and a winter season of ten days: berries under snow, a frozen pond, a snowstorm and a midwinter fair |
-| Version here | 1.2.0, the version in the catalogue |
+| Version here | 1.2.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Replace a 3D model](https://docs.godot.bitflinger.net/guide/ways-to-extend/replace-a-3d-model.html) |
 
