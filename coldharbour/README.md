@@ -11,7 +11,7 @@ A survival crafting game: gather, make fire and shelter, and find a way home ove
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Coldharbour* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 2.0.0, the version in the catalogue |
+| Version here | 2.0.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Add two things that fit together](https://docs.godot.bitflinger.net/guide/ways-to-extend/add-two-things-that-fit-together.html) |
 | Games built on it | [Coldharbour Flax](../coldharbour-flax) |

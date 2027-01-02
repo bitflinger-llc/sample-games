@@ -253,8 +253,7 @@ func show_goal(say: String, parts: Array, tip: String) -> void:
 		return
 	_goal_now = now
 	_goal.visible = say != ""
-	for child in _goal_words.get_children():
-		child.free()
+	_empty(_goal_words)
 	_goal.add_theme_stylebox_override("panel", _box(Color("14162ac8")))
 	_goal_words.add_theme_constant_override("separation", roundi(1 * u))
 	_goal_words.add_child(_words(say, 18))
@@ -284,8 +283,7 @@ func show_bag(bag: Dictionary) -> void:
 	if bag == _bag_now:
 		return
 	_bag_now = bag.duplicate(true)
-	for child in _bag.get_children():
-		child.free()
+	_empty(_bag)
 	_bag.add_theme_constant_override("h_separation", roundi(6 * u))
 	for item in bag:
 		var pill := PanelContainer.new()
@@ -313,8 +311,7 @@ func show_recipes(recipes: Array) -> void:
 	if recipes == _recipes_now:
 		return
 	_recipes_now = recipes.duplicate(true)
-	for child in _grid.get_children():
-		child.free()
+	_empty(_grid)
 	var gap := 6.0 * u
 	var cell := Vector2(132, 54) * u
 	var most := maxi(1, floori((size.x - 20 * u + gap) / (cell.x + gap)))
@@ -351,13 +348,21 @@ func show_action(text: String) -> void:
 	_action.visible = text != ""
 
 
+## Takes a box's children out now and frees them once nothing is using them.
+## Freeing at once can crash the game when the button being clicked builds a
+## new card, because that button is still sending its click.
+func _empty(box: Node) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
 ## A card over everything: a title, lines, and buttons as [id, words].
 func card(title: String, lines: Array, buttons: Array) -> void:
 	card_open = true
 	_card_since = 0.0
 	_card_first = buttons[0][0] if not buttons.is_empty() else ""
-	for child in _card.get_children():
-		child.free()
+	_empty(_card)
 	_card.set_meta("asked", [title, lines, buttons])
 	_card.add_theme_stylebox_override("panel", _box(Color("1d2140f7"), Color("f6b93b80"), 18.0))
 	var scroll := ScrollContainer.new()

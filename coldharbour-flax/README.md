@@ -12,7 +12,7 @@ Coldharbour with flax on the shore: weave a basket for berries, a cloak against 
 | Play it | Open **Bitflinger Games** and search for *Coldharbour Flax* |
 | Built on | [Coldharbour](../coldharbour) |
 | What it adds | flax, a basket, a cloak, a net, a sail |
-| Version here | 2.0.0, the version in the catalogue |
+| Version here | 2.0.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [Add two things that fit together](https://docs.godot.bitflinger.net/guide/ways-to-extend/add-two-things-that-fit-together.html) |
 
