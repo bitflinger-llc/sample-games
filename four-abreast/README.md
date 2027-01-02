@@ -11,7 +11,7 @@ Drop counters in turn and be first to line up four. Quick games, six lessons, th
 |---|---|
 | Play it | Open **Bitflinger Games** and search for *Four Abreast* |
 | Built on | Nothing. It's a root: a game that starts from scratch |
-| Version here | 2.0.0, the version in the catalogue |
+| Version here | 2.0.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [A slot that holds a behaviour](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-holds-a-behaviour.html) |
 | Games built on it | [Four Abreast Blocker](../four-abreast-blocker) |

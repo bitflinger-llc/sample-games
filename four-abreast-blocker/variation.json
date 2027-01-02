@@ -1,6 +1,6 @@
 {
   "name": "Four Abreast Blocker",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "rating": "all",
   "summary": "Four in a row against Blocker, a bot that always blocks you first. Beat it seven ways, on seven racks.",
   "added": "a new bot, and a league of seven rounds against it",

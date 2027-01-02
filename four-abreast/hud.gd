@@ -111,13 +111,15 @@ func fit(screen: Vector2) -> Rect2:
 		var high := minf(screen.x * 1.08, most)
 		space = Rect2(pad, top, screen.x - pad * 2.0, high)
 		_panel.position = Vector2(pad, top + high + pad * 0.5)
-		_panel.size = Vector2(screen.x - pad * 2.0, minf(screen.y - _panel.position.y - pad, 380.0 * u))
+		_room = Vector2(screen.x - pad * 2.0, minf(screen.y - _panel.position.y - pad, 380.0 * u))
 	else:
 		var wide := maxf(250.0 * u, screen.x * 0.3)
 		space = Rect2(pad, pad * 0.5, screen.x - wide - pad * 3.0, screen.y - pad)
 		_panel.position = Vector2(screen.x - wide - pad, pad)
-		_panel.size = Vector2(wide, screen.y - pad * 2.0)
-	_room = _panel.size
+		_room = Vector2(wide, screen.y - pad * 2.0)
+	# Not read back from the panel: after a turn of the phone it still holds
+	# the old buttons, and won't go narrower than they are.
+	_panel.size = _room
 	_panel.add_theme_stylebox_override("panel", _box(Color("1b1545d9"), Color.TRANSPARENT, 12))
 	_stack.add_theme_constant_override("separation", roundi(6 * u))
 	if not _now.is_empty():

@@ -12,7 +12,7 @@ Four in a row against Blocker, a bot that always blocks you first. Beat it seven
 | Play it | Open **Bitflinger Games** and search for *Four Abreast Blocker* |
 | Built on | [Four Abreast](../four-abreast) |
 | What it adds | a new bot, and a league of seven rounds against it |
-| Version here | 2.0.0, the version in the catalogue |
+| Version here | 2.0.1, the version in the catalogue |
 | Rating | All ages |
 | What it teaches | [A slot that holds a behaviour](https://docs.godot.bitflinger.net/guide/ways-to-extend/a-slot-that-holds-a-behaviour.html) |
 
